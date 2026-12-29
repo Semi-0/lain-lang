@@ -2,12 +2,15 @@
   (struct
     'temperature -4
     'unit :celsius))
+
 (|> reading (slot 'temperature) console:out)
 
-(let-cell [value]
-  (define partial
-    (struct
-      'unit :celsius))
-  (p:slot (quote temperature) value partial)
-  (-> 12 value)
-  (|> partial (slot 'temperature) console:out))
+(define value)
+
+(define partial
+  (struct
+    'unit :celsius))
+
+(p:slot (quote temperature) value partial)
+(-> 12 value)
+(|> partial (slot 'temperature) console:out)

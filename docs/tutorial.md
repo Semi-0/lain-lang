@@ -23,11 +23,15 @@ supply enough information. In [`constraints.lain`](../examples/constraints.lain)
 `constraint:+` relates two terms and their sum:
 
 ```clojure
-(let-cell [a b total]
-  (constraint:+ a b total)
-  (-> 2 a)
-  (-> 5 total)
-  (|> b console:out))
+(define a 2)
+
+(define b)
+
+(define total 5)
+
+(constraint:+ a b total)
+
+(|> b console:out)
 ```
 
 Run `lain run examples/constraints.lain`. It prints `3` because `a` and `total`
@@ -80,6 +84,7 @@ Run [`clocks.lain`](../examples/clocks.lain) with `lain run examples/clocks.lain
 
 ```clojure
 (define fast (time:in 1000))
+
 (define slow (time:in 1800))
 
 (|> fast (event:substitute "let's all love lain") console:out)

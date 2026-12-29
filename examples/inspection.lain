@@ -1,3 +1,5 @@
 (define fast (time:in 1000))
+
 (define frames (|> (trace:downstream-live fast) (history 3)))
+
 (|> fast (event:substitute "let's all love lain") console:out)

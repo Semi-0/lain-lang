@@ -1,7 +1,11 @@
 (define unit-price 7)
+
 (define quantity 6)
+
 (define subtotal (* unit-price quantity))
 
 (define focused ((tracer:roots modifier:with-values) subtotal))
+
 (define frames (|> focused (history 3)))
+
 (|> subtotal console:out)

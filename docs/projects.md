@@ -27,7 +27,9 @@ either session.
 
 ```clojure
 (define fast (time:in 1000))
+
 (define frames (|> (trace:downstream-live fast) (history 3)))
+
 (|> fast (event:substitute "let's all love lain") console:out)
 ```
 
@@ -50,6 +52,7 @@ directory. From that directory, run `lain run main.lain`. This is `main.lain`:
 
 ```clojure
 (define heartbeat (time:in 1000))
+
 (-> heartbeat (console:echo "heartbeat"))
 ```
 
@@ -123,11 +126,13 @@ supplies `true` to the branch condition.
 
 ```lain
 (define enabled)
+
 (if enabled
   (load-lain "math.lain")
   :skipped)
 
 (define answer (triple 14))
+
 (-> true enabled)
 (|> answer console:out)
 ```

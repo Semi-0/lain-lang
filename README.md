@@ -59,6 +59,7 @@ At the `lain>` prompt, paste these forms. The second form continues at the
 
 ```clojure
 (define heartbeat (time:in 500))
+
 (-> heartbeat
     (console:echo "let's all love lain"))
 ```

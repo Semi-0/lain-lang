@@ -1,5 +1,9 @@
-(let-cell [a b total]
-  (constraint:+ a b total)
-  (-> 2 a)
-  (-> 5 total)
-  (|> b console:out))
+(define a 2)
+
+(define b)
+
+(define total 5)
+
+(constraint:+ a b total)
+
+(|> b console:out)

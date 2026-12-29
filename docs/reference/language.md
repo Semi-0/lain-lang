@@ -73,12 +73,14 @@ two readings to the same cell. The higher epoch retracts the early reading and
 the guard can use the surviving estimate.
 
 ```clojure
-(let-cell [estimate]
-  (premise-input 10 :early-reading 0 estimate)
-  (premise-input 20 :revised-reading 0 estimate)
-  (premise-retract :early-reading 1 estimate)
-  (when (= estimate 20)
-    (|> "revised estimate accepted" console:out)))
+(define estimate)
+
+(premise-input 10 :early-reading 0 estimate)
+(premise-input 20 :revised-reading 0 estimate)
+(premise-retract :early-reading 1 estimate)
+
+(when (= estimate 20)
+  (|> "revised estimate accepted" console:out))
 ```
 
 ```bash

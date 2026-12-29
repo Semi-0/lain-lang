@@ -5,25 +5,25 @@
     (-> (- total a) b)
     (list a b total)))
 
-(let-cell [a b total]
-  (relate-sum a b total)
-  (-> 2 a)
-  (-> 5 total)
-  (|> b console:out))
+(define missing-addend)
 
-(let-cell [a b total]
-  (relate-sum a b total)
-  (-> 2 a)
-  (-> 3 b)
-  (|> total console:out))
+(relate-sum 2 missing-addend 5)
+(|> missing-addend console:out)
 
-(let-cell [a b total]
-  (relate-sum a b total)
-  (-> 3 b)
-  (-> 5 total)
-  (|> a console:out))
+(define inferred-total)
 
-(let-cell [left right]
-  (<-> left right)
-  (-> 9 right)
-  (|> left console:out))
+(relate-sum 2 3 inferred-total)
+(|> inferred-total console:out)
+
+(define other-addend)
+
+(relate-sum other-addend 3 5)
+(|> other-addend console:out)
+
+(define left)
+
+(define right)
+
+(<-> left right)
+(-> 9 right)
+(|> left console:out)

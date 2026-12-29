@@ -1,4 +1,5 @@
 (define fast (time:in 1000))
+
 (define slow (time:in 1800))
 
 (|> fast (event:substitute "let's all love lain") console:out)

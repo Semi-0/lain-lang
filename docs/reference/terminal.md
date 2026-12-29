@@ -41,14 +41,18 @@ console.
   (struct
     'capacity 120
     'available 90))
+
 (define litres-used
   (network [reading]
     (- ((slot 'capacity) reading) ((slot 'available) reading))))
 
 (|> tank
     litres-used
-    (switch (network [used] (>= used 25)))
-    (network [used] (str used " litres used"))
+    (switch
+     (network [used]
+       (>= used 25)))
+    (network [used]
+      (str used " litres used"))
     console:out)
 ```
 

@@ -24,11 +24,15 @@ rooted trace with values in a window of three snapshots:
 
 ```clojure
 (define unit-price 7)
+
 (define quantity 6)
+
 (define subtotal (* unit-price quantity))
 
 (define focused ((tracer:roots modifier:with-values) subtotal))
+
 (define frames (|> focused (history 3)))
+
 (|> subtotal console:out)
 ```
 
@@ -68,7 +72,9 @@ Without it, the terminal prints graph data as EDN.
     (* price quantity)))
 
 (define total (subtotal 7 6))
+
 (define graph ((tracer:roots modifier:with-values) total))
+
 (|> graph (visualize) console:out)
 ```
 

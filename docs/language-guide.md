@@ -80,28 +80,28 @@ exposes the ports to callers that need them. [Relations example](../examples/gui
     (-> (- total a) b)
     (list a b total)))
 
-(let-cell [a b total]
-  (relate-sum a b total)
-  (-> 2 a)
-  (-> 5 total)
-  (|> b console:out))
+(define missing-addend)
 
-(let-cell [a b total]
-  (relate-sum a b total)
-  (-> 2 a)
-  (-> 3 b)
-  (|> total console:out))
+(relate-sum 2 missing-addend 5)
+(|> missing-addend console:out)
 
-(let-cell [a b total]
-  (relate-sum a b total)
-  (-> 3 b)
-  (-> 5 total)
-  (|> a console:out))
+(define inferred-total)
 
-(let-cell [left right]
-  (<-> left right)
-  (-> 9 right)
-  (|> left console:out))
+(relate-sum 2 3 inferred-total)
+(|> inferred-total console:out)
+
+(define other-addend)
+
+(relate-sum other-addend 3 5)
+(|> other-addend console:out)
+
+(define left)
+
+(define right)
+
+(<-> left right)
+(-> 9 right)
+(|> left console:out)
 ```
 
 Run `lain run examples/guide/relations.lain`. The three instances infer
@@ -124,15 +124,18 @@ downstream operation needs several fields, make those fields its inputs.
   (struct
     'temperature -4
     'unit :celsius))
+
 (|> reading (slot 'temperature) console:out)
 
-(let-cell [value]
-  (define partial
-    (struct
-      'unit :celsius))
-  (p:slot (quote temperature) value partial)
-  (-> 12 value)
-  (|> partial (slot 'temperature) console:out))
+(define value)
+
+(define partial
+  (struct
+    'unit :celsius))
+
+(p:slot (quote temperature) value partial)
+(-> 12 value)
+(|> partial (slot 'temperature) console:out)
 ```
 
 Run `lain run examples/guide/structure.lain`. It emits `-4` and `12`.
@@ -157,7 +160,9 @@ between already constructed input cells.
       (sum-to (- n 1) (+ total n)))))
 
 (define start)
+
 (define answer (sum-to start 0))
+
 (-> 5 start)
 (|> answer console:out)
 ```
@@ -189,12 +194,14 @@ premises can leave the other as the supported answer. Pending information can
 become usable after the first supported contribution arrives.
 
 ```lain
-(let-cell [estimate]
-  (premise-input 10 :early-reading 0 estimate)
-  (premise-input 20 :revised-reading 0 estimate)
-  (premise-retract :early-reading 1 estimate)
-  (when (= estimate 20)
-    (|> "revised estimate accepted" console:out)))
+(define estimate)
+
+(premise-input 10 :early-reading 0 estimate)
+(premise-input 20 :revised-reading 0 estimate)
+(premise-retract :early-reading 1 estimate)
+
+(when (= estimate 20)
+  (|> "revised estimate accepted" console:out))
 ```
 
 Run `lain run examples/reference/alternatives.lain`. It emits

@@ -1,4 +1,11 @@
-(define increment (network [x] (+ x 1)))
-(define double (network [x] (* x 2)))
+(define increment
+  (network [x]
+    (+ x 1)))
+
+(define double
+  (network [x]
+    (* x 2)))
+
 (define answer (compose double increment))
+
 (|> 20 answer console:out)

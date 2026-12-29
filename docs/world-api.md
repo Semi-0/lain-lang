@@ -25,19 +25,32 @@ Later forms can use that snapshot. Restart to capture a new one.
 [Branch example](../examples/worlds/branch.lain)
 
 ```lain
-(let-cell [baseline delta]
-  (define score (+ baseline delta))
-  (define root (world:current))
-  (define initial (extend (initial-situation root) (tell baseline 10)))
-  (define left (extend initial (tell delta 1)))
-  (define right (extend initial (tell delta -2)))
-  (define replayed (replay (parent left) (data:vector (action left))))
-  (|> (data:vector (data:get (observe left (cell:reference score)) :value)
-                   (data:get (observe right (cell:reference score)) :value)
-                   (data:get (observe replayed (cell:reference score)) :value)
-                   (data:get (world:observe root (cell:reference delta)) :status)
-                   (data:count (actions left)))
-      console:out))
+(define baseline)
+
+(define delta)
+
+(define score (+ baseline delta))
+
+(define root (world:current))
+
+(define initial
+  (extend (initial-situation root)
+    (tell baseline 10)))
+
+(define left (extend initial (tell delta 1)))
+
+(define right (extend initial (tell delta -2)))
+
+(define replayed
+  (replay (parent left)
+          (data:vector (action left))))
+
+(|> (data:vector (data:get (observe left (cell:reference score)) :value)
+                 (data:get (observe right (cell:reference score)) :value)
+                 (data:get (observe replayed (cell:reference score)) :value)
+                 (data:get (world:observe root (cell:reference delta)) :status)
+                 (data:count (actions left)))
+    console:out)
 ```
 
 ```bash
@@ -69,9 +82,15 @@ a revised candidate, and the original baseline.
 
 ```lain
 (define baseline 10)
+
 (define root (world:current))
-(define parent-world (world:define root "candidate" "(+ baseline 1)"))
-(define alternate (world:rewrite parent-world "candidate" "(- baseline 2)"))
+
+(define parent-world
+  (world:define root "candidate" "(+ baseline 1)"))
+
+(define alternate
+  (world:rewrite parent-world "candidate" "(- baseline 2)"))
+
 (|> (data:vector (world:evaluate parent-world "candidate")
                  (world:evaluate alternate "candidate")
                  (world:evaluate root "baseline"))
