@@ -1,0 +1,1 @@
+(|> (project:greet project-label) console:out)

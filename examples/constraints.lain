@@ -1,0 +1,5 @@
+(let-cell [a b total]
+  (constraint:+ a b total)
+  (-> 2 a)
+  (-> 5 total)
+  (|> b console:out))

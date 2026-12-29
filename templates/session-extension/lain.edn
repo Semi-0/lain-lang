@@ -1,0 +1,4 @@
+{:sources ["src/messages.lain"]
+ :extensions [{:id :example/greeting
+               :script "greeting.clj"
+               :factory example.greeting/bundle}]}
