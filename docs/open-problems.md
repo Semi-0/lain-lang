@@ -10,6 +10,10 @@ artists, and curious experimenters are welcome to contribute ideas,
 counterexamples, prototypes, and experiments. Disagreement with the proposed
 directions is equally welcome.
 
+The progress notes summarize evidence available on 30 December 2026.
+They distinguish preview features from research prototypes. A successful
+fixture narrows a question and identifies what to test next.
+
 ## 1. Computational model and runtime
 
 ### Concurrency
@@ -27,6 +31,19 @@ its information semantics?
 The current runtime does not yet support concurrent propagator execution. A
 related usability problem is the boilerplate required to introduce stateful
 operations through effectful operators and effect interpreters.
+
+**Progress.** A research runner evaluated independent activations in the
+same logical network against a shared immutable snapshot. The prototype
+used declared read/write footprints and committed each batch's patches
+once in FIFO order. Its tests checked actual worker overlap and agreement
+with serial search on choices and learned evidence. The measured fixture
+showed no clear speedup. The preview has a separate session effect-handler
+boundary. [Concurrent propagation experiment](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/experiments/amb_search/CONCURRENT_REPORT.md) · [Session effect-handler tests](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/test/propagators/runtime/session_extension_test.clj)
+
+**Open.** Infer complete footprints for dynamic reads and declarations,
+then verify determinism and ownership under richer workloads. Ordering,
+cancellation, and resource ownership for concurrent effects still need
+their own guarantees.
 
 ### Transparent network hibernation and memory reclamation
 
@@ -59,6 +76,18 @@ The present implementation has incomplete collection of dynamically generated
 topology, which limits its scalability. Transparent hibernation is a proposed
 research direction for addressing that limitation.
 
+**Progress.** Completed-`when` pruning retires a narrowly defined class of
+inert controls while preserving waiting controls and cell evidence.
+Separately, a Heuristic worker prototype reconstructs an evicted
+continuation from its original source and ordered observations, with tests
+for retaining earlier inputs and invalidating stale evidence.
+[Control pruning experiment](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/doc/completed-when-pruning.md) · [Continuation reconstruction](https://github.com/Semi-0/heuristic/blob/9237a3d2e4c0b007467f6ca912edeb61c2fe2d1f/experiments/world-search/docs/combinators.md)
+
+**Open.** Generalize residency decisions and prove equivalence before and
+after restoration across retraction, references, clocks, history, and
+effects. The pruning prototype assumes persistent completion marks.
+Continuation reconstruction applies to an explicit replayable workflow.
+
 ### Automatically inferred network boundaries
 
 Can networks act as implicit module and resource-lifecycle boundaries, without
@@ -77,6 +106,17 @@ concurrency, hibernation, and incremental compilation? The research question is
 whether modularity can emerge from computational topology and let the runtime
 manage the creation, destruction, or residency of network modules.
 
+**Progress.** The compiler has an explicit disposable runner that
+evaluates a closure against a frozen snapshot and returns a projection.
+The infrastructure tracks parent and child topology with
+network-qualified identities. These are building blocks for an explicit
+lifetime and for following links across scopes.
+[One-time network implementation](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/src/propagators/compiler/lowering/one_time_network.clj) · [Qualified topology relationships](https://github.com/Semi-0/lain-infrastructure/blob/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/src/propagators/infra/relationship.clj)
+
+**Open.** Infer a safe lifetime boundary from ordinary source and graph
+structure. Escaping references, bidirectional links, late dependencies,
+and effects need rules for keeping a region live or reconstructing it.
+
 ### Reducers
 
 How should reduction be expressed within a network of partial and evolving
@@ -85,6 +125,17 @@ incrementally, when additional information changes an earlier result, and when
 supporting premises are withdrawn. Consider how reductions interact with
 dependency tracking, network composition, and concurrent execution. The goal is
 to establish a clear reduction abstraction.
+
+**Progress.** Infrastructure reducer cells separate slot merging from
+the strongest-result projection, with tests for conflicts, idempotent
+updates, dependence metadata, and epochs. The terminal includes bounded
+history. A separate TTMS history reducer tested withdrawal and restoration
+while retaining earlier observations and distinguishing current support.
+[Reducer-cell tests](https://github.com/Semi-0/lain-infrastructure/blob/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/test/propagators/infra/reducer_cell_test.clj) · [Terminal history](reference/terminal.md#compose-stages-and-record-values) · [TTMS history experiment](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/test/propagators/experimental/ttms_reducer_test.clj)
+
+**Open.** Specify a common Lain-level contract for arbitrary incremental
+reductions, including revised or retracted supports, composition, and which
+parallel merges preserve the projected answer.
 
 ### Language-native generic procedures and dependency tracking
 
@@ -106,6 +157,18 @@ network and language abstractions.
 The aim is greater computational self-sufficiency by moving these mechanisms
 into the language wherever possible.
 
+**Progress.** The preview can compose premise-tagged values in Lain and
+recover a supported alternative after retraction. The Clojure extension
+example shows dependency tags surviving a Lain arithmetic network. A
+research generic-procedure implementation represents method registration
+as slot propagation and method selection as a result-bank reduction.
+[Premise example](reference/language.md#premises-and-retraction) · [Dependency tags and cell merge](reference/host.md#extend-dependency-tracking-and-cell-merge) · [Generic dispatch experiment](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/propagators/doc/generic-cell-protocol-and-intensity.md)
+
+**Open.** Make method registration, provenance queries, and dispatch
+available as a general Lain library with a small host interface. The
+generic prototype identifies an unresolved case where a late method needs
+to refine an already published default.
+
 ## 2. Knowledge, reasoning, and search
 
 ### Situation calculus
@@ -118,6 +181,19 @@ actions, and the relationship between action histories and network state.
 
 A longer-term question is whether a Lain program can reason about possible
 transformations of its own computational world before applying them.
+
+**Progress.** The pinned preview source build includes the opt-in Lain
+World library. Its tests cover immutable branches, preconditions,
+supported observations, replay and checked joins, and isolated source
+rewrites. A Heuristic fixture also tests successive candidate changes
+against a scripted score while keeping accepted history.
+[World API guide](world-api.md) · [World regression tests](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/test/propagators/runtime/world_test.clj) · [Controlled self-improvement fixture](https://github.com/Semi-0/heuristic/blob/9237a3d2e4c0b007467f6ca912edeb61c2fe2d1f/experiments/world-search/docs/self-improvement.md)
+
+**Open.** Extend the tested action vocabulary and determine when
+speculation can safely interact with effects and live revision. The
+scripted score verifies branch acceptance and recovery semantics.
+General self-modification with independently verified improvement
+remains open.
 
 ### AI-guided dependency-directed backtracking
 
@@ -133,6 +209,19 @@ should be tested against the network's evidence. How does this architecture
 compare with conventional planning and execution, search, or agent orchestration
 systems under controlled experiments?
 
+**Progress.** The DDB experiment learns exclusions from a failure's
+support and retries a contributing choice. In Heuristic's scripted
+model-interface test, a rejected proposal caused a supported backjump,
+the verified sibling survived, and the replacement joined successfully.
+Later controls tested recovery over declared checks. The December 28
+review records the gap between those controls and a live, evolving plan.
+[Dependency-directed solver](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/propagators/doc/dependency-directed-backtracking.md) · [Guided search control](https://github.com/Semi-0/heuristic/blob/9237a3d2e4c0b007467f6ca912edeb61c2fe2d1f/docs/2026-12-23-guided-search.md) · [Goal-driven DDB review](https://github.com/Semi-0/heuristic/blob/9237a3d2e4c0b007467f6ca912edeb61c2fe2d1f/docs/2026-12-28-ddb-evidence.md#where-the-current-design-departs-from-the-goal)
+
+**Open.** Show live agents discovering a useful check and its dependencies,
+then selectively revising a plan after a behavioral failure. A matched
+comparison with deterministic ordering or another system still needs
+verified solutions and comparable budgets.
+
 ### The propagator network as a database
 
 What if the network is itself the database? Explore persistent network
@@ -145,6 +234,18 @@ and how the model should handle conflicting facts, access control, and
 operations that cannot be treated as monotonic. The research question is whether
 storage and computation can share a meaningful abstraction.
 
+**Progress.** Net facts encode an executable graph, its environment,
+dictionary, and relationships as triples. A checked reconstruction path
+can round-trip a Net or rebuild supported rewrites. The codec keeps
+functions and nested networks as opaque in-process values. Separately,
+an opt-in relational Datalog network incrementally derived paths when
+new edges arrived and tested multiple insertion orders.
+[Executable Net triples](https://github.com/Semi-0/lain-infrastructure/blob/cc5c706ebea1656a39bcccfb3e2da3cdc70e0213/doc/net-facts.md) · [Relational Datalog experiment](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/experiments/relational_datalog/README.md)
+
+**Open.** Define portable persistence and query integration, and carry
+provenance and retraction across storage and synchronization. Replication,
+access control, and non-monotone operations remain separate design work.
+
 ## 3. Compilation and computational reflection
 
 ### Incremental compilation
@@ -154,6 +255,18 @@ Investigate how source edits can update the affected parts of the semantic graph
 while preserving unaffected runtime state. Explore stable identities and
 invalidation of obsolete declarations. What does incremental compilation mean
 when the compiler and the running program can both be inspected as networks?
+
+**Progress.** The preview extends a live session with new source. Its
+editor-facing runtime also tests versioned edits that retract prior
+definition support, reactivate existing callers, and preserve unrelated
+propagation within the tested cases. The compiler emits declaration
+effects for new topology.
+[Incremental source and block installation](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/src/propagators/runtime/session/input.clj) · [Versioned edit tests](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/test/propagators/runtime/session/versioned_commit_test.clj) · [Compiler declaration effects](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/doc/declaration-effects.md)
+
+**Open.** Generalize from append and supported edit paths to dependency-aware
+invalidation for arbitrary source changes. Establish stable identity,
+retirement of obsolete topology, and reuse of unaffected state throughout
+that process.
 
 ### Reflective static and dynamic analysis
 
@@ -167,6 +280,17 @@ Potential targets include dependencies, unreachable or inactive topology,
 information availability, effects, and resource usage. Investigate the
 soundness, precision, and termination of such analyses.
 
+**Progress.** The preview's compiler call graph exposes potential and
+realized calls. The runtime can report applications waiting for an
+operator. Trace views inspect realized topology around a cell, include
+values, and retain frames for replay. These views offer different
+evidence about a program whose topology grows as it runs.
+[Compiler call-graph tests](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/test/propagators/compiler/call_graph_test.clj) · [Runtime trace reference](reference/inspection.md)
+
+**Open.** Specify soundness and coverage when calls and effects are
+resolved dynamically. Combine potential topology and observed traces into
+analyses with measurable precision, resource bounds, and termination.
+
 ### A self-reflective programming environment
 
 Inspired by environments such as Pharo, investigate a programming environment
@@ -178,6 +302,16 @@ Explore how reflection interacts with the World API, version history, network
 hibernation, and user-defined tools. An open challenge is providing meaningful
 reflective access while preserving the invariants of the computational kernel.
 
+**Progress.** The preview provides live terminal inspection and source
+extension, alongside opt-in isolated World rewrites. Heuristic's editor
+integration published an experiment in which a Lain session inspected a
+retained result and admitted new source in its own lexical child.
+[Live session controls](projects.md) · [World source evaluation](world-api.md#evaluate-a-candidate-definition) · [Heuristic editor experiment](https://github.com/Semi-0/heuristic/blob/bef820eca1eed9c513b28c12c1c832d4f4c7eded/docs/2026-12-01-context-attention.md)
+
+**Open.** Extend those scoped observations and edits into a coherent
+reflective environment with defined authority. Specify how version
+history, World identity, and resource lifetimes behave under live edits.
+
 ### Test framework
 
 What should a test framework for propagator programming look like? Beyond
@@ -188,6 +322,18 @@ growth, and the eventual results of propagation.
 Can a test itself be expressed as a network or a set of constraints? Can failing
 tests expose the dependencies and assumptions responsible for a failure? How
 can tests verify equivalent outcomes under different valid scheduling orders?
+
+**Progress.** Existing component tests assert lazy network expansion,
+contradictions, retained support, and observable results after replay
+and edits. The relational prototype checked every insertion order of a
+small fact chain. Heuristic's finite-search studies include separate
+controls and checked candidate outcomes.
+[Lazy topology tests](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/test/propagators/compiler/lazy_conditionals_test.clj) · [World support tests](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/test/propagators/runtime/world_test.clj) · [Insertion-order checks](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/experiments/relational_datalog/README.md#verified-results--2026-10-09)
+
+**Open.** Turn these scoped checks into a reusable Lain test vocabulary
+for pending values, contradictions, retraction, and quiescence. It should
+explain failures with supporting premises and explore valid schedules
+systematically.
 
 ## Contributing to these questions
 
