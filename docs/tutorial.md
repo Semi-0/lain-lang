@@ -5,7 +5,8 @@ also a file in [`examples/`](../examples/).
 
 ## Cells and propagators
 
-Run [`hello.lain`](../examples/hello.lain) with `lain run examples/hello.lain`.
+Start `lain`, then paste the form below at the prompt. The same form is
+available as [`hello.lain`](../examples/hello.lain) for `lain run examples/hello.lain`.
 
 ```clojure
 (-> (time:forever)
@@ -34,28 +35,26 @@ supply enough information to determine `b`. This relation can also infer the
 total from both terms. Individual propagators define the directions they
 support.
 
-## Compose a filter over structured data
+## Filter readings
 
-[`cold-readings.lain`](../examples/cold-readings.lain) extracts a reading from
-each record and sends freezing readings to the console.
+[`cold-readings.lain`](../examples/cold-readings.lain) sends freezing
+temperatures to the console.
 
 ```clojure
-(define freezing? (network [temperature] (< temperature 0)))
-(define cold-reading (compose (switch freezing?) (slot 'temperature)))
+(define freezing?
+  (network [temperature]
+    (< temperature 0)))
 
-(|> (struct 'temperature -4) cold-reading console:out)
-(|> (struct 'temperature 12) cold-reading console:out)
+(|> -4 (switch freezing?) console:out)
+(|> 12 (switch freezing?) console:out)
 ```
 
-Run `lain run examples/cold-readings.lain`. The console prints `-4`. The warm
-reading leaves the switch output pending. `struct` creates named slots and
-`slot` selects a slot as a stage. `compose` runs the slot stage first and the
-switch second. `|>` feeds cells through stages in the order written.
-
-`network` declares a callable behavior. `define` gives it a name, and
-`let-cell` introduces local open cells. `list` constructs a sequence.
-Lain uses vectors in syntax such as parameter lists. The host-side
-`lain.edn` project manifest uses EDN and has its own syntax.
+Paste it into `lain`, or run `lain run examples/cold-readings.lain`. The console
+prints `-4`. The warm reading leaves its switch output pending. `|>` feeds
+cells through stages in the order written. The
+[composition example](../examples/composition.lain) combines two reusable
+stages. [Structures and partial lists](language-guide.md#structures-and-partial-lists)
+shows how to use named fields when a reading carries more than one value.
 
 ## Maintain a bounded window
 
@@ -63,7 +62,7 @@ Run [`sample-window.lain`](../examples/sample-window.lain) with
 `lain run examples/sample-window.lain`.
 
 ```clojure
-(|> (time:in 500 (struct 'source :sampler 'premises (list :sampling)))
+(|> (time:in 500)
     (event:substitute "sample")
     (history 3)
     console:out)
@@ -73,23 +72,24 @@ Each tick contributes a sample to a three-entry window. The windows start with
 `["sample"]` and `["sample" "sample"]`, then stay at three entries. Repeated
 payloads count as separate arrivals. The console prints the window when its
 value changes, so the final three-entry window stays on screen. Enter
-`:retract sampling` to suspend the source and `:assert sampling` to resume it.
+`:retract clock-1-enabled` to suspend the source and `:assert clock-1-enabled` to resume it.
 
 ## Withdraw and restore a premise
 
 Run [`clocks.lain`](../examples/clocks.lain) with `lain run examples/clocks.lain`.
 
 ```clojure
-(define fast (time:in 1000 (struct 'source :fast 'premises (list :fast-enabled))))
-(define slow (time:in 1800 (struct 'source :slow 'premises (list :slow-enabled))))
+(define fast (time:in 1000))
+(define slow (time:in 1800))
 
 (|> fast (event:substitute "let's all love lain") console:out)
 (|> slow (event:substitute "let's all love lain") console:out)
 ```
 
-The same payload arrives with two different sources and support sets. Type
-`:retract fast-enabled` to withdraw the fast clock's premise. Slow-clock
-messages continue. Type `:assert fast-enabled` to restore the fast clock.
+The runtime names these sources `clock-1` and `clock-2` and gives each its
+own premise. The same payload arrives with both support sets. Type
+`:retract clock-1-enabled` to withdraw the fast clock's premise. Slow-clock
+messages continue. Type `:assert clock-1-enabled` to restore the fast clock.
 `:pause` and `:resume` control the whole terminal session. Enter `:quit` to
 end it.
 

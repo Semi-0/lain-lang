@@ -63,8 +63,9 @@ Run `lain run examples/guide/expressions.lain`. The console emits values
 
 `->` connects the cells in a chain. `|>` feeds one cell into successive unary
 stages. `compose` returns a stage and applies its arguments right to left.
-That is why `(compose (switch freezing?) (slot 'temperature))` selects the field
-before testing its value. [Filtering example](tutorial.md#compose-a-filter-over-structured-data)
+Use `(switch freezing?)` to filter a stream of numbers. When the input carries
+several fields, compose a field accessor with the filter to select what it
+tests. [Filtering example](tutorial.md#filter-readings)
 
 `<->` wires a pair in both directions. To infer an input from an arithmetic
 result, provide the reverse operations explicitly. Here `relate-sum` runs the
@@ -112,18 +113,23 @@ used in the constraint-propagation example in SICP.
 
 ## Structures and partial lists
 
-The fields of a `struct` are live cells named by symbols. In
-`(struct 'temperature -4)`, the quote supplies the field name. Use `(slot 'key)` in a pipe to observe
+The fields of a `struct` are live cells named by symbols. A
+quoted symbol supplies each field name. Use `(slot 'key)` in a pipe to observe
 a field, or `(p:slot 'key cell object)` to connect a cell to the field in both
 directions. `(quote key)` spells out the same literal as `'key`. A structure can gain fields as information arrives. If a
 downstream operation needs several fields, make those fields its inputs.
 
 ```lain
-(define reading (struct 'temperature -4 'unit :celsius))
+(define reading
+  (struct
+    'temperature -4
+    'unit :celsius))
 (|> reading (slot 'temperature) console:out)
 
 (let-cell [value]
-  (define partial (struct 'unit :celsius))
+  (define partial
+    (struct
+      'unit :celsius))
   (p:slot (quote temperature) value partial)
   (-> 12 value)
   (|> partial (slot 'temperature) console:out))
@@ -193,7 +199,7 @@ become usable after the first supported contribution arrives.
 
 Run `lain run examples/reference/alternatives.lain`. It emits
 `revised estimate accepted`. In a running clock project, use
-`:retract fast-enabled` and `:assert fast-enabled` to change the activity of
+`:retract clock-1-enabled` and `:assert clock-1-enabled` to change the activity of
 a premise while the program stays open. For operators that preserve input
 content or attach support across a callable, see the
 [premise reference](reference/language.md#premises-and-retraction).

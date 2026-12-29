@@ -69,7 +69,7 @@ Without it, the terminal prints graph data as EDN.
 
 (define total (subtotal 7 6))
 (define graph ((tracer:roots modifier:with-values) total))
-(|> graph (visualize (struct 'layout :stress)) console:out)
+(|> graph (visualize) console:out)
 ```
 
 ```bash

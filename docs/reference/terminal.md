@@ -1,6 +1,7 @@
 # Terminal project libraries
 
-`lain run FILE` opens a project session with these libraries available. The
+`lain`, `lain repl FILE`, and `lain run FILE` open sessions with these libraries
+available. The
 session also loads the [language primitives](language.md) and
 [trace operators](inspection.md). Host applications can open the same kind of
 session with `propagators.runtime.api/open-project`.
@@ -17,7 +18,7 @@ session with `propagators.runtime.api/open-project`.
 | `(console:echo message)` | Connect an incoming cell to a console sink that prints the given message on each arrival. |
 
 Try the tutorial's [two-clock program](../tutorial.md#withdraw-and-restore-a-premise)
-to see configurable sources and retract a premise through the terminal.
+to see independent sources and retract one clock's premise in the terminal.
 
 ## Compose stages and record values
 
@@ -26,7 +27,7 @@ to see configurable sources and retract a premise through the terminal.
 | `(\|> input stage …)` | Send a cell through stages in the written order. Each stage receives the result of the preceding one. |
 | `(compose outer … inner)` | Create a unary stage that applies the supplied stages from right to left. |
 | `(switch predicate)` | Create a unary stage that forwards its input when the predicate network returns a truthy value. `(switch value condition [out])` invokes the compiler primitive. |
-| `(struct key value …)` | Build a compound value from pairs with distinct symbol keys, for example `(struct 'capacity 120)`. |
+| `(struct key value …)` | Build a compound value from pairs with distinct quoted symbol keys. |
 | `(slot key)` | Create a unary slot-access stage, usable in a pipe or as `((slot 'field) value)`. |
 | `(history capacity)` | Keep a vector of recent arrivals with a positive capacity. Active events are counted by their source and stamp; a scalar is recorded when it differs from the previously recorded scalar. |
 | `(constraint:+ a b total)` | Connect `a + b = total` and both subtraction directions. Supply two of the three ports to derive the remaining port. |
@@ -36,7 +37,10 @@ record, calculates usage, and lets readings of at least 25 litres reach the
 console.
 
 ```clojure
-(define tank (struct 'capacity 120 'available 90))
+(define tank
+  (struct
+    'capacity 120
+    'available 90))
 (define litres-used
   (network [reading]
     (- ((slot 'capacity) reading) ((slot 'available) reading))))

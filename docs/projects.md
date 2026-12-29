@@ -1,9 +1,9 @@
 # Project sessions and inspection
 
-`lain run FILE` opens a live terminal session. In the [clock quickstart](../README.md#open-a-live-session),
-the scheduler keeps producing ticks while you enter session commands. To
-experiment with independent clock inputs, run `lain run examples/clocks.lain`
-from this repository and use `:retract fast-enabled` and `:assert fast-enabled`.
+Run `lain` to paste Lain forms into a live terminal session. The scheduler
+keeps producing ticks while you enter forms and commands. To open an entry
+file and retain the same interactive prompt, run `lain repl FILE`.
+[Clock quickstart](../README.md#open-a-live-session) · [Terminal CLI](cli.md)
 
 ## Inspect a running network
 
@@ -26,18 +26,30 @@ either session.
 [`inspection.lain`](../examples/inspection.lain) contains the whole network:
 
 ```clojure
-(define fast (time:in 1000 (struct 'source :fast 'premises (list :fast-enabled))))
+(define fast (time:in 1000))
 (define frames (|> (trace:downstream-live fast) (history 3)))
 (|> fast (event:substitute "let's all love lain") console:out)
 ```
 
 ## Add a behavior during a session
 
+Start the [live clock](../README.md#open-a-live-session), then paste this
+form at the prompt. It attaches another consumer to the existing heartbeat.
+Subsequent ticks print the greeting and `live session extended`.
+
+```clojure
+(|> heartbeat
+    (event:substitute "live session extended")
+    console:out)
+```
+
+## Load another source file during a session
+
 Copy [`examples/live-project`](../examples/live-project) into a fresh project
 directory. From that directory, run `lain run main.lain`. This is `main.lain`:
 
 ```clojure
-(define heartbeat (time:in 1000 (struct 'source :heartbeat)))
+(define heartbeat (time:in 1000))
 (-> heartbeat (console:echo "heartbeat"))
 ```
 

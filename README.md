@@ -48,35 +48,32 @@ lain --version
 
 ### Open a live session
 
-Create a project directory and save this as `hello.lain` inside it:
+In a terminal, run:
+
+```bash
+lain
+```
+
+At the `lain>` prompt, paste these forms. The second form continues at the
+`...>` prompt until you close it.
 
 ```clojure
-(-> (time:forever)
+(define heartbeat (time:in 500))
+(-> heartbeat
     (console:echo "let's all love lain"))
 ```
 
-From that directory, run `lain run hello.lain`. Each tick prints a greeting
-and an indented line with its source and premise.
+The live session prints each tick with its source and supporting premise:
 
 ```text
 let's all love lain
  [source: clock-1, premises: clock-1-enabled]
 ```
 
-Enter commands in the same terminal while the program runs. Use `:pause` to
-stop the clock and `:resume` to continue. Try `:export-topology topology.edn`
-to save the network graph and `:quit` to end the session.
-
-For an interactive session without a starting file, run `lain`. Definitions
-remain available to later forms in that session:
-
-```bash
-printf '%s\n' '(define answer 41)' '(+ answer 1)' ':quit' | lain
-```
-
-```text
-42
-```
+Enter `:pause` and `:resume` in the same terminal. Use `:help` to see the
+session commands, `:status` to see the current premises, and `:quit` to
+leave. You can paste another form while the clock is running.
+[Terminal CLI guide](docs/cli.md)
 
 - [Install and update](docs/install.md)
 - [Language and runtime tutorial](docs/tutorial.md)
