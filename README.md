@@ -80,7 +80,7 @@ interfaces can change between previews.
 
 Lain draws on Alexey Radul and Gerald Jay Sussman's
 [*The Art of the Propagator*](https://dspace.mit.edu/entities/publication/295b4ade-7ab5-4787-b5d1-417905fe7ab0).
-Its name and tone come from *Serial Experiments Lain*.
+
 
 ## Where to contribute
 
