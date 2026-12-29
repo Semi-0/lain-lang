@@ -1,5 +1,10 @@
 # Project sessions and inspection
 
+`lain run FILE` opens a live terminal session. In the [clock quickstart](../README.md#open-a-live-session),
+the scheduler keeps producing ticks while you enter session commands. To
+experiment with independent clock inputs, run `lain run examples/clocks.lain`
+from this repository and use `:retract fast-enabled` and `:assert fast-enabled`.
+
 ## Inspect a running network
 
 Run [`inspection.lain`](../examples/inspection.lain), then enter

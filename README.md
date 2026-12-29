@@ -2,17 +2,40 @@
 
 **An experimental programming language and a slightly excessive love letter.**
 
-Lain is a propagator-based language for coordinating live computations. Cells
-hold information, and propagators contribute new information as their inputs
-change. A single constraint can work in several directions. A clock, a user
-input, or a changing premise can refine a network while it is running.
+What if programming was less about telling a computer what to do next, and
+more about describing a world in which computation continuously takes place?
+
+Lain is an exploration of a different way of thinking about computation. Lain
+expresses computation through networks of evolving information, relationships,
+and dependencies.
+
+Built upon the propagator model introduced by Alexey Radul and Gerald Jay
+Sussman, Lain explores how partial information, multidirectional computation,
+and dynamically evolving computational structures can become fundamental
+elements of a programming language.
+
+The project is motivated by an interest in computational systems that can remain
+alive, open to modification, and responsive to changing circumstances — systems
+that can accommodate multiple perspectives, reason with incomplete knowledge,
+and evolve without necessarily starting over.
+
+Possible directions include decentralized computation, experimental media and
+live coding, interactive simulations, reactive knowledge systems, and reflective
+programming environments. In these areas, Lain's computational model might
+offer something different.
+
+Lain is an ongoing experiment. It is an invitation to explore what programming
+might become when we begin with a different set of computational assumptions.
 
 ## Quickstart
+
+### Install
 
 The first research preview targets **Linux x86_64 and ARM64**. The first
 release is pending. Once `v0.1.0-alpha.1` appears on
 [GitHub Releases](https://github.com/Semi-0/lain/releases), install the compiler
-and runtime together:
+and runtime together. Use Bash, `curl`, `tar`, GNU coreutils, and `flock`.
+The archive includes Java.
 
 ```bash
 curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh
@@ -21,16 +44,26 @@ export PATH="$HOME/.local/bin:$PATH"
 lain --version
 ```
 
-Save this as `hello.lain`:
+### Open a live session
+
+Create a project directory and save this as `hello.lain` inside it:
 
 ```clojure
 (-> (clock:in)
     (console:toggle "let's all love lain"))
 ```
 
-Run `lain run hello.lain`. Each tick prints the greeting and an indented
-line with the source and premise. Type `:pause` or `:resume` in the terminal
-to control scheduling, and `:quit` to end the session.
+From that directory, run `lain run hello.lain`. Each tick prints a greeting
+and an indented line with its source and premise.
+
+```text
+let's all love lain
+ [source: clock-1, premises: clock-1-enabled]
+```
+
+Enter commands in the same terminal while the program runs. Use `:pause` to
+stop the clock and `:resume` to continue. Try `:export-topology topology.edn`
+to save the network graph and `:quit` to end the session.
 
 - [Install and update](docs/install.md)
 - [Language and runtime tutorial](docs/tutorial.md)
