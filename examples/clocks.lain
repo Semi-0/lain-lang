@@ -1,5 +1,5 @@
-(define fast (clock:in 1000 (struct :source :fast :premises (list :fast-enabled))))
-(define slow (clock:in 1800 (struct :source :slow :premises (list :slow-enabled))))
+(define fast (time:in 1000 (struct :source :fast :premises (list :fast-enabled))))
+(define slow (time:in 1800 (struct :source :slow :premises (list :slow-enabled))))
 
 (|> fast (event:substitute "let's all love lain") console:out)
 (|> slow (event:substitute "let's all love lain") console:out)

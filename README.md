@@ -49,7 +49,7 @@ lain --version
 Create a project directory and save this as `hello.lain` inside it:
 
 ```clojure
-(-> (clock:in)
+(-> (time:in)
     (console:toggle "let's all love lain"))
 ```
 

@@ -1,2 +1,2 @@
-(-> (clock:in)
+(-> (time:in)
     (console:toggle "let's all love lain"))
