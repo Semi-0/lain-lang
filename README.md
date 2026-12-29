@@ -9,9 +9,17 @@ input, or a changing premise can refine a network while it is running.
 
 ## Quickstart
 
-The research preview targets **Linux x86_64 and ARM64**. Once the release is
-available, install the compiler and runtime together from
-[GitHub Releases](https://github.com/Semi-0/lain/releases).
+The first research preview targets **Linux x86_64 and ARM64**. The first
+release is pending. Once `v0.1.0-alpha.1` appears on
+[GitHub Releases](https://github.com/Semi-0/lain/releases), install the compiler
+and runtime together:
+
+```bash
+curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh
+bash install.sh v0.1.0-alpha.1
+export PATH="$HOME/.local/bin:$PATH"
+lain --version
+```
 
 Save this as `hello.lain`:
 
