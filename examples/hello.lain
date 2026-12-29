@@ -1,2 +1,2 @@
-(-> (time:in)
-    (console:toggle "let's all love lain"))
+(-> (time:forever)
+    (console:echo "let's all love lain"))

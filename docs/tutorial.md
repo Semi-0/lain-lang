@@ -3,9 +3,10 @@
 ## Cells and propagators
 
 Run [`hello.lain`](../examples/hello.lain) with `lain run examples/hello.lain`.
-The clock contributes a tick about once per second to the cell it produces.
-`->` connects that cell to `console:toggle`, which emits the supplied greeting
-for each arrival. The next line shows the source and supporting premise.
+`time:forever` is another name for `time:in`. The clock contributes a tick about
+once per second by default. `->` connects its cell to `console:echo`, which emits
+the supplied greeting for each arrival. The next line shows the source and
+supporting premise.
 
 A cell can begin with no information. A propagator can fill it once its inputs
 supply enough information. In [`constraints.lain`](../examples/constraints.lain),

@@ -49,8 +49,8 @@ lain --version
 Create a project directory and save this as `hello.lain` inside it:
 
 ```clojure
-(-> (time:in)
-    (console:toggle "let's all love lain"))
+(-> (time:forever)
+    (console:echo "let's all love lain"))
 ```
 
 From that directory, run `lain run hello.lain`. Each tick prints a greeting
