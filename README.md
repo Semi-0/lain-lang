@@ -76,17 +76,36 @@ to save the network graph and `:quit` to end the session.
 
 Lain is an independently maintained research preview for experimentation.
 Production use is outside the scope of this preview. Language and tooling
-interfaces can change between previews. The [runtime](https://github.com/Semi-0/lain-runtime-clojure),
-[compiler](https://github.com/Semi-0/lain-compiler), and
-[infrastructure](https://github.com/Semi-0/lain-infrastructure) supply this
-release. The [editor](https://github.com/Semi-0/lain-editor) and optional
-[renderer](https://github.com/Semi-0/lain-renderer) are separate projects.
+interfaces can change between previews.
 
 Lain draws on Alexey Radul and Gerald Jay Sussman's
 [*The Art of the Propagator*](https://dspace.mit.edu/entities/publication/295b4ade-7ab5-4787-b5d1-417905fe7ab0).
 Its name and tone come from *Serial Experiments Lain*.
 
+## Where to contribute
+
 Researchers, artists, and programmers are welcome to [contribute](CONTRIBUTING.md).
+Open your issue or pull request in the repository that owns the area:
+
+| Repository | What belongs there |
+| --- | --- |
+| [lain](https://github.com/Semi-0/lain) | Public docs, tutorials, examples, project templates, and installation or release reports. |
+| [lain-compiler](https://github.com/Semi-0/lain-compiler) | Language syntax, the reader and its diagnostics, and lowering programs to propagator networks. |
+| [lain-runtime-clojure](https://github.com/Semi-0/lain-runtime-clojure) | The terminal CLI, live sessions, built-in project operators, Clojure extensions, the World API, and release build and installer code. |
+| [lain-infrastructure](https://github.com/Semi-0/lain-infrastructure) | Cells, propagators, the network runner, and truth-maintenance primitives. |
+| [lain-editor](https://github.com/Semi-0/lain-editor) | The editor interface, interactive inspection, and editor integration. |
+| [lain-renderer](https://github.com/Semi-0/lain-renderer) | The optional terminal graph renderer. Its standalone source release is in preparation. |
+
+The runtime's dependency manifest pins the compiler and infrastructure
+revisions. The [release workflow](docs/releasing.md) packages them into one
+installable bundle.
+
+### Maintainer and contributors
+
+- [Semi-0](https://github.com/Semi-0) maintains and contributes to Lain.
+
+## License
+
 The independently implemented code in this repository is [MIT licensed](LICENSE).
 See the [distribution terms](docs/releasing.md#distribution-terms) for the
 core bundle and optional renderer.
