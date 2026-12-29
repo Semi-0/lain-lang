@@ -21,9 +21,10 @@ implementation changes and tests in their component repositories.
    corrupt update. Run the public examples and extension template using the
    candidate runtime. Keep the GitHub Actions run IDs with the release record.
 4. Review the distribution terms and source material below. Select the exact
-   verified archives and their checksum files. Attach the same source revision
-   of `release/install.sh` as `install.sh`. Record the public repo commit,
-   component pins, artifact hashes, and verification runs in the release notes.
+   verified archives and their checksum files. Attach `install.sh` from the
+   `lain-preview-installer` artifact in the same workflow run. Record the public
+   repo commit, component pins, artifact hashes, and verification runs in the
+   release notes.
 
 ## Distribution terms
 

@@ -7,7 +7,8 @@ The [architecture guide](docs/architecture.md) links to each component.
 For a bug, include the Lain version, the platform, a small program, and the
 observed output. For a language proposal, show a small program and explain what
 the existing constructs make difficult. Research notes, teaching examples, and
-feedback from creative uses are welcome.
+feedback from creative uses are welcome. The [open problems](docs/open-problems.md)
+also welcome experiments, counterexamples, and proposals.
 
 Run changed examples with the current compiler and runtime. For component
 changes, run that repository's test suite and mention the result in the pull

@@ -36,6 +36,7 @@ to control scheduling, and `:quit` to end the session.
 - [Language and runtime tutorial](docs/tutorial.md)
 - [Inspection, project extensions, and the World API](docs/projects.md)
 - [Architecture and research status](docs/architecture.md)
+- [Open problems and research questions](docs/open-problems.md)
 
 ## Project
 
