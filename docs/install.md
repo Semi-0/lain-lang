@@ -5,6 +5,10 @@ GNU coreutils, and `flock`. The archive contains the terminal runtime, compiler,
 standard primitives, and a Java runtime. macOS, Windows, and other Linux
 architectures are outside the initial support matrix.
 
+On NixOS, enable `programs.nix-ld.enable = true;` for the bundled Java
+executable. The automated clean NixOS install test uses this setting.
+[Nix-ld setup](https://wiki.nixos.org/wiki/Nix-ld)
+
 After the first preview is published, download `install.sh` from the exact
 release you want. For the planned `v0.1.0-alpha.1` tag:
 

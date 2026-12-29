@@ -16,10 +16,11 @@ implementation changes and tests in their component repositories.
    the Java extension check, assembly, and checksum generation on both Linux
    architectures. Its local entry points are `release/build.sh` and
    `release/install-test.nix`.
-3. Check that the Nix guest installs the earlier archive, updates to the
-   candidate, runs the starter, and preserves the working install after a
-   corrupt update. Run the public examples and extension template using the
-   candidate runtime. Keep the GitHub Actions run IDs with the release record.
+3. Check that the Nix guest installs the earlier archive, preserves the project
+   during the update, runs the candidate's live starter, and exports its graph.
+   A corrupt update must leave the working install in place. Run the public
+   examples and extension template using the candidate runtime. Keep the GitHub
+   Actions run IDs with the release record.
 4. Review the distribution terms and source material below. Select the exact
    verified archives and their checksum files. Attach `install.sh` from the
    `lain-preview-installer` artifact in the same workflow run. Record the public
