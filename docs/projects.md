@@ -23,6 +23,42 @@ The index starts at zero within the current window. A retained frame shows the
 captured graph independently of the current live topology. Use `:quit` to leave
 either session.
 
+[`inspection.lain`](../examples/inspection.lain) contains the whole network:
+
+```clojure
+(define fast (time:in 1000 (struct :source :fast :premises (list :fast-enabled))))
+(define frames (|> (trace:downstream-live fast) (history 3)))
+(|> fast (event:substitute "let's all love lain") console:out)
+```
+
+## Add a behavior during a session
+
+Copy [`examples/live-project`](../examples/live-project) into a fresh project
+directory. From that directory, run `lain run main.lain`. This is `main.lain`:
+
+```clojure
+(define heartbeat (time:in 1000 (struct :source :heartbeat)))
+(-> heartbeat (console:echo "heartbeat"))
+```
+
+While the terminal session is running, create `lain.edn` next to `main.lain`:
+
+```clojure
+{:sources ["alerts.lain"]}
+```
+
+The example's `alerts.lain` connects another consumer to the existing clock:
+
+```clojure
+(|> heartbeat
+    (event:substitute "live session extended")
+    console:out)
+```
+
+Enter `:extend` in the running session. After the extension is installed, both
+`heartbeat` and `live session extended` print on subsequent ticks from the same
+source. Enter `:quit` to close the session.
+
 ## Extend a project
 
 Copy the [session extension template](../templates/session-extension/README.md).
@@ -41,22 +77,11 @@ loads them.
 
 ## World API and situation calculus
 
-The World API and situation calculus are active research in
-[Heuristic](https://github.com/Semi-0/heuristic). A world is an immutable
-checkpoint of a settled network. Extending one creates a child with its own
-supported observations. A situation gives those steps an action history that
-can be queried, replayed, and checked when branches join.
-
-The research prototype uses the embedded compiler/runtime's checkpoint and
-TTMS interfaces. The terminal preview currently ships sessions, premises, and
-trace history. A port of checkpoint creation, branch isolation, observation,
-and action replay is needed before exposing World operations through the
-public runtime API. Branching and replay must preserve the identity and support
-of observations across the new runtime's native interfaces.
-
-A first API slice can sample a settled session, apply a pure action in a child,
-and observe a cell in that child. Situation history can then record and replay
-those same actions. Port the research tests for a pending root, sibling
-isolation, supported observations, and deterministic replay before exposing
-those operations. Checked joins can follow once the basic action history is
-stable.
+The preview runtime exposes an experimental World and situation API to Clojure
+hosts. A world is an immutable checkpoint of a settled network. An action can
+create a child with its own observations and premise evidence. Situation
+histories support replay and checked joins. The separate
+[Heuristic project](https://github.com/Semi-0/heuristic) explores search over
+worlds. Language-native World primitives remain research work.
+[Runnable Clojure example](reference/host.md#worlds-and-situations) ·
+[Runtime World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/fbf92074ac4bf4cde4dff09c5bae51d247621b35/doc/world-api.md)

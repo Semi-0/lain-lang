@@ -1,0 +1,3 @@
+(|> heartbeat
+    (event:substitute "live session extended")
+    console:out)

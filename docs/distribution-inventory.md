@@ -1,30 +1,33 @@
 # Audited preview bundle
 
-This inventory describes the x86_64 and ARM64 archives from
-[runtime build 52602764608](https://github.com/Semi-0/lain-runtime-clojure/actions/runs/52602764608).
-Both archives passed their SHA-256 checks and shipped the same eight dependency
-JARs. This is the archived baseline from before the renderer split. Compare
-the next core candidate against this inventory and confirm that it excludes
-the renderer before publication.
+This inventory describes the current core candidate from
+[runtime build 52619812244](https://github.com/Semi-0/lain-runtime-clojure/actions/runs/52619812244).
+Both architectures passed fresh install, upgrade, project preservation, graph
+export, and corrupt-update tests in clean NixOS guests. Both archives passed
+checksum verification and contain the same installer as the separately staged
+`install.sh`. The two core archives exclude the optional renderer.
 
 | Candidate archive | SHA-256 |
 | --- | --- |
-| `lain-v0.1.0-alpha.1-linux-x86_64.tar.gz` | `cd36ca951a16412aace32010be4ca9e13d1ae3aa67c2b9218cd856db25c6a5f6` |
-| `lain-v0.1.0-alpha.1-linux-aarch64.tar.gz` | `7169ca35f7fff601e15d9648a8047b8ddc752d60ff7086d402d85b531456436f` |
+| `lain-v0.1.0-alpha.1-linux-x86_64.tar.gz` | `6a6da85198bb9a88f7c2b9778348ecbd6eaa49a2c2106654d7af1383203a42bb` |
+| `lain-v0.1.0-alpha.1-linux-aarch64.tar.gz` | `fc1e0b1272fde79c7181974f6aa3282aefcfce4f71b6284d04118069b06bb7f9` |
+| `install.sh` | `be9b89814e28b046da02308342ffa4a8681543ca2fc340963e9da90fee782cb8` |
 
 | Component | Version | Source |
 | --- | --- | --- |
-| Lain runtime | `14258b9c5b80815738035a8a3ea628ae4ca51919` | [Runtime source](https://github.com/Semi-0/lain-runtime-clojure/commit/14258b9c5b80815738035a8a3ea628ae4ca51919) |
+| Lain runtime | `fbf92074ac4bf4cde4dff09c5bae51d247621b35` | [Runtime source](https://github.com/Semi-0/lain-runtime-clojure/commit/fbf92074ac4bf4cde4dff09c5bae51d247621b35) |
 | Lain compiler | `b35a522fcc900395961d7cd3a928b4c1f081eaf5` | [Compiler source](https://github.com/Semi-0/lain-compiler/commit/b35a522fcc900395961d7cd3a928b4c1f081eaf5) |
-| Lain infrastructure | `12112d2bd937dd968f143bcd85f9656ed026ddb3` | [Audited source](https://github.com/Semi-0/lain-infrastructure/commit/12112d2bd937dd968f143bcd85f9656ed026ddb3). [MIT license-only successor](https://github.com/Semi-0/lain-infrastructure/commit/acd9720bcf8b7a9a8fd6824027c8b98299b1e070) for the next build. |
+| Lain infrastructure | `acd9720bcf8b7a9a8fd6824027c8b98299b1e070` | [Infrastructure source](https://github.com/Semi-0/lain-infrastructure/commit/acd9720bcf8b7a9a8fd6824027c8b98299b1e070) |
 | Temurin JRE | `17.0.21.1+2` | [Corresponding upstream source](https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk-sources_17.0.21.1_2.tar.gz) and [build scripts](https://github.com/adoptium/temurin-build/commit/8d9fd6fa96e5066571a13823b07c2934e5958d8b) |
-| Customized Vijual | Upstream GPLv3 code with Lain modifications | [Conrad Barski's original source](https://github.com/drcode/vijual/blob/4482882baf9fc657d09629b8235ceb10dfe64d32/src/vijual.clj). The [separate renderer](https://github.com/Semi-0/lain-renderer) preserves the customization. |
 
 The two JRE trees match the signed upstream packages, including the
 `jre/legal` files and symlinks. The corresponding source archive SHA-256 is
 `8f1f079f28e006318c4f79f0736dbc1300cb4a07f8b7e3ff4d8efc3ef914ea73`.
 Use Adoptium's published signing key to verify the source and binary
 distributions. [Adoptium verification instructions](https://adoptium.net/installation/gpg-verification/)
+
+Each architecture has the same eight dependency JARs as the audited
+[pre-split baseline](https://github.com/Semi-0/lain-runtime-clojure/actions/runs/52602764608).
 
 | Dependency | Version | License | Source |
 | --- | --- | --- | --- |

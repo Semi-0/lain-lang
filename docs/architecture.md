@@ -22,7 +22,11 @@ is a historical implementation. The compiler and runtime linked above govern
 this preview's syntax and behavior.
 
 The initial release focuses on terminal sessions and project-local extensions.
-Expanded tracer refinement, World integration, and incremental replacement of
-existing session definitions are research work. Restart a session to load a
-changed extension. Treat captured trace and runtime inspection formats as
-experimental.
+Clojure hosts can also use experimental World snapshots and situations.
+Expanded tracer refinement, language-native World primitives, and incremental
+replacement of existing session definitions remain research work. Restart a
+session to load a changed extension. Treat captured trace and runtime
+inspection formats as experimental.
+
+See the [API reference](reference/README.md) for what the preview loads by
+default and what a project or host needs to provide.

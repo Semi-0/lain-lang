@@ -25,8 +25,18 @@ per-user versions under `$XDG_DATA_HOME/lain` or `~/.local/share/lain` and adds
 `~/.local/bin` to the Bash startup path. An existing shell needs the `export`
 above or a restart.
 
-Use `lain update VERSION` to select an available release. The updater downloads
-and verifies a new version before switching the executable link. Your project
-sources, `lain.edn`, and extension files stay in your project directory.
+## Update
+
+Pass the tag of an available release to `lain update`, for example after
+`v0.1.0-alpha.1` is published:
+
+```bash
+lain update v0.1.0-alpha.1
+lain --version
+```
+
+The updater downloads and verifies the selected version before switching the
+executable link. Your project sources, `lain.edn`, and extension files stay in
+your project directory.
 
 Continue with [the first program](tutorial.md).

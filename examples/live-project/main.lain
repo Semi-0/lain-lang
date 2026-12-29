@@ -1,0 +1,2 @@
+(define heartbeat (time:in 1000 (struct :source :heartbeat)))
+(-> heartbeat (console:echo "heartbeat"))

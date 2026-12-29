@@ -67,6 +67,7 @@ to save the network graph and `:quit` to end the session.
 
 - [Install and update](docs/install.md)
 - [Language and runtime tutorial](docs/tutorial.md)
+- [Language, libraries, and host API reference](docs/reference/README.md)
 - [Inspection, project extensions, and the World API](docs/projects.md)
 - [Architecture and research status](docs/architecture.md)
 - [Open problems and research questions](docs/open-problems.md)
@@ -74,7 +75,8 @@ to save the network graph and `:quit` to end the session.
 ## Project
 
 Lain is an independently maintained research preview for experimentation.
-Language and tooling interfaces can change between previews. The [runtime](https://github.com/Semi-0/lain-runtime-clojure),
+Production use is outside the scope of this preview. Language and tooling
+interfaces can change between previews. The [runtime](https://github.com/Semi-0/lain-runtime-clojure),
 [compiler](https://github.com/Semi-0/lain-compiler), and
 [infrastructure](https://github.com/Semi-0/lain-infrastructure) supply this
 release. The [editor](https://github.com/Semi-0/lain-editor) and optional

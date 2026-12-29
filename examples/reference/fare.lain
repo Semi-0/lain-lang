@@ -1,0 +1,8 @@
+(define fare
+  (network [distance & surcharge]
+    (let [base (apply + (cons (* 2 distance) surcharge))]
+      (cond [(< base 10) 10
+             else base]))))
+
+(|> (fare 3) console:out)
+(|> (apply fare (list 8 3)) console:out)

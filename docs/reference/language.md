@@ -1,0 +1,90 @@
+# Language
+
+## Forms
+
+A Lain source file contains expressions. A literal supplies a value and a
+symbol refers to a cell. Application connects argument cells to an operator.
+Use `list` for linked lists and the terminal library's `struct` for named
+slots. Source maps written with braces are outside this preview's grammar.
+
+| Form | Meaning |
+| --- | --- |
+| `(define name)`, `(define name expression)` | Reserve an open cell, or connect a name to an expression. |
+| `(let [name expression …] …)` | Introduce derived bindings within a body. |
+| `(let-cell [name …] …)` | Allocate local open cells before connecting constraints in the body. |
+| `(network [argument …] …)` | Make a callable network. Its last body expression supplies the main result. Use `& rest` for a linked list of extra arguments. |
+| `(operator argument …)` | Apply an operator, including a network stored in a cell. |
+| `(if condition then else)`, `(when condition …)` | Install the selected topology when the condition is usable. |
+| `(cond [condition expression … else expression])` | Install a branch selected by conditions in order. The optional `else` comes last. |
+
+## Calculate a fare from partial inputs
+
+[fare.lain](../../examples/reference/fare.lain) collects surcharges as a
+linked list, applies addition to the resulting inputs, and enforces a minimum
+fare. The two calls supply different numbers of inputs.
+
+```clojure
+(define fare
+  (network [distance & surcharge]
+    (let [base (apply + (cons (* 2 distance) surcharge))]
+      (cond [(< base 10) 10
+             else base]))))
+
+(|> (fare 3) console:out)
+(|> (apply fare (list 8 3)) console:out)
+```
+
+```bash
+printf ':quit\n' | lain run examples/reference/fare.lain
+```
+
+The value lines are `10` and `19`, each followed by console metadata.
+
+## Default compiler primitives
+
+| Group | Symbols and behavior |
+| --- | --- |
+| Arithmetic, comparison, and text | `+`, `-`, `*`, `/`, `<`, `<=`, `>`, `>=`, `=`, `not`, and `str`. |
+| Cell connections | `(-> a b …)` connects adjacent cells left to right. `(<-> a b …)` connects each pair in both directions. Arithmetic operators need their inputs. Use an explicit relation such as `constraint:+` when you want to solve for different ports. |
+| Routing | `(switch value condition [out])` forwards a value when the condition permits it. `(select condition then else [out])` forwards the chosen input. `(branch condition then-in then-out else-in else-out)` provides separate output cells. The terminal library also provides a one-argument `switch` stage constructor. |
+| Linked lists | `list`, `cons`, `car`, and `cdr`. `p:cons`, `p:car`, and `p:cdr` also support explicit cell wiring. `(apply operator arguments)` applies a callable to a linked list of arguments. |
+| Compound slots | `(p:slot key collection)` reads a slot. `(p:slot key cell collection)` connects the cell and slot in both directions. |
+| Predicates | `nothing?`, `contradiction?`, `value?`, `symbol?`, `string?`, `number?`, `boolean?`, `cell?`, `network?`, `closure?`, `behavior?`, and `tms?`. A pending input generally leaves the predicate result pending. |
+| Compiler-level topology | `call-graph` / `p:call-graph` inspect a callable, and `execute-sub-env` evaluates in a child environment. See the compiler reference for those operator contracts. |
+
+Square brackets in signature descriptions mark optional arguments when they
+enclose a single argument like `[out]`. In a fenced Lain program, brackets
+appear exactly as the reader expects them.
+
+## Premises and retraction
+
+`premise-input` contributes a value supported by a premise.
+`premise-content-input` preserves the full upstream cell content in the
+contribution. Each form takes a value, premise, epoch, and optional output
+cell. `(premise-believe premise epoch out)` and
+`(premise-retract premise epoch out)` update the activity of that premise.
+Newer epochs determine the current state. `tms-closure` preserves distributed
+input state across a callable. `premise-closure` and
+`distributed-premise-closure` attach definition support to a callable.
+
+[alternatives.lain](../../examples/reference/alternatives.lain) contributes
+two readings to the same cell. The higher epoch retracts the early reading and
+the guard can use the surviving estimate.
+
+```clojure
+(let-cell [estimate]
+  (premise-input 10 :early-reading 0 estimate)
+  (premise-input 20 :revised-reading 0 estimate)
+  (premise-retract :early-reading 1 estimate)
+  (when (= estimate 20)
+    (|> "revised estimate accepted" console:out)))
+```
+
+```bash
+printf ':quit\n' | lain run examples/reference/alternatives.lain
+```
+
+The value line is `revised estimate accepted`. See the pinned
+[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/doc/syntax-design.md)
+and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/src/propagators/compiler/compiler/basis.clj)
+for the detailed implementation.

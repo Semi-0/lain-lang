@@ -1,0 +1,5 @@
+(define freezing? (network [temperature] (< temperature 0)))
+(define cold-reading (compose (switch freezing?) (slot :temperature)))
+
+(|> (struct :temperature -4) cold-reading console:out)
+(|> (struct :temperature 12) cold-reading console:out)
