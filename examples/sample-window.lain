@@ -1,4 +1,4 @@
-(|> (time:in 500 (struct :source :sampler :premises (list :sampling)))
+(|> (time:in 500 (struct 'source :sampler 'premises (list :sampling)))
     (event:substitute "sample")
     (history 3)
     console:out)

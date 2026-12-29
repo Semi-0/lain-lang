@@ -52,25 +52,84 @@ frame as EDN when the renderer is absent.
 
 ## Optional renderer and editor
 
-The [Lain Renderer](https://github.com/Semi-0/lain-renderer) is a separate
-source package awaiting publication. The command below was verified against
-the renderer source checkout. With its executable on `PATH`, the runtime can
-send it graph EDN for terminal drawings. You can also render an exported
-file directly. The renderer accepts one UTF-8 EDN map with `:nodes`, `:edges`,
-and optional `:options`.
+The [Lain Renderer](https://github.com/Semi-0/lain-renderer) is a standalone
+source package. Put its `bin` directory on `PATH` after following its Java
+and Clojure setup. The terminal then passes graph EDN to `lain-renderer`.
+Without it, the terminal prints graph data as EDN.
+[Renderer setup and graph format](https://github.com/Semi-0/lain-renderer#readme)
 
-With `lain` and `lain-renderer` on `PATH`, run this from the public checkout:
+## Draw a live trace and inspect a call
+
+[Inspection example](../../examples/guide/inspection.lain)
+
+```lain
+(define subtotal
+  (network [price quantity]
+    (* price quantity)))
+
+(define total (subtotal 7 6))
+(define graph ((tracer:roots modifier:with-values) total))
+(|> graph (visualize (struct 'layout :stress)) console:out)
+```
 
 ```bash
 graph_dir=$(mktemp -d)
-printf ':export-topology %s/topology.edn\n:quit\n' "$graph_dir" |
-    lain run examples/reference/trace-snapshot.lain
+printf ':calls subtotal\n:export-topology %s/topology.edn\n:quit\n' "$graph_dir" |
+    lain run examples/guide/inspection.lain
 lain-renderer "$graph_dir/topology.edn"
 ```
 
+The program sends the rooted graph through `visualize` to `console:out`.
+The drawing below is an excerpt of actual stdout with the separate
+renderer on `PATH`. It shows the observed `total` cell and its definition
+boundary. The transcript uses the quoted-field development build and renderer
+`2bbe109`. Node IDs and spacing can vary between runs.
+
+```text
+                 +------------+
+                 | [:compiler |
+                 | -2/definit |
+                 |    ion     |
+                 | #propagato |
++------------+   | rs.infra.i |
+| total = 42 |^  | ds.NodeId{ |
++------------++··|   :uuid    |
+                 |   #uuid    |
+                 | "7dcfae05- |
+                 | 3654-3d30- |
+                 | b182-df2e1 |
+                 | 281f771"}] |
+                 +------------+
+```
+
+`:calls subtotal` asks the compiler for the callable's graph. This excerpt
+shows a call to multiplication and its primitive target. A call graph can
+include potential calls from a declared body even before they activate.
+
+```text
+                +------------+
+               ^| :primitive |
+               |+------------+
+               |       ^
+               |       |
+               |       |
+   +--------+  |       |
+   | call * |^·+       |
+   +--------+|         |
+             |         |
+             |         |
+             |         |
+             |  +------------+
+```
+
+The export command writes the full program graph to a new file.
+`lain-renderer` can read that EDN independently. Use `:topology LABEL` for
+a connected runtime view, `:replay NAME INDEX` for a stored view, and
+`:undefined` to check for applications with unresolved operators.
+
 Available layouts are `:stress`, `:force`, and `:sugiyama`. A `visualize`
-options struct can also set `:routing`, `:arrow-position`,
-`:stress-node-spacing`, `:stress-iterations`, and `:stress-refine-iterations`.
+options struct can also set `'routing`, `'arrow-position`,
+`'stress-node-spacing`, `'stress-iterations`, and `'stress-refine-iterations`.
 
 The [Lain Editor](https://github.com/Semi-0/lain-editor) is a separate
 ClojureScript frontend that talks to a backend. Use its
@@ -79,5 +138,5 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `block`, `be:block`, and `%`, and low-level integration operators such as
 `block-at`, `be:block-at`, `be:event-block-at`, `instance`, `trace-target`,
 `runtime:list-text-events`, and `translate` belong to the
-[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/fbf92074ac4bf4cde4dff09c5bae51d247621b35/doc/live-runtime-surface.md).
+[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.

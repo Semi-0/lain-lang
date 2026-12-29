@@ -11,7 +11,7 @@ session with `propagators.runtime.api/open-project`.
 | --- | --- |
 | `(time:in)`, `(time:forever)` | The same periodic source. The default interval is 1,000 milliseconds. |
 | `(time:in milliseconds)` | Set a positive integer interval. |
-| `(time:in milliseconds options)` | Pass a `struct` with `:source` as a keyword and `:premises` as a Lain `list` of keywords. The terminal includes that provenance with each tick's output. `time:forever` accepts the same arguments. |
+| `(time:in milliseconds options)` | Pass a `struct` with a keyword under `'source` and a Lain `list` of keywords under `'premises`. The terminal includes that provenance with each tick's output. `time:forever` accepts the same arguments. |
 | `(event:substitute value)` | A stage that changes each event's value while preserving its source, state, and evidence. |
 | `console:out` | A stage that prints its incoming value or event. |
 | `(console:echo message)` | Connect an incoming cell to a console sink that prints the given message on each arrival. |
@@ -26,8 +26,8 @@ to see configurable sources and retract a premise through the terminal.
 | `(\|> input stage …)` | Send a cell through stages in the written order. Each stage receives the result of the preceding one. |
 | `(compose outer … inner)` | Create a unary stage that applies the supplied stages from right to left. |
 | `(switch predicate)` | Create a unary stage that forwards its input when the predicate network returns a truthy value. `(switch value condition [out])` invokes the compiler primitive. |
-| `(struct key value …)` | Build a compound value from pairs with distinct keyword keys. |
-| `(slot key)` | Create a unary slot-access stage, usable in a pipe or as `((slot key) value)`. |
+| `(struct key value …)` | Build a compound value from pairs with distinct symbol keys, for example `(struct 'capacity 120)`. |
+| `(slot key)` | Create a unary slot-access stage, usable in a pipe or as `((slot 'field) value)`. |
 | `(history capacity)` | Keep a vector of recent arrivals with a positive capacity. Active events are counted by their source and stamp; a scalar is recorded when it differs from the previously recorded scalar. |
 | `(constraint:+ a b total)` | Connect `a + b = total` and both subtraction directions. Supply two of the three ports to derive the remaining port. |
 
@@ -36,10 +36,10 @@ record, calculates usage, and lets readings of at least 25 litres reach the
 console.
 
 ```clojure
-(define tank (struct :capacity 120 :available 90))
+(define tank (struct 'capacity 120 'available 90))
 (define litres-used
   (network [reading]
-    (- ((slot :capacity) reading) ((slot :available) reading))))
+    (- ((slot 'capacity) reading) ((slot 'available) reading))))
 
 (|> tank
     litres-used

@@ -1,0 +1,8 @@
+(define enabled)
+(if enabled
+  (load-lain "math.lain")
+  :skipped)
+
+(define answer (triple 14))
+(-> true enabled)
+(|> answer console:out)

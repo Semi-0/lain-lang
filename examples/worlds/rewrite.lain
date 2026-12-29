@@ -1,0 +1,8 @@
+(define baseline 10)
+(define root (world:current))
+(define parent-world (world:define root "candidate" "(+ baseline 1)"))
+(define alternate (world:rewrite parent-world "candidate" "(- baseline 2)"))
+(|> (data:vector (world:evaluate parent-world "candidate")
+                 (world:evaluate alternate "candidate")
+                 (world:evaluate root "baseline"))
+    console:out)

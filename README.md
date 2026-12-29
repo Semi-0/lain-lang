@@ -44,6 +44,8 @@ export PATH="$HOME/.local/bin:$PATH"
 lain --version
 ```
 
+[Run from the pinned source build](examples/README.md#run-from-source) while the installer release is pending.
+
 ### Open a live session
 
 Create a project directory and save this as `hello.lain` inside it:
@@ -65,10 +67,24 @@ Enter commands in the same terminal while the program runs. Use `:pause` to
 stop the clock and `:resume` to continue. Try `:export-topology topology.edn`
 to save the network graph and `:quit` to end the session.
 
+For an interactive session without a starting file, run `lain`. Definitions
+remain available to later forms in that session:
+
+```bash
+printf '%s\n' '(define answer 41)' '(+ answer 1)' ':quit' | lain
+```
+
+```text
+42
+```
+
 - [Install and update](docs/install.md)
 - [Language and runtime tutorial](docs/tutorial.md)
+- [How to write Lain](docs/language-guide.md)
+- [Run the examples](examples/README.md)
 - [Language, libraries, and host API reference](docs/reference/README.md)
-- [Inspection, project extensions, and the World API](docs/projects.md)
+- [Inspection and project extensions](docs/projects.md)
+- [World API and situation calculus](docs/world-api.md)
 - [Architecture and research status](docs/architecture.md)
 - [Open problems and research questions](docs/open-problems.md)
 

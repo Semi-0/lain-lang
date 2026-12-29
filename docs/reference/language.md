@@ -9,6 +9,7 @@ slots. Source maps written with braces are outside this preview's grammar.
 
 | Form | Meaning |
 | --- | --- |
+| `'name`, `(quote name)` | Supply a literal symbol. |
 | `(define name)`, `(define name expression)` | Reserve an open cell, or connect a name to an expression. |
 | `(let [name expression …] …)` | Introduce derived bindings within a body. |
 | `(let-cell [name …] …)` | Allocate local open cells before connecting constraints in the body. |
@@ -48,7 +49,7 @@ The value lines are `10` and `19`, each followed by console metadata.
 | Cell connections | `(-> a b …)` connects adjacent cells left to right. `(<-> a b …)` connects each pair in both directions. Arithmetic operators need their inputs. Use an explicit relation such as `constraint:+` when you want to solve for different ports. |
 | Routing | `(switch value condition [out])` forwards a value when the condition permits it. `(select condition then else [out])` forwards the chosen input. `(branch condition then-in then-out else-in else-out)` provides separate output cells. The terminal library also provides a one-argument `switch` stage constructor. |
 | Linked lists | `list`, `cons`, `car`, and `cdr`. `p:cons`, `p:car`, and `p:cdr` also support explicit cell wiring. `(apply operator arguments)` applies a callable to a linked list of arguments. |
-| Compound slots | `(p:slot key collection)` reads a slot. `(p:slot key cell collection)` connects the cell and slot in both directions. |
+| Compound slots | `(p:slot 'field collection)` reads a named field. `(p:slot 'field cell collection)` connects the cell and field in both directions. |
 | Predicates | `nothing?`, `contradiction?`, `value?`, `symbol?`, `string?`, `number?`, `boolean?`, `cell?`, `network?`, `closure?`, `behavior?`, and `tms?`. A pending input generally leaves the predicate result pending. |
 | Compiler-level topology | `call-graph` / `p:call-graph` inspect a callable, and `execute-sub-env` evaluates in a child environment. See the compiler reference for those operator contracts. |
 
@@ -85,6 +86,6 @@ printf ':quit\n' | lain run examples/reference/alternatives.lain
 ```
 
 The value line is `revised estimate accepted`. See the pinned
-[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/doc/syntax-design.md)
-and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/src/propagators/compiler/compiler/basis.clj)
+[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/doc/syntax-design.md)
+and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/src/propagators/compiler/compiler/basis.clj)
 for the detailed implementation.

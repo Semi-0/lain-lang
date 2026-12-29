@@ -1,0 +1,29 @@
+(define relate-sum
+  (network [a b total]
+    (-> (+ a b) total)
+    (-> (- total b) a)
+    (-> (- total a) b)
+    (list a b total)))
+
+(let-cell [a b total]
+  (relate-sum a b total)
+  (-> 2 a)
+  (-> 5 total)
+  (|> b console:out))
+
+(let-cell [a b total]
+  (relate-sum a b total)
+  (-> 2 a)
+  (-> 3 b)
+  (|> total console:out))
+
+(let-cell [a b total]
+  (relate-sum a b total)
+  (-> 3 b)
+  (-> 5 total)
+  (|> a console:out))
+
+(let-cell [left right]
+  (<-> left right)
+  (-> 9 right)
+  (|> left console:out))

@@ -1,0 +1,13 @@
+(let-cell [baseline delta]
+  (define score (+ baseline delta))
+  (define root (world:current))
+  (define initial (extend (initial-situation root) (tell baseline 10)))
+  (define left (extend initial (tell delta 1)))
+  (define right (extend initial (tell delta -2)))
+  (define replayed (replay (parent left) (data:vector (action left))))
+  (|> (data:vector (data:get (observe left (cell:reference score)) :value)
+                   (data:get (observe right (cell:reference score)) :value)
+                   (data:get (observe replayed (cell:reference score)) :value)
+                   (data:get (world:observe root (cell:reference delta)) :status)
+                   (data:count (actions left)))
+      console:out))

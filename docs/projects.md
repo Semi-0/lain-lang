@@ -26,7 +26,7 @@ either session.
 [`inspection.lain`](../examples/inspection.lain) contains the whole network:
 
 ```clojure
-(define fast (time:in 1000 (struct :source :fast :premises (list :fast-enabled))))
+(define fast (time:in 1000 (struct 'source :fast 'premises (list :fast-enabled))))
 (define frames (|> (trace:downstream-live fast) (history 3)))
 (|> fast (event:substitute "let's all love lain") console:out)
 ```
@@ -37,7 +37,7 @@ Copy [`examples/live-project`](../examples/live-project) into a fresh project
 directory. From that directory, run `lain run main.lain`. This is `main.lain`:
 
 ```clojure
-(define heartbeat (time:in 1000 (struct :source :heartbeat)))
+(define heartbeat (time:in 1000 (struct 'source :heartbeat)))
 (-> heartbeat (console:echo "heartbeat"))
 ```
 
@@ -75,13 +75,58 @@ Clojure extensions and their libraries run with the permissions of your user
 account. Review the project scripts and JARs before running a project that
 loads them.
 
+## Import source and host extensions
+
+For a project with an entry file, list shared Lain declarations under
+`:sources` in `lain.edn`. The runtime loads them into the project session
+before the entry file. Use the manifest's `:extensions` field for Clojure
+factories and JARs. The [project template](../templates/session-extension/README.md)
+shows both mechanisms.
+
+For an explicit source import, run this example from
+`examples/guide/import`. `load-lain` resolves this relative path against the
+process working directory and loads the file into the live environment.
+
+```lain
+(load-lain "math.lain")
+(|> (triple 14) console:out)
+```
+
+```lain
+(define triple
+  (network [x]
+    (* 3 x)))
+```
+
+```bash
+cd examples/guide/import
+printf ':quit\n' | lain run main.lain
+```
+
+It prints `42`. An unconditional import loads during startup. To request
+a file only after a condition selects it, put `load-lain` in a lazy branch.
+In [lazy.lain](../examples/guide/import/lazy.lain), the application of
+`triple` waits for the import to supply its operator. The final wire
+supplies `true` to the branch condition.
+
+```lain
+(define enabled)
+(if enabled
+  (load-lain "math.lain")
+  :skipped)
+
+(define answer (triple 14))
+(-> true enabled)
+(|> answer console:out)
+```
+
+From inside `examples/guide/import`, run `lain run lazy.lain`. It also
+prints `42`. Use a `network` to declare reusable behavior, and use an
+explicit import or manifest for the file that contains the declaration.
+[Lazy branches and recursion](language-guide.md#lazy-branches-delayed-calls-and-tail-recursion)
+
 ## World API and situation calculus
 
-The preview runtime exposes an experimental World and situation API to Clojure
-hosts. A world is an immutable checkpoint of a settled network. An action can
-create a child with its own observations and premise evidence. Situation
-histories support replay and checked joins. The separate
-[Heuristic project](https://github.com/Semi-0/heuristic) explores search over
-worlds. Language-native World primitives remain research work.
-[Runnable Clojure example](reference/host.md#worlds-and-situations) ·
-[Runtime World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/fbf92074ac4bf4cde4dff09c5bae51d247621b35/doc/world-api.md)
+Use the [World API guide](world-api.md) for immutable checkpoints,
+premise-supported observations, branching, and replay from a Clojure host
+or with the separately tested Lain-facing library.

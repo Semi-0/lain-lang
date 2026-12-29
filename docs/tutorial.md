@@ -41,10 +41,10 @@ each record and sends freezing readings to the console.
 
 ```clojure
 (define freezing? (network [temperature] (< temperature 0)))
-(define cold-reading (compose (switch freezing?) (slot :temperature)))
+(define cold-reading (compose (switch freezing?) (slot 'temperature)))
 
-(|> (struct :temperature -4) cold-reading console:out)
-(|> (struct :temperature 12) cold-reading console:out)
+(|> (struct 'temperature -4) cold-reading console:out)
+(|> (struct 'temperature 12) cold-reading console:out)
 ```
 
 Run `lain run examples/cold-readings.lain`. The console prints `-4`. The warm
@@ -63,7 +63,7 @@ Run [`sample-window.lain`](../examples/sample-window.lain) with
 `lain run examples/sample-window.lain`.
 
 ```clojure
-(|> (time:in 500 (struct :source :sampler :premises (list :sampling)))
+(|> (time:in 500 (struct 'source :sampler 'premises (list :sampling)))
     (event:substitute "sample")
     (history 3)
     console:out)
@@ -80,8 +80,8 @@ value changes, so the final three-entry window stays on screen. Enter
 Run [`clocks.lain`](../examples/clocks.lain) with `lain run examples/clocks.lain`.
 
 ```clojure
-(define fast (time:in 1000 (struct :source :fast :premises (list :fast-enabled))))
-(define slow (time:in 1800 (struct :source :slow :premises (list :slow-enabled))))
+(define fast (time:in 1000 (struct 'source :fast 'premises (list :fast-enabled))))
+(define slow (time:in 1800 (struct 'source :slow 'premises (list :slow-enabled))))
 
 (|> fast (event:substitute "let's all love lain") console:out)
 (|> slow (event:substitute "let's all love lain") console:out)
@@ -93,4 +93,5 @@ messages continue. Type `:assert fast-enabled` to restore the fast clock.
 `:pause` and `:resume` control the whole terminal session. Enter `:quit` to
 end it.
 
-Next, [inspect the network and extend a running project](projects.md).
+Next, read [How to write Lain](language-guide.md) or
+[inspect the network and extend a running project](projects.md).

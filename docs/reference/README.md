@@ -1,6 +1,7 @@
 # Lain API reference
 
-This reference describes runtime preview [`fbf9207`](https://github.com/Semi-0/lain-runtime-clojure/tree/fbf92074ac4bf4cde4dff09c5bae51d247621b35). Start with the [tutorial](../tutorial.md) for a first project.
+Start with the [tutorial](../tutorial.md) for a first project. The terminal
+and Clojure host examples use the same [pinned preview source build](../../examples/README.md#run-from-source).
 
 | Surface | Where it runs | Reference |
 | --- | --- | --- |
@@ -8,6 +9,7 @@ This reference describes runtime preview [`fbf9207`](https://github.com/Semi-0/l
 | Project operators, clocks, output, composition and history | Terminal projects opened by `lain run` | [Terminal libraries](terminal.md) |
 | Trace operators, topology and graph export | Runtime traces and terminal commands | [Inspection and rendering](inspection.md) |
 | Session, compiler, infrastructure, extensions, and Worlds | Clojure embedding or project extensions | [Host packages](host.md) |
+| World and situation-calculus library | Clojure hosts and opt-in Lain projects | [World API](../world-api.md) |
 | Graph renderer and editor | Separate executables or projects | [Renderer and editor](inspection.md#optional-renderer-and-editor) |
 
 Files ending in `.lain` contain Lain source. Run them with `lain run FILE`

@@ -1,0 +1,2 @@
+(load-lain "math.lain")
+(|> (triple 14) console:out)

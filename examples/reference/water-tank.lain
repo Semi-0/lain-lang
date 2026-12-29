@@ -1,7 +1,7 @@
-(define tank (struct :capacity 120 :available 90))
+(define tank (struct 'capacity 120 'available 90))
 (define litres-used
   (network [reading]
-    (- ((slot :capacity) reading) ((slot :available) reading))))
+    (- ((slot 'capacity) reading) ((slot 'available) reading))))
 
 (|> tank
     litres-used

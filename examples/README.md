@@ -1,0 +1,41 @@
+# Run the examples
+
+Run these entries from the public checkout with the compiler and runtime
+builds described in the [API reference](../docs/reference/README.md). Every
+terminal project starts with the compiler basis, terminal combinators,
+console, clock, and trace libraries installed. The matching runtime
+provides these libraries when it opens either `lain run FILE` or `lain`.
+
+| Entry files | Run |
+| --- | --- |
+| [First clock](hello.lain), [independent clocks](clocks.lain), [sample window](sample-window.lain), [inspection](inspection.lain) | `lain run examples/FILE.lain`. Enter `:quit` to close the session. |
+| [Constraints](constraints.lain), [composition](composition.lain), [filtered readings](cold-readings.lain) | `lain run examples/FILE.lain` |
+| [Expressions](guide/expressions.lain), [recursion](guide/recursion.lain), [relations](guide/relations.lain), [structures](guide/structure.lain), [rendered inspection](guide/inspection.lain) | `lain run examples/guide/FILE.lain`. For a terminal drawing, put [Lain Renderer](https://github.com/Semi-0/lain-renderer) on `PATH`. |
+| [Alternatives](reference/alternatives.lain), [fare](reference/fare.lain), [trace snapshot](reference/trace-snapshot.lain), [water tank](reference/water-tank.lain) | `lain run examples/reference/FILE.lain` |
+| [Explicit import](guide/import/main.lain), [conditional import](guide/import/lazy.lain) | Enter `examples/guide/import`, then run `lain run main.lain` or `lain run lazy.lain`. Each entry loads the neighboring [math library](guide/import/math.lain). |
+| [Live project](live-project/main.lain) | `lain run examples/live-project/main.lain` starts the heartbeat. Follow [the project walkthrough](../docs/projects.md#add-a-behavior-during-a-session) to install its [alerts source](live-project/alerts.lain) into the running session. |
+| [World branching](worlds/branch.lain), [World rewriting](worlds/rewrite.lain) | `lain run examples/worlds/FILE.lain` with the [pinned preview source build](#run-from-source). The included [manifest](worlds/lain.edn) loads the World and situation-calculus library. |
+| [Session extension project](../templates/session-extension/main.lain) | `lain run templates/session-extension/main.lain`. Its [manifest](../templates/session-extension/lain.edn) loads both the Lain source library and the custom Clojure primitive. |
+
+Replace `FILE` with the linked filename without its `.lain` extension.
+The [host reference](../docs/reference/host.md#run-the-host-examples) has commands
+for the Clojure programs in `examples/reference`.
+
+## Run from source
+
+While the first installer release is pending, use Java and Clojure CLI to
+run the examples against the pinned preview runtime. Paste this Bash
+function into your shell. It runs from your current directory, including
+the import examples that resolve relative paths there.
+
+```bash
+lain() {
+    clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
+      {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
+       :git/sha "d7b5e9412b3f828d382654cef7e655e09daae6e1"}}}' \
+        -M -m propagators.runtime.cli "$@"
+}
+```
+
+The runtime pin selects the matching compiler. World entry files enable
+their library through the adjacent `lain.edn`.

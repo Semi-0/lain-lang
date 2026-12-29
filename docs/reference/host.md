@@ -18,10 +18,11 @@ From the public checkout, use a Clojure CLI installation and Java. This pins
 the host runtime and lets it select its own compiler and infrastructure pins.
 
 ```bash
-preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "fbf92074ac4bf4cde4dff09c5bae51d247621b35"}}}'
+preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "d7b5e9412b3f828d382654cef7e655e09daae6e1"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/worlds.clj
+clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
 ```
 
 ## Sessions and inspection
@@ -31,32 +32,20 @@ clojure -Sdeps "$preview_deps" -M examples/reference/worlds.clj
   `propagators.runtime/extend-source!` adds source forms to the existing session.
 - `open-project` loads a project entry file, its manifest, and the terminal
   libraries. `control!` handles `:pause`, `:resume`, `:assert`, `:retract`,
-  `:extend`, and `:status`. Embedded clients that want clock delivery use
-  `propagators.runtime/schedule-clock-subscriptions!` and
-  `propagators.runtime/stop-clocks!`.
+  `:extend`, and `:status`. Embedded terminals can use `propagators.runtime.project/start!` and
+  `close!` for the project resource lifecycle.
 - `inspect` with `{:kind :semantic-graph}` returns schema version, nodes,
   edges, and aliases. The other kinds are `:call-graph` with `:name`,
   `:trace-frame` with `:name` and `:index`, and `:unresolved-operators`.
 - `dispatch-command` takes a request map with a keyword `:op`. It returns
   a result or error envelope. Command groups include cell reads, semantic
   traces, instance export/import, and client block operations. See the
-  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/fbf92074ac4bf4cde4dff09c5bae51d247621b35/src/propagators/runtime/session/commands.clj)
+  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/src/propagators/runtime/session/commands.clj)
   for that lower-level surface.
 
 [runtime-api.clj](../../examples/reference/runtime-api.clj) loads one form
 and checks that its multiplication node is present in the semantic graph. It
 prints `1` for the graph schema version and `true` for the node check.
-
-```clojure
-(require '[propagators.runtime.api :as lain])
-
-(def session (lain/create-session {}))
-(lain/load-program session "(+ (* 7 6) 3)")
-(def graph (lain/inspect session {:kind :semantic-graph}))
-
-(println (:schema-version graph))
-(println (boolean (some #(= "*" (:label %)) (vals (:nodes graph)))))
-```
 
 ```clojure
 (require '[propagators.runtime.api :as lain])
@@ -118,7 +107,7 @@ takes a reader form, `compile-program` takes a sequence of forms, and
 `compile-source` reads one form from a string. Their result contains the
 network, environment, installed propagator IDs, application metadata, result
 cell, and diagnostics. See the
-[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/doc/compiler-environment-api.md)
+[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/doc/compiler-environment-api.md)
 and [infrastructure reference](https://github.com/Semi-0/lain-infrastructure/tree/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/doc).
 
 ## Worlds and situations
@@ -159,5 +148,91 @@ inputs, then checks that replay preserves the resulting observation. It prints
           replayed (lain/observe-situation joined 'total)))
 ```
 
-See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/fbf92074ac4bf4cde4dff09c5bae51d247621b35/doc/world-api.md)
+See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/doc/world-api.md)
 for tell types, evidence, replay constraints, and checked join outcomes.
+
+
+## Extend dependency tracking and cell merge
+
+A host extension can publish a dependency-tagged value. Create it with
+`propagators.infra.datastructures.dependency/dependency-value` and supply
+the set of source identities. Use `dependency/base-value` and
+`dependency/sources` when you consume it. Compiler primitives built with
+`basis/primitive-operator` carry the union of argument dependency tags.
+`basis/contextual-primitive-operator` also attaches a source from the
+implicit compiler context. Add these operators with the project extension
+bundle API above. Dependency tags describe origin. For premise activity
+and retraction, use distributed TTMS inputs and their updates.
+
+[Executable host example](../../examples/reference/dependency-merge.clj)
+
+```clojure
+(require '[propagators.compiler.compiler.basis :as basis]
+         '[propagators.compiler.model.env :as env]
+         '[propagators.infra.cells.merge :as merge]
+         '[propagators.infra.cells.value :as value]
+         '[propagators.infra.datastructures.dependency :as dependency]
+         '[propagators.infra.datastructures.scope-source :as scope]
+         '[propagators.infra.network :as net]
+         '[propagators.infra.runner :as runner]
+         '[propagators.infra.runner-constructor :as constructor]
+         '[propagators.runtime :as runtime]
+         '[propagators.runtime.ids :as ids])
+
+(defn add-reading [content reading source]
+  (merge/generic-merge content (dependency/dependency-value reading #{source})
+                       net/empty-net))
+
+(let [content (-> value/nothing
+                  (add-reading 42 :sensor-a)
+                  (add-reading 42 :sensor-b))
+      current (merge/strongest-value content net/empty-net)]
+  (println (dependency/base-value current))
+  (println (vec (sort (dependency/sources current))))
+  (println (value/contradiction? (add-reading content 43 :sensor-c))))
+
+(let [session (runtime/new-session)
+      tagged-reading (basis/primitive-operator
+                      (fn [reading]
+                        (dependency/dependency-value reading #{:sensor-a})))
+      bundle (runtime/extension-bundle
+              {:id :example/tagged-reading
+               :bindings [['sensor:reading tagged-reading]]
+               :effects []})]
+  (runtime/install-session-extension! session bundle {:outbox-id (ids/boundary-outbox-id)})
+  (let [result (runtime/extend-source! session {:source "(define total (+ (sensor:reading 42) 1))"})
+        {:keys [program/net program/env]} @session
+        total (env/resolve-binding-id net env 'total)
+        reading (scope/unwrap (net/network-cell-strongest net total))]
+    (assert (nil? (:error result)))
+    (println (dependency/base-value reading))
+    (println (vec (sort (dependency/sources reading))))))
+
+(let [advance (constructor/network-iterator-constructor
+               runner/fifo-task-policy
+               runner/evaluate-propagator
+               runner/evaluate-patches)]
+  (println (advance {:network net/empty-net :tasks []}
+                    {:done net/network?
+                     :fail (fn [error] (throw error))
+                     :continue (constantly :more-work)})))
+```
+
+Two equal readings merge into one value whose source set contains both
+sensors. A different reading produces contradiction. The installed
+`sensor:reading` operator supplies an explicit source tag, and the Lain
+addition produces `43` while keeping `[:sensor-a]`. `generic-merge` is
+the current alias for `cell-merge`. Keep content and its strongest
+projection distinct. The pinned implementation dispatches known semantic
+kinds and built-in protocols before its fallback. For custom operators,
+use existing value constructors to reuse the merge policies
+for dependency values, events, behavior, or TTMS.
+
+The iterator constructor composes task policy, propagator evaluation, and
+patch evaluation. Its callbacks distinguish a complete network, an error,
+and a next state. Use `runner/run-network` for the normal driver. A host
+building its own driver can use the constructor to observe transitions
+or supply a task policy. Put dependency meaning in the values and merge
+policy so it is preserved regardless of the driver.
+[Merge implementation](https://github.com/Semi-0/lain-infrastructure/blob/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/src/propagators/infra/cells/merge.clj) ·
+[Runner constructor](https://github.com/Semi-0/lain-infrastructure/blob/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/src/propagators/infra/runner_constructor.clj)

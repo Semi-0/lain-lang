@@ -1,0 +1,229 @@
+# How to write Lain
+
+Start with the relationship you want the network to maintain. For a sum, ask
+which of its three ports can supply information and what can be inferred from
+the other two. For a clock, ask which ticks count, which premises support them,
+and what should happen when a premise is withdrawn. The same network can
+receive information after its declarations have settled.
+
+This guide adapts the relationship-first approach to the compiler and
+libraries in the terminal preview. Start with the clock tutorial for a first
+run. [How to Think in Lain](https://github.com/Semi-0/heuristic/blob/main/docs/how-to-think-in-lain.md) · [Clock tutorial](tutorial.md)
+
+## Expressions, cells, and scope
+
+| Expression | What it connects or returns |
+| --- | --- |
+| `42`, `"sample"`, `:ready`, `true`, `false`, `nil` | A cell containing a literal. `nil` and `false` are concrete values. |
+| `'field`, `(quote field)` | A cell containing the symbol `field`, independent of any lexical binding with that name. |
+| `x` | The cell for the lexical binding. A binding can exist before any value arrives. |
+| `(define x)`, `(define x expression)` | Reserve a named cell or connect a result to it. Inspect `x` for its value. |
+| `(let [x expression] body…)`, `(let-cell [x y] body…)` | Introduce local bindings or open cells. Their bodies return the final expression. |
+| `(network [x y] body…)`, `(network [head & tail] body…)` | Declare a callable network. A rest parameter receives a linked list. |
+| `(operator x y)`, `(apply operator (list x y))` | Apply an operator directly or through a linked argument list. |
+| `(when input body…)` | Wait for usable information, including a usable `false`, before declaring the body. |
+| `(if condition then else)`, `(cond [test value else fallback])` | Declare only the selected branch. A pending condition leaves the result pending. |
+| `(list x y)`, `(cons head tail)` | Construct a complete linked list or a prefix whose tail can arrive later. |
+| `(struct 'key x)`, `(p:slot 'key object)` | Construct a compound value and read a named cell within it. |
+
+Bodies are sequences of expressions. Vectors delimit parameter and binding
+lists and the clauses of `cond`. Use `struct` for keyed values in Lain and EDN
+maps in host configuration. A `define` adds information to a cell. In an
+ordinary scalar cell, two incompatible values produce contradiction. Use a
+local `let` to introduce a separate binding.
+
+[Expressions example](../examples/guide/expressions.lain)
+
+```lain
+(define add
+  (network [x y]
+    (+ x y)))
+
+(define first-of
+  (network [head & tail]
+    head))
+
+(define classify
+  (network [x]
+    (cond [(< x 0) :cold
+           (= x 0) :freezing
+           else :warm])))
+
+(|> (apply add (list 2 3)) console:out)
+(|> (first-of 8 9 10) console:out)
+(|> (let [x 6] (add x 1)) console:out)
+(|> (classify 0) console:out)
+(|> (when false "available") console:out)
+```
+
+Run `lain run examples/guide/expressions.lain`. The console emits values
+`5`, `8`, `7`, `:freezing`, and `available`. Enter `:quit` to finish.
+
+## Compose directional and multidirectional relationships
+
+`->` connects the cells in a chain. `|>` feeds one cell into successive unary
+stages. `compose` returns a stage and applies its arguments right to left.
+That is why `(compose (switch freezing?) (slot 'temperature))` selects the field
+before testing its value. [Filtering example](tutorial.md#compose-a-filter-over-structured-data)
+
+`<->` wires a pair in both directions. To infer an input from an arithmetic
+result, provide the reverse operations explicitly. Here `relate-sum` runs the
+addition and both subtractions on the same three ports. The output list
+exposes the ports to callers that need them. [Relations example](../examples/guide/relations.lain)
+
+```lain
+(define relate-sum
+  (network [a b total]
+    (-> (+ a b) total)
+    (-> (- total b) a)
+    (-> (- total a) b)
+    (list a b total)))
+
+(let-cell [a b total]
+  (relate-sum a b total)
+  (-> 2 a)
+  (-> 5 total)
+  (|> b console:out))
+
+(let-cell [a b total]
+  (relate-sum a b total)
+  (-> 2 a)
+  (-> 3 b)
+  (|> total console:out))
+
+(let-cell [a b total]
+  (relate-sum a b total)
+  (-> 3 b)
+  (-> 5 total)
+  (|> a console:out))
+
+(let-cell [left right]
+  (<-> left right)
+  (-> 9 right)
+  (|> left console:out))
+```
+
+Run `lain run examples/guide/relations.lain`. The three instances infer
+`b = 3`, `total = 5`, and `a = 2` from different known endpoints. The final
+wire emits `9` from right to left. The terminal library also supplies
+`constraint:+`. This is the same composition of addition and subtraction
+used in the constraint-propagation example in SICP.
+[SICP §3.3.5](https://sarabander.github.io/sicp/html/3_002e3.xhtml#g_t3_002e3_002e5)
+
+## Structures and partial lists
+
+The fields of a `struct` are live cells named by symbols. In
+`(struct 'temperature -4)`, the quote supplies the field name. Use `(slot 'key)` in a pipe to observe
+a field, or `(p:slot 'key cell object)` to connect a cell to the field in both
+directions. `(quote key)` spells out the same literal as `'key`. A structure can gain fields as information arrives. If a
+downstream operation needs several fields, make those fields its inputs.
+
+```lain
+(define reading (struct 'temperature -4 'unit :celsius))
+(|> reading (slot 'temperature) console:out)
+
+(let-cell [value]
+  (define partial (struct 'unit :celsius))
+  (p:slot (quote temperature) value partial)
+  (-> 12 value)
+  (|> partial (slot 'temperature) console:out))
+```
+
+Run `lain run examples/guide/structure.lain`. It emits `-4` and `12`.
+Lists also carry partial information. `(list)` supplies a known end.
+`(cons head tail)` can expose the head while the tail is still pending.
+`car` and `cdr` observe those ports, and `empty-list?` recognizes a known
+empty list.
+
+## Lazy branches, delayed calls, and tail recursion
+
+A `network` declares a callable before its body is needed. Application can
+connect to open argument cells. A lazy `if` waits to declare the selected
+branch. Keep recursive calls inside that branch so a pending condition
+doesn't expand the next invocation. The eager `select` operator chooses
+between already constructed input cells.
+
+```lain
+(define sum-to
+  (network [n total]
+    (if (<= n 0)
+      total
+      (sum-to (- n 1) (+ total n)))))
+
+(define start)
+(define answer (sum-to start 0))
+(-> 5 start)
+(|> answer console:out)
+```
+
+Run `lain run examples/guide/recursion.lain`. The answer stays pending until
+`start` receives `5`, then the console emits `15`. The recursive call is the
+final expression of its branch, so it is in tail position. Each invocation can
+still contribute retained graph structure. Tail position gives no constant
+space guarantee. A branch that has already been declared can remain in the
+network after a condition changes.
+
+For reuse across files, see [imports and project extensions](projects.md#import-source-and-host-extensions).
+Manifest sources load during project startup. An explicit `load-lain`
+inside a lazy branch waits until the branch is selected.
+
+## Reactivity and temporal truth maintenance
+
+A clock publishes new events into a persistent network. The event identity
+and epoch distinguish equal payloads arriving at different times. Use a bounded
+`history` for recent publications. With an ordinary scalar cell, another
+publication of a different scalar may instead produce contradiction.
+[Event window and live clock examples](tutorial.md#maintain-a-bounded-window)
+
+Temporal truth maintenance (TTMS) keeps track of why a value is supported. A premise can
+support an input and the results derived from it. Updating that premise at a
+newer epoch changes which supported candidates are current. Two active
+incompatible candidates can cause contradiction. Withdrawing one of their
+premises can leave the other as the supported answer. Pending information can
+become usable after the first supported contribution arrives.
+
+```lain
+(let-cell [estimate]
+  (premise-input 10 :early-reading 0 estimate)
+  (premise-input 20 :revised-reading 0 estimate)
+  (premise-retract :early-reading 1 estimate)
+  (when (= estimate 20)
+    (|> "revised estimate accepted" console:out)))
+```
+
+Run `lain run examples/reference/alternatives.lain`. It emits
+`revised estimate accepted`. In a running clock project, use
+`:retract fast-enabled` and `:assert fast-enabled` to change the activity of
+a premise while the program stays open. For operators that preserve input
+content or attach support across a callable, see the
+[premise reference](reference/language.md#premises-and-retraction).
+
+## Dependency-directed backtracking
+
+Dependency-directed backtracking (DDB) uses a failed result's support to decide
+which choices to revisit. A search can record a no-good for the combination of
+assumptions that caused a failure, withdraw one contributing choice, and try
+another at a fresh epoch. For example, if a failed target depends on choosing
+a route and a time window but has no dependency on vehicle color, revisiting
+the color would leave the failure in place.
+
+The terminal preview provides premise-supported propagation and retraction.
+Heuristic and the companion research experiments build choice, learning, and
+repair operators on top of that. The companion experiments supply `amb`, `learn`, and `backtrack` through
+their research environment. The experimental World library provides explicit
+branches, observations, and replay for reasoning about candidate actions.
+
+In the companion research checkout, this example tries two procedures against
+the same target. The first returns `6` and fails the requirement for `15`.
+The failure evidence identifies the active choice. Repair tries the second
+procedure, which returns `15`, and the driver reports `:decision 2` and the
+surviving support.
+
+```bash
+clojure -M -m examples.lain.amb.file-premise-selection
+```
+
+[World API](world-api.md) · [DDB research examples](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/propagators/doc/dependency-directed-backtracking.md)
+
+Continue with [inspection and rendering](reference/inspection.md) and
+[dependency-aware host extensions](reference/host.md#extend-dependency-tracking-and-cell-merge).

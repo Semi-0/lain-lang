@@ -1,0 +1,3 @@
+(define triple
+  (network [x]
+    (* 3 x)))
