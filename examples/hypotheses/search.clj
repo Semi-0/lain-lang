@@ -44,6 +44,7 @@
      {:id :example/hypotheses
       :effects []
       :bindings [(load-goal "model.lain" nil)
+                 (load-goal "choose.lain" 'choice-goal)
                  (load-goal "shared.lain" 'shared-goal)
                  ['ddb:draw-decisions (basis/primitive-operator tree/drawing)]
                  ['ddb:describe-conflicts (basis/primitive-operator explain)]

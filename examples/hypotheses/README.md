@@ -162,6 +162,72 @@ from the current model in this directory.
 clojure -M:solve model.lain search-tree.html
 ```
 
+## Choose locally and connect outputs
+
+[choose.lain](choose.lain) asks which implementation fits two observations.
+Each call sees the same choice for `transform` in a given situation.
+
+```lain
+(define transform
+  ((hypo-net 'increment) [x]
+    (+ x 1)))
+
+(define transform
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(choose transform)
+
+(<-> (transform 5) 10)
+(<-> (transform 8) 16)
+```
+
+From `examples/hypotheses`, run the file to generate its [decision tree](choose-tree.html).
+
+```bash
+clojure -M:solve choose.lain choose-tree.html
+```
+
+```text
+{:status :completed, :answers [[double]], :tells 2, :recoveries 1}
+2 visited or pruned decision prefixes
+```
+
+`choose` controls the order of alternatives for one input. Replace
+`(choose transform)` with `(choose transform data:reverse)` to try
+`double` first. Both orders enumerate the same finite domain.
+
+Each `<->` connects the computed output to a fixed fact. Before search,
+10 is already visible at the first output. It still needs support from
+a choice. When `increment` supplies 6, the TTMS strongest handler finds
+a contradiction with 10. DDB learns which choice caused it. When
+`double` supplies 10, both contributions agree. The second wire also
+agrees at 16. This works without a Boolean `require` propagator.
+
+This project currently supports a TTMS-backed result wired to a scalar
+literal on either side. A wire can carry information both ways. Computing
+an inverse still depends on the propagators inside the network.
+
+In a fresh `clojure -M:repl` session, inspect the search.
+
+```lain
+(define report
+  (ddb:solve choice-goal))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:tree report) console:out)
+```
+
+```text
+[[double]]
+<pending>
+Root situation
+├─ transform = increment · conflict · nogood {transform = increment} with 1 fixed support(s)
+└─ transform = double · answer
+<pending>
+```
+
 ## Share a choice across calls
 
 Which single definition of `transform` sends 5 to 10 and 8 to 16?

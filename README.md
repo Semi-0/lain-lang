@@ -145,6 +145,7 @@ that failed the comparison with 41.
 
 | Try it | What the solver chooses |
 | --- | --- |
+| [Choose locally and connect outputs](examples/hypotheses/README.md#choose-locally-and-connect-outputs) | Which implementation agrees with both fixed observations through `<->`. |
 | [One choice shared by two calls](examples/hypotheses/README.md#share-a-choice-across-calls) | Which definition satisfies both calls to `transform`. |
 | [Chained hypothetical networks](examples/hypotheses/README.md#run-the-model) | One definition at each of three stages. |
 | [A definition and an input](examples/hypotheses/README.md#choose-a-definition-and-an-input) | Which function and which number together yield 15. |

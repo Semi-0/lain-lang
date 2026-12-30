@@ -284,6 +284,13 @@ reused on individual branches. Pipe the resulting string to `console:out`.
 
 In World Search, `domain` declares a finite set of choices on an input cell.
 Each family of hypothetical definitions also has a single choice cell.
+[`(choose transform)`](../../examples/hypotheses/README.md#choose-locally-and-connect-outputs)
+uses declaration order. `(choose transform data:reverse)` reverses only
+this family's alternatives. A custom strategy must return a permutation
+of the input vector. Top-level `(<-> (transform 5) 10)` links a supported
+output to a fixed scalar. The TTMS strongest handler selects the merged
+value or reports a contradiction to World Search.
+
 In [a model with shared calls](../../examples/hypotheses/README.md#share-a-choice-across-calls),
 use one or more top-level `(require predicate)` forms in place of an
 explicit solve. Every predicate must hold in the same situation.

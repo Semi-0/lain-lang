@@ -1,0 +1,12 @@
+(define transform
+  ((hypo-net 'increment) [x]
+    (+ x 1)))
+
+(define transform
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(choose transform)
+
+(<-> (transform 5) 10)
+(<-> (transform 8) 16)
