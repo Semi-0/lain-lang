@@ -108,6 +108,69 @@ from the current model in this directory.
 clojure -M -m search.render model.lain goal search-tree.html
 ```
 
+## Choose a definition and an input
+
+The two choices can be different kinds of things. This [model](mixed.lain)
+chooses a definition of `shift` under a premise, then a numeric input.
+
+```lain
+(define shift
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define shift
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+
+(domain input (list 5 6))
+
+(define goal
+  (= (shift input) 15))
+```
+
+From `examples/hypotheses`, run the search and write its tree.
+
+```bash
+clojure -M -m search.render mixed.lain goal mixed-tree.html
+```
+
+```text
+{:status :completed, :answers [[ten 5]], :tells 6, :recoveries 3}
+6 visited or pruned decision prefixes
+```
+
+The pair `[ten 5]` works because adding 10 to 5 gives 15.
+[Open the standalone HTML tree](mixed-tree.html).
+
+![Full mixed-choice search tree with three conflicts and one answer](mixed-tree.png)
+
+## Search a finite domain
+
+The [Pythagorean model](pythagorean.lain) uses the same solver with three
+integer choices. Each domain includes 1 through 5.
+
+```lain
+(domain a (range 1 5))
+(domain b (range 1 5))
+(domain c (range 1 5))
+
+(define goal
+  (= (+ (* a a) (* b b))
+     (* c c)))
+```
+
+```bash
+clojure -M -m search.render pythagorean.lain goal pythagorean-tree.html
+```
+
+```text
+{:status :completed, :answers [[3 4 5] [4 3 5]], :tells 155, :recoveries 123}
+155 visited or pruned decision prefixes
+```
+
+Both orders of the legs satisfy the goal. The [full HTML tree](pythagorean-tree.html)
+includes the 125 complete assignments and their intermediate decisions.
+
 ## Draw the report network
 
 The terminal tracer shows the dataflow from the exported goal through the

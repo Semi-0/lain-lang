@@ -1,0 +1,7 @@
+(domain a (range 1 5))
+(domain b (range 1 5))
+(domain c (range 1 5))
+
+(define goal
+  (= (+ (* a a) (* b b))
+     (* c c)))

@@ -1,0 +1,15 @@
+(let-cell [repairs decision]
+  (define choice
+    (amb (list 1 2) repairs decision))
+
+  (define shift
+    (if (= choice 1) one/shift ten/shift))
+
+  (define accepted
+    (goal/accepts shift))
+
+  (-> (backtrack (list decision)
+                 (learn (require accepted) (list decision)))
+      repairs)
+
+  (switch choice accepted))

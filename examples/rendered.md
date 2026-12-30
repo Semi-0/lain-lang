@@ -1410,3 +1410,6 @@ Printed values:
 [Hypothetical-network REPL — complete report graph](hypotheses/README.md#draw-the-report-network)
 
 [Situation DDB decision tree with all seven conflicts and the successful branch](hypotheses/README.md#inspect-the-search-tree)
+
+[Mixed numeric and hypothetical choices, full tree](hypotheses/mixed-tree.png) ·
+[Pythagorean triples, full HTML tree](hypotheses/pythagorean-tree.html)

@@ -1,0 +1,12 @@
+(define shift
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define shift
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+
+(domain input (list 5 6))
+
+(define goal
+  (= (shift input) 15))

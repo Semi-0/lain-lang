@@ -1,0 +1,3 @@
+(define accepts
+  (network [shift]
+    (= (shift 5) 15)))

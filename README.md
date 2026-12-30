@@ -133,6 +133,23 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Architecture and research status](docs/architecture.md)
 - [Open problems and research questions](docs/open-problems.md)
 
+## Dependency-directed backtracking
+
+Which three definitions make `(c (b (a 5)))` equal 41? Lain can give each
+definition a premise, try combinations in separate situations, and report
+which premises support a contradiction. The search found one answer.
+Add 10, multiply by 3, then subtract 4. Each red leaf below shows the value
+that failed the comparison with 41.
+
+[![Complete DDB decision tree. Seven branches conflict and the plus-ten, triple, minus-four branch succeeds.](examples/hypotheses/search-tree.png)](examples/hypotheses/search-tree.png)
+
+| Try it | What the solver chooses |
+| --- | --- |
+| [Chained hypothetical networks in the REPL](examples/hypotheses/README.md) | One definition at each of three stages. |
+| [A definition and an input](examples/hypotheses/README.md#choose-a-definition-and-an-input) | Which function and which number together yield 15. |
+| [Pythagorean triples](examples/hypotheses/README.md#search-a-finite-domain) | Three integers whose squares satisfy a constraint. |
+| [File-premise AMB search](examples/file-premises/README.md) | Which source file supplies a procedure that meets a goal. |
+
 ## Project
 
 Lain is an independently maintained research preview for experimentation.

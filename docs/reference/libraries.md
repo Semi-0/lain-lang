@@ -285,18 +285,12 @@ value choices.
 | `(learn failure decisions)` | Construct learned exclusions from failure support and participating decision records. |
 | `(backtrack decisions knowledge)` | Choose a repair that changes a participating decision or identify an exhausted search. |
 
-In [datalog-research at the example revision](https://github.com/Semi-0/datalog-research/tree/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa),
-run from the research checkout root:
+Run the [file-premise AMB example](../../examples/file-premises/README.md)
+from this checkout. Its Lain query wires the four operators above into a
+repair loop. The session returns choice 2 with three support entries.
+The situation solver also has runnable [mixed-choice and finite-domain examples](../../examples/hypotheses/README.md#choose-a-definition-and-an-input).
 
-```bash
-clojure -M -m examples.lain.amb.file-premise-selection
-clojure -M -m examples.lain.amb.file-premise-session
-```
-
-The first entry point prints a decision and its support. The second runs
-the same selection through a research session extension and returns a
-boundary receipt. Both choose candidate `2` when the required result is `15`.
-[Research operator wiring and example source](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/propagators/doc/dependency-directed-backtracking.md)
+[Research operator wiring and session example](https://github.com/Semi-0/datalog-research/blob/9f8516b3706a2eaa6b1f8816fc4395dc9ff4af16/propagators/doc/dependency-directed-backtracking.md)
 
 ## Project and host libraries
 
