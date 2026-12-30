@@ -1408,3 +1408,5 @@ Printed values:
 </details>
 
 [Hypothetical-network REPL — complete report graph](hypotheses/README.md#draw-the-report-network)
+
+[Situation DDB decision tree with all seven conflicts and the successful branch](hypotheses/README.md#inspect-the-search-tree)

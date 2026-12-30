@@ -1,0 +1,14 @@
+(define ddb:solve
+  (network [goal-cell]
+    (define result
+      (ddb:solve-model goal-cell))
+
+    (struct
+      'status (data:get result 'status)
+      'answers (data:get result 'answers)
+      'conflicts (data:get result 'conflicts)
+      'tree (data:get result 'tree))))
+
+(define ddb:explain
+  (network [report]
+    (|> report (slot 'conflicts) ddb:describe-conflicts)))

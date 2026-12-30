@@ -1,91 +1,118 @@
 # Which definitions make 41?
 
-Starting at 5, choose one definition each for `a`, `b`, and `c` so that
-`(c (b (a 5)))` equals 41. Each definition has its own premise name.
-Heuristic’s situation-based DDB solver tries choices in child situations,
-keeps their evidence, and reports which choices justified a failed requirement.
+Start at 5. Choose one definition for each of three networks, `a`, `b` and
+`c`, so that `(c (b (a 5)))` equals 41. The example uses a Boolean goal
+cell, a TTMS-supported closure for each choice, and Heuristic’s situation-based
+dependency-directed backtracking solver.
 
-From the public checkout, start this project's REPL with Java 21 and Clojure CLI.
-The first launch fetches the pinned preview runtime and research dependencies.
+## Solve it in the REPL
+
+From the public checkout, start this project with Java 21 and Clojure CLI.
+The first launch fetches the pinned dependencies.
 
 ```bash
 cd examples/hypotheses
 clojure -M:repl
 ```
 
-Paste the following into the running terminal. `ddb:solve` takes the
-definitions and requirements in a single quoted vector. The quote passes
-the forms to the solver before the REPL evaluates the definitions. Repeated
-names declare alternatives with the same fixed arity and distinct premises.
-
-The solver returns the selected premises in first-declaration order. To
-choose a different order or a subset, pass a second quoted vector of names,
-such as `'[c a]`. Each selected callable carries its decision’s TTMS
-support through the chain.
+The project exports `goal` from [model.lain](model.lain). Paste these forms
+directly into the prompt.
 
 ```lain
 (define report
-  (ddb:solve
-    '[(define a
-        ((hypo-net 'plus-one) [x]
-          (+ x 1)))
+  (ddb:solve goal))
 
-      (define a
-        ((hypo-net 'plus-ten) [x]
-          (+ x 10)))
-
-      (define b
-        ((hypo-net 'double) [x]
-          (* x 2)))
-
-      (define b
-        ((hypo-net 'triple) [x]
-          (* x 3)))
-
-      (define c
-        ((hypo-net 'minus-one) [x]
-          (- x 1)))
-
-      (define c
-        ((hypo-net 'minus-four) [x]
-          (- x 4)))
-
-      (require (= (c (b (a 5))) 41))]))
-
-(|> (data:get report 'answers) console:out)
+(|> report (slot 'answers) console:out)
 
 (|> (ddb:explain report) console:out)
 ```
 
-The console prints the answer and seven checked conflicts.
+Each slot belongs to an ordinary Lain `struct`. The `'answers` slot holds
+the selected values in declaration order. The `'conflicts` slot holds the
+failed requirements with operands and supporting premises. The `'tree` slot
+holds the traced decision prefixes, and `'status` holds the search outcome.
 
 ```text
 [[plus-ten triple minus-four]]
-a=plus-one, b=double, c=minus-one | (= (c (b (a 5))) 41) => false with [11 41]
-a=plus-one, b=double, c=minus-four | (= (c (b (a 5))) 41) => false with [8 41]
-a=plus-one, b=triple, c=minus-one | (= (c (b (a 5))) 41) => false with [17 41]
-a=plus-one, b=triple, c=minus-four | (= (c (b (a 5))) 41) => false with [14 41]
-a=plus-ten, b=double, c=minus-one | (= (c (b (a 5))) 41) => false with [29 41]
-a=plus-ten, b=double, c=minus-four | (= (c (b (a 5))) 41) => false with [26 41]
-a=plus-ten, b=triple, c=minus-one | (= (c (b (a 5))) 41) => false with [44 41]
+<pending>
+a=plus-one, b=double, c=minus-one | (= result 41) => false with [11 41]
+a=plus-one, b=double, c=minus-four | (= result 41) => false with [8 41]
+a=plus-one, b=triple, c=minus-one | (= result 41) => false with [17 41]
+a=plus-one, b=triple, c=minus-four | (= result 41) => false with [14 41]
+a=plus-ten, b=double, c=minus-one | (= result 41) => false with [29 41]
+a=plus-ten, b=double, c=minus-four | (= result 41) => false with [26 41]
+a=plus-ten, b=triple, c=minus-one | (= result 41) => false with [44 41]
+<pending>
 ```
 
-For the winning chain, `plus-ten` makes 15, `triple` makes 45 and
-`minus-four` makes 41. Change the requirement to 99 and submit the edited
-question under a fresh binding to see an unsatisfiable result.
+The console sink itself returns `<pending>`. The unique winning chain
+computes 5 → 15 → 45 → 41.
 
-`(data:get report 'conflicts)` returns structured records for further
-computation. Each holds the requirement, its observed result and its named
-decision premises. For a binary comparison it also holds both operand
-values from that situation. One failure can rule out several combinations
-when a later choice has no bearing on the failed requirement. The stored
-rows describe failures the solver actually observed.
+## The model
+
+These are the contents of [model.lain](model.lain). Each repeated definition
+supplies a callable under a different premise. The project extension installs
+the goal and its solver before feeding these callable implementations.
+The search runs against a settled research-runtime checkpoint.
+
+```lain
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
+
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
+
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
+
+(define result
+  (c (b (a 5))))
+
+(define goal
+  (= result 41))
+```
+
+The same solver accepts ordinary finite domains such as `(domain x (list 1 2 3))`
+and can mix numeric choices with hypothetical callables. The REPL extension
+exports a reference to the research model’s goal cell. Other terminal cells
+belong to a separate runtime. Edit the model and restart the project session
+to search a changed model. Each returned report describes one checkpoint.
+
+## Inspect the search tree
+
+![Complete decision tree showing seven conflicts and the successful plus-ten, triple, minus-four branch](search-tree.png)
+
+The tree records the situation solver's decisions. A conflict shows the actual
+operands of the failed comparison. For example, with `plus-ten` and `triple`,
+choosing `minus-one` gives 44, while `minus-four` satisfies the goal.
+
+Open [the standalone HTML tree](search-tree.html) locally, or regenerate it
+from the current model in this directory.
+
+```bash
+clojure -M -m search.render model.lain goal search-tree.html
+```
 
 ## Draw the report network
 
-With the [renderer on PATH](../../docs/reference/inspection.md#load-a-visualization-helper),
-paste the last form from the example. This draws the terminal dataflow around
-`report`. The branch-local decisions can be inspected through its conflict records.
+The terminal tracer shows the dataflow from the exported goal through the
+report to the console. With the [renderer on PATH](../../docs/reference/inspection.md#load-a-visualization-helper),
+paste the final expression from [main.lain](main.lain).
 
 ```lain
 (|> (tracer:high-level report)
@@ -94,66 +121,59 @@ paste the last form from the example. This draws the terminal dataflow around
 ```
 
 ```text
-                                           +------------+
-                                           | console:ou |
-                                     +····>|     t      |
-                                     |     +------------+
+                              +------------+      +----------+
+                              | console:ou |     || 'answers |
+                              |     t      |     |+----------+
+                              +------------+     |
+                                     ^           |
+                                     |           |
+                                     |           |
+                                 +------+        |
+                                 | slot |<·······+
+                                 +------+
+                                     ^
                                      |
                                      |
+                                +--------+
+                        +······>| report |
+                        |       +--------+
+                        |            |
+                        |            |
+                        |            |
+           +-----------+|            |
+        +·>| ddb:solve ||            |
+        |  +-----------+             |
+        |                            |
+        |                            |
+        |                            v
++------+|                     +------------+
+| goal ||                     | ddb:explai |
++------+                      |     n      |
+                              +------------+
                                      |
- +----------+          +------------+|
- | 'answers |          | ddb:explai ||
- +----------+          |     n      ||
-       |               +------------+
-       |                      ^
-       |                      |
-       v                      |
- +----------+                 |
- | data:get |<··········+     |
- +----------+           |     |
-       |                |     |
-       |                |     |
-       |                |     |
-       |                |+--------+        +-----------+
-       |                || report |<·······| ddb:solve |
-       |                 +--------+        +-----------+
-       |                                         <+
-       |                                          |
-       v                                          |
-+------------+                                    |
-| console:ou |                                    |
-|     t      |                                    |
-+------------+                                    |
-                                                  |
-                                                  |
-                                                  |
-                                              +------+
-                                              | cell |
-                                              +------+
+                                     |
+                                     v
+                              +------------+
+                              | console:ou |
+                              |     t      |
+                              +------------+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "882c60c8-5873-3aee-bf6f-e75ac196e664"}], timestamp: 0]
+<pending>
 ```
 
-To load all these forms and keep the prompt open, run `clojure -M:repl repl main.lain`
-in this directory. The [entry file](main.lain) uses the project-local
-[session extension](search.clj). Each query starts from a prepared research
-session with its own standard bindings. Pass the complete question as data.
+## Benchmark
 
-## Solver benchmark
-
-Five measured runs after one warm-up per case on Linux ARM64 with Java 21
-and two JVM processors. Each timing includes compiling the question, solving
-it and collecting conflict evidence in a prepared research session.
+Five measured runs after one warm-up per case, on Linux ARM64 with Java 21
+and two JVM processors. Each timing covers model declaration, attachment,
+supplying implementations and solving in a prepared research session.
+HTML rendering and REPL startup are outside the timed interval.
 
 | Goal | Answers | Tells | Recoveries | Median |
 | --- | ---: | ---: | ---: | ---: |
-| Full chain equals 41 | 1 | 14 | 7 | 2.813 s |
-| Full chain equals 99 | 0 | 14 | 8 | 2.669 s |
-| Only the first stage equals 6 | 4 | 8 | 1 | 1.808 s |
-
-The first-stage check skipped the remaining two levels when the first premise
-failed. Run the same benchmark from this directory.
+| Full chain equals 41 | 1 | 14 | 7 | 2.921 s |
+| Full chain equals 99 | 0 | 14 | 8 | 2.692 s |
+| Only the first stage equals 6 | 4 | 8 | 1 | 1.931 s |
 
 ```bash
-clojure -J-Xmx1300m -J-XX:ActiveProcessorCount=2 -M -m benchmarks.hypotheses 5
+clojure -J-Xmx1300m -J-XX:ActiveProcessorCount=2 -M -m benchmarks.hypotheses 5 model.lain
 ```
-
-[Benchmark conditions and controls](https://github.com/Semi-0/heuristic/blob/d9a3326fcafdf4d06b9fe4e9b27b9564f260cc11/docs/2026-12-30-hypotheses.md)
