@@ -1,0 +1,3 @@
+(define answer (later 41))
+
+(|> answer console:out)

@@ -32,6 +32,95 @@ geometry. For a different set of nodes and edges, choose a different graph
 view. The [example gallery](../../examples/rendered.md) shows the full drawings.
 [Renderer defaults](https://github.com/Semi-0/lain-renderer/blob/2bbe109bb467aabfd80c9d028f636b060613b595/src/lain_renderer/main.clj) · [Layout parity fixtures](https://github.com/Semi-0/lain-renderer/blob/2bbe109bb467aabfd80c9d028f636b060613b595/test/lain_renderer/main_test.clj)
 
+## Inspect a frozen network snapshot
+
+The [reflection project](../../examples/guide/reflection/main.lain) loads the
+compiler's observation primitives through a [session extension](../../examples/guide/reflection/reflection.clj).
+Its [manifest](../../examples/guide/reflection/lain.edn) also enables the World
+library for `cell:reference`. The resulting node ID identifies the cell itself.
+
+| Primitive | What it returns |
+| --- | --- |
+| `(neighbors snapshot node [out])` | A record with `'node/id`, `'node/inputs`, and `'node/outputs`. The last two fields are lists of neighboring node IDs. Accepts cell and propagator IDs. |
+| `(node-info snapshot node [out])` | A record with `'node/id`, `'node/kind`, and `'node/name` when available. |
+| `(run-flat-gur-once trigger closure args …)` | Run a closure with a frozen network snapshot as its first parameter. It returns the result of the temporary network and discards that network. |
+| `(cell:reference cell)` | Return the cell's node ID. This operator comes from the World library in this project. |
+
+Run `lain run examples/guide/reflection/main.lain`. The example follows one
+incoming edge from `total` to its producer. It then reads the producer's
+outgoing edge and checks that it reaches `total` again.
+
+```lain
+(define total (+ 7 5))
+
+(define inspect-producer
+  (network [snapshot root]
+    (let [nearby (neighbors snapshot root)
+          producer (car (p:slot 'node/inputs nearby))
+          producer-nearby (neighbors snapshot producer)
+          producer-output (car (p:slot 'node/outputs producer-nearby))
+          producer-info (node-info snapshot producer)
+          root-info (node-info snapshot root)]
+      (str (p:slot 'node/kind producer-info)
+           " -> "
+           (p:slot 'node/kind root-info)
+           ", reciprocal: "
+           (= producer-output root)))))
+
+(|> (run-flat-gur-once true inspect-producer (cell:reference total))
+    console:out)
+
+(|> (tracer:high-level total)
+    (visualize)
+    console:out)
+```
+
+```text
+:propagator -> :cell, reciprocal: true
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
++------------+      +------+                       +------------+
+| inspect-pr |      | true |                       | cell:refer |
+|   oducer   ||     +------+   +···················|    ence    |^
++------------+|         |      |                   +------------+|
+              |         |      |                                 |
+              |         |      |                                 |
+              |         |      |                                 |
+              |         |      |                                 |    +-------+
+              |         |      |                                 +···^| total |
+              |         |      |                                     |+-------+
+              |         |      |                                     |
+              |         |      |                                     |
+              |         v      |                                     |
+              |  +------------+|  +------------+                     |
+              |  | run-flat-g ||  | console:ou |                     |
+              +·>|  ur-once   |v·>|     t      |                     |
+                 +------------+   +------------+                     |
+                                                                     |
+                                                                     |
+                                                                     |
+                                                       +---+         |            +---+
+                                                       | + |·········+            | 5 |
+                                                       +---+                      +---+
+                                                         <···························
+                                                         |
+                                                         |
+                                                       +---+
+                                                       | 7 |
+                                                       +---+
+```
+
+</details>
+
+You can implement a tracer on the same primitives by keeping a list of visited
+IDs and following `'node/inputs` or `'node/outputs` until the worklist is empty.
+Each snapshot describes topology at the time it was taken.
+[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/src/propagators/runtime/lain/network_trace.lain)
+
 ## Retain a graph and replay it
 
 [trace-snapshot.lain](../../examples/reference/trace-snapshot.lain) stores a
@@ -280,3 +369,117 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `runtime:list-text-events`, and `translate` belong to the
 [live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.
+
+## Inspect a late-bound call
+
+Start `lain run examples/guide/late-binding.lain`. The file installs an
+application whose callable, `later`, is still pending.
+
+```lain
+(define answer (later 41))
+
+(|> answer console:out)
+```
+
+Enter these expressions in the running session. The first
+`(session:undefined)` lists `later` as `:waiting-for-operator`. Defining
+`later` settles the original call and prints `42`. The next scan prints
+`[]`. The scanner checks the application records of submitted forms. Its
+coverage is limited for calls inside closure bodies and for inactive branches.
+
+```lain
+(session:undefined)
+(define later
+  (network [value]
+    (+ value 1)))
+(session:undefined)
+(|> (call-graph later)
+    (visualize)
+    console:out)
+(|> (tracer:high-level answer)
+    (visualize)
+    console:out)
+```
+
+```text
+42
+```
+
+The callable graph shows the call to `+`. The application graph shows where
+the argument and result flow. `(session:calls 'later)` also draws the callable graph.
+
+<details>
+<summary>Full CLI call graph</summary>
+
+```text
+                +------------+
+               ^| :primitive |
+               |+------------+
+               |       ^
+               |       |
+               |       |
+   +--------+  |       |
+   | call + |^·+       |
+   +--------+|         |
+             |         |
+             |         |
+             |         |
+             |  +------------+
+             |  | potential  |
+             |  |     +      |<·+
+             |  +------------+  |
+             |                  |
+             |                  |
+             |                  |
+             |                  |+---------+      +------------+
+             +··················+| closure |·····+| potential  |
+                                 +---------+     v|     ->     |
+                                      |           +------------+
+                                      |                  |
+                                      |                  |
+                                      v                  |
+                                 +---------+             |
+                                 | call -> |·········+   |
+                                 +---------+         |   |
+                                                     |   |
+                                                     |   |
+                                                     |   v
+                                                     |+----+
+                                                     v| -> |
+                                                      +----+
+```
+
+</details>
+
+<details>
+<summary>Full CLI application graph</summary>
+
+```text
+                                          +----+
+                                       +··| 41 |
+                                       |  +----+
+                                       |
+                                       |
+                                       |
+                              +-------+|
+                             || later |v
+                             |+-------+
+                             |
+                             |
+                             |
+                 +--------+  |
+                || answer |<·+
+                |+--------+
+                |
+                |
+                |
++------------+  |
+| console:ou |  |
+|     t      |<·+
++------------+
+```
+
+</details>
+
+The [lazy function example](../language-guide.md#bind-a-function-through-a-lazy-branch)
+uses the same scanner with a conditional operator value.

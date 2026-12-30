@@ -357,6 +357,81 @@ For reuse across files, see [imports and project extensions](projects.md#import-
 Manifest sources load during project startup. An explicit `load-lain`
 inside a lazy branch waits until the branch is selected.
 
+## Bind a function through a lazy branch
+
+Start `lain run examples/guide/lazy-binding.lain`. The conditional leaves
+`strategy` open until `use-increment` receives information. The application
+is already connected to `strategy`.
+
+```lain
+(define use-increment (let-cell [flag] flag))
+
+(define strategy
+  (if use-increment
+    (network [value]
+      (+ value 1))
+    (network [value]
+      (missing-fallback value))))
+
+(define answer (strategy 41))
+
+(|> answer console:out)
+```
+
+Enter these expressions. The first scan lists `strategy` as waiting for its
+operator. The `true` input makes the first branch supply a closure and the
+existing call prints `42`. The second scan prints `[]`. The alternate
+closure is unselected, so there is no installed `missing-fallback` call
+for the scanner to report.
+
+```lain
+(session:undefined)
+(-> true use-increment)
+(session:undefined)
+(|> (tracer:high-level answer)
+    (visualize)
+    console:out)
+```
+
+```text
+42
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                             +----+
+                                          +··| 41 |
+                                          |  +----+
+                                          |
+                                          |
+                                          |
+                              +----------+|
+                             || strategy |v
+                             |+----------+
+                             |
+                             |
+                             |
+                 +--------+  |
+                || answer |<·+
+                |+--------+
+                |
+                |
+                |
++------------+  |
+| console:ou |  |
+|     t      |<·+
++------------+
+```
+
+</details>
+
+Use `(session:undefined)` to check a pending top-level application. The
+scanner can miss unresolved calls inside a closure body. See
+[late binding and callable graphs](reference/inspection.md#inspect-a-late-bound-call)
+for the same scan before and after a named definition arrives.
+
 ## Reactivity and temporal truth maintenance
 
 A clock publishes new events into a persistent network. The event identity
@@ -456,6 +531,102 @@ Run `lain run examples/reference/alternatives.lain`. It emits
 a premise while the program stays open. For operators that preserve input
 content or attach support across a callable, see the
 [premise reference](reference/language.md#premises-and-retraction).
+
+## Propagate truth-maintained values in both directions
+
+Start `lain run examples/guide/bidirectional-ttms.lain`. The two cells share
+information through a bidirectional connection.
+
+```lain
+(define west (let-cell [port] port))
+
+(define east (let-cell [port] port))
+
+(<-> west east)
+```
+
+Enter the forms in order. The first sample reads `east`, which receives the
+value supported by the west premise. Epoch `4` withdraws the west premise.
+The next input starts from `east` under a different premise, and the second
+sample reads the resulting value from `west`.
+
+```lain
+(premise-input 20 'west-reading 3 west)
+(|> east console:out)
+(premise-retract 'west-reading 4 west)
+(premise-input 25 'east-reading 7 east)
+(|> west console:out)
+(|> (tracer:high-level west)
+    (visualize)
+    console:out)
+```
+
+```text
+20
+ [premises: west-reading@3]
+25
+ [premises: east-reading@7]
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                                       +---+                                    +---+
+                                                       | 4 |                                    | 7 |
+                                                       +---+                                    +---+
+                                                         |                                        |
+                                                         |                                        |
+                                                         |                                        |
+                 +------------+                          |                                        |               +------------+
+                 | 'west-read |                          |                                        |               | 'east-read |
+                 |    ing     ||                         |                                        |       +·······|    ing     |
+                 +------------+|                         |                                        |       |       +------------+
+                               |                         |                                        |       |
+                               |                         |                                        |       |
+                               |                         |                                        |       |
+                               |                         |                                        |       |
+                               |                         +>                                       +>      |
+                               |                   +------------+                           +------------+|
+                               |                   | premise-re |                           | premise-in ||
+                               +··················>|   tract    ||                         ||    put     |v··········+
+                                                   +------------+|                         |+------------+           |
+                                                                 |                         |                         |
+                                                                 |                         |                         |
+                                                                 |                         |                         |
+    +---+                                          +------------+|                         |                         |+----+
+    | 3 |························+                 | console:ou ||                         |                         || 25 |
+    +---+                        |                 |     t      ||                         |                          +----+
+                                 |                 +------------+|                         |
+                                 |                        ^      |                         |
+                                 |                        |      |                         |
+                                 |                        <······+                         |
+                                 |+------------+      +------+                   +------+  |
+                                 || premise-in |+····^| west |<··················| port |  |
+                           +·····^|    put     ||    |+------+                   +------+  |
+                           |     |+------------+     |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    v                                |
++------------+             |     |                   |+------+                             |+------------+
+| 'west-read |             |     |                   || east |<····························+| console:ou |
+|    ing     |·············+·····+                    +------++····························>|     t      |
++------------+             |                                  |                             +------------+
+                           |                                  |
+                           |                                  |
+                           |                                  |
+                           |                                  |
+                           |                                  |
+                     +----+|                                  |       +------+
+                     | 20 ||                                  +·······| port |
+                     +----+                                           +------+
+```
+
+</details>
 
 ## Dependency-directed backtracking
 

@@ -1,0 +1,22 @@
+(define total (+ 7 5))
+
+(define inspect-producer
+  (network [snapshot root]
+    (let [nearby (neighbors snapshot root)
+          producer (car (p:slot 'node/inputs nearby))
+          producer-nearby (neighbors snapshot producer)
+          producer-output (car (p:slot 'node/outputs producer-nearby))
+          producer-info (node-info snapshot producer)
+          root-info (node-info snapshot root)]
+      (str (p:slot 'node/kind producer-info)
+           " -> "
+           (p:slot 'node/kind root-info)
+           ", reciprocal: "
+           (= producer-output root)))))
+
+(|> (run-flat-gur-once true inspect-producer (cell:reference total))
+    console:out)
+
+(|> (tracer:high-level total)
+    (visualize)
+    console:out)

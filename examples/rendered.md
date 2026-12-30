@@ -1,7 +1,8 @@
 # Rendered example networks
 
-These are full terminal drawings captured with `tracer:high-level` and the
-standalone Lain Renderer. Expand a drawing and scroll horizontally for
+These are full terminal drawings captured with the standalone Lain Renderer.
+The examples use `tracer:high-level` for network diagrams and `call-graph`
+for callable diagrams. Expand a drawing and scroll horizontally for
 wide graphs. The source libraries `math.lain`, `visualizer.lain`, and
 `messages.lain` contribute to the graph of their entry program.
 
@@ -1159,6 +1160,249 @@ hello from the project
 | console:ou |  |
 |     t      |<·+
 +------------+
+```
+
+</details>
+
+## Snapshot reflection
+
+[`reflection/main.lain`](guide/reflection/main.lain) · `lain run examples/guide/reflection/main.lain`.
+
+Printed values:
+
+```text
+:propagator -> :cell, reciprocal: true
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
++------------+      +------+                       +------------+
+| inspect-pr |      | true |                       | cell:refer |
+|   oducer   ||     +------+   +···················|    ence    |^
++------------+|         |      |                   +------------+|
+              |         |      |                                 |
+              |         |      |                                 |
+              |         |      |                                 |
+              |         |      |                                 |    +-------+
+              |         |      |                                 +···^| total |
+              |         |      |                                     |+-------+
+              |         |      |                                     |
+              |         |      |                                     |
+              |         v      |                                     |
+              |  +------------+|  +------------+                     |
+              |  | run-flat-g ||  | console:ou |                     |
+              +·>|  ur-once   |v·>|     t      |                     |
+                 +------------+   +------------+                     |
+                                                                     |
+                                                                     |
+                                                                     |
+                                                       +---+         |            +---+
+                                                       | + |·········+            | 5 |
+                                                       +---+                      +---+
+                                                         <···························
+                                                         |
+                                                         |
+                                                       +---+
+                                                       | 7 |
+                                                       +---+
+```
+
+</details>
+
+## Late-bound call
+
+[`late-binding.lain`](guide/late-binding.lain) · [Session forms](../docs/reference/inspection.md#inspect-a-late-bound-call).
+
+Printed values:
+
+```text
+42
+```
+
+<details>
+<summary>Full CLI call graph</summary>
+
+```text
+                +------------+
+               ^| :primitive |
+               |+------------+
+               |       ^
+               |       |
+               |       |
+   +--------+  |       |
+   | call + |^·+       |
+   +--------+|         |
+             |         |
+             |         |
+             |         |
+             |  +------------+
+             |  | potential  |
+             |  |     +      |<·+
+             |  +------------+  |
+             |                  |
+             |                  |
+             |                  |
+             |                  |+---------+      +------------+
+             +··················+| closure |·····+| potential  |
+                                 +---------+     v|     ->     |
+                                      |           +------------+
+                                      |                  |
+                                      |                  |
+                                      v                  |
+                                 +---------+             |
+                                 | call -> |·········+   |
+                                 +---------+         |   |
+                                                     |   |
+                                                     |   |
+                                                     |   v
+                                                     |+----+
+                                                     v| -> |
+                                                      +----+
+```
+
+</details>
+
+<details>
+<summary>Full CLI application graph</summary>
+
+```text
+                                          +----+
+                                       +··| 41 |
+                                       |  +----+
+                                       |
+                                       |
+                                       |
+                              +-------+|
+                             || later |v
+                             |+-------+
+                             |
+                             |
+                             |
+                 +--------+  |
+                || answer |<·+
+                |+--------+
+                |
+                |
+                |
++------------+  |
+| console:ou |  |
+|     t      |<·+
++------------+
+```
+
+</details>
+
+## Lazy function binding
+
+[`lazy-binding.lain`](guide/lazy-binding.lain) · [Session forms](../docs/language-guide.md#bind-a-function-through-a-lazy-branch).
+
+Printed values:
+
+```text
+42
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                             +----+
+                                          +··| 41 |
+                                          |  +----+
+                                          |
+                                          |
+                                          |
+                              +----------+|
+                             || strategy |v
+                             |+----------+
+                             |
+                             |
+                             |
+                 +--------+  |
+                || answer |<·+
+                |+--------+
+                |
+                |
+                |
++------------+  |
+| console:ou |  |
+|     t      |<·+
++------------+
+```
+
+</details>
+
+## Bidirectional truth maintenance
+
+[`bidirectional-ttms.lain`](guide/bidirectional-ttms.lain) · [Session forms](../docs/language-guide.md#propagate-truth-maintained-values-in-both-directions).
+
+Printed values:
+
+```text
+20
+ [premises: west-reading@3]
+25
+ [premises: east-reading@7]
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                                       +---+                                    +---+
+                                                       | 4 |                                    | 7 |
+                                                       +---+                                    +---+
+                                                         |                                        |
+                                                         |                                        |
+                                                         |                                        |
+                 +------------+                          |                                        |               +------------+
+                 | 'west-read |                          |                                        |               | 'east-read |
+                 |    ing     ||                         |                                        |       +·······|    ing     |
+                 +------------+|                         |                                        |       |       +------------+
+                               |                         |                                        |       |
+                               |                         |                                        |       |
+                               |                         |                                        |       |
+                               |                         |                                        |       |
+                               |                         +>                                       +>      |
+                               |                   +------------+                           +------------+|
+                               |                   | premise-re |                           | premise-in ||
+                               +··················>|   tract    ||                         ||    put     |v··········+
+                                                   +------------+|                         |+------------+           |
+                                                                 |                         |                         |
+                                                                 |                         |                         |
+                                                                 |                         |                         |
+    +---+                                          +------------+|                         |                         |+----+
+    | 3 |························+                 | console:ou ||                         |                         || 25 |
+    +---+                        |                 |     t      ||                         |                          +----+
+                                 |                 +------------+|                         |
+                                 |                        ^      |                         |
+                                 |                        |      |                         |
+                                 |                        <······+                         |
+                                 |+------------+      +------+                   +------+  |
+                                 || premise-in |+····^| west |<··················| port |  |
+                           +·····^|    put     ||    |+------+                   +------+  |
+                           |     |+------------+     |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    |                                |
+                           |     |                   |    v                                |
++------------+             |     |                   |+------+                             |+------------+
+| 'west-read |             |     |                   || east |<····························+| console:ou |
+|    ing     |·············+·····+                    +------++····························>|     t      |
++------------+             |                                  |                             +------------+
+                           |                                  |
+                           |                                  |
+                           |                                  |
+                           |                                  |
+                           |                                  |
+                     +----+|                                  |       +------+
+                     | 20 ||                                  +·······| port |
+                     +----+                                           +------+
 ```
 
 </details>

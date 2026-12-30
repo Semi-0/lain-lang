@@ -1,0 +1,5 @@
+(define west (let-cell [port] port))
+
+(define east (let-cell [port] port))
+
+(<-> west east)

@@ -14,6 +14,7 @@ runs in the companion research checkout.
 | [Time](#time) | Wall-clock input with premise support |
 | [Console I/O and events](#console-io-and-events) | Print values, echo on input, and replace event payloads |
 | [Tracer](#tracer) | Capture graph views and choose their detail |
+| [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) | Inspect individual cells and propagators through a project extension |
 | [Visualizer and renderer](#visualizer-and-renderer) | Draw observed topology and render exported EDN |
 | [Truth maintenance](#truth-maintenance) | Attach, believe, and retract the premises supporting values |
 | [World API](../world-api.md#world-operations) | Branch, observe, rewrite, and replay isolated programs |
@@ -130,8 +131,9 @@ configured graph view. Directions as Lain values are `'upstream`,
 
 The factories take zero or more modifiers and return a callable tracer.
 Use `tracer:high-level` in ordinary examples and render its
-result in a separate step. For recorded graphs and call graphs, see
-[inspection and rendering](inspection.md). See the [rendered examples](../../examples/rendered.md) for captured output.
+result in a separate step. Use `(call-graph closure)` to draw calls inside a
+callable and `(session:undefined)` to find applications waiting for their
+operator. [Late-bound call walkthrough](inspection.md#inspect-a-late-bound-call) · [Rendered examples](../../examples/rendered.md)
 
 ## Visualizer and renderer
 
@@ -259,7 +261,8 @@ terminal session to see both epochs in the output.
 </details>
 
 See [alternative readings and retraction](language.md#premises-and-retraction)
-for an executable example. File-scoped truth-maintenance policies and
+and [bidirectional truth maintenance](../language-guide.md#propagate-truth-maintained-values-in-both-directions)
+for executable examples. File-scoped truth-maintenance policies and
 provenance-aware search have a separate research environment.
 
 ## Dependency-directed backtracking

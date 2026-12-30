@@ -1,0 +1,12 @@
+(define use-increment (let-cell [flag] flag))
+
+(define strategy
+  (if use-increment
+    (network [value]
+      (+ value 1))
+    (network [value]
+      (missing-fallback value))))
+
+(define answer (strategy 41))
+
+(|> answer console:out)
