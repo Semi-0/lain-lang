@@ -2,6 +2,6 @@
 
 (|> greeting console:out)
 
-(|> (tracer:network greeting)
+(|> (tracer:high-level greeting)
     (visualize)
     console:out)

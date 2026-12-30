@@ -8,6 +8,6 @@
 (when (= estimate 20)
   (|> "revised estimate accepted" console:out))
 
-(|> (tracer:network estimate)
+(|> (tracer:high-level estimate)
     (visualize)
     console:out)

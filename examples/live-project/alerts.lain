@@ -3,6 +3,6 @@
 
 (|> alert console:out)
 
-(|> (tracer:network alert)
+(|> (tracer:high-level alert)
     (visualize)
     console:out)

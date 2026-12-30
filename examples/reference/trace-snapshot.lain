@@ -4,7 +4,7 @@
 
 (define subtotal (* unit-price quantity))
 
-(define focused (tracer:network subtotal))
+(define focused (tracer:high-level subtotal))
 
 (define frames (|> focused (history 3)))
 

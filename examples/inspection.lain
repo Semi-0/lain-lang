@@ -4,6 +4,6 @@
 
 (|> fast (event:substitute "let's all love lain") console:out)
 
-(|> (tracer:network fast)
+(|> (tracer:high-level fast)
     (visualize)
     console:out)

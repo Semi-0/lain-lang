@@ -5,6 +5,6 @@
     (history 3)
     console:out)
 
-(|> (tracer:network samples)
+(|> (tracer:high-level samples)
     (visualize)
     console:out)

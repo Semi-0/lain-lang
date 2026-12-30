@@ -31,8 +31,13 @@ continues a form across lines.
 
 ```text
 let's all love lain
- [source: clock-1, premises: clock-1-enabled]
+ [source: clock-1, timestamp: 1, premises: clock-1-enabled]
 ```
+
+The timestamp orders events from `clock-1`. It is a logical counter.
+For a value supported by explicit TTMS premises, the console lists each active
+premise with its own epoch, such as `calibration@3, confirmation@7`. A plain
+value prints by itself. [Truth maintenance](reference/libraries.md#truth-maintenance)
 
 Enter `(session:retract 'clock-1-enabled)` to withdraw that clock's premise,
 then `(session:assert 'clock-1-enabled)` to restore it. Forms entered at the
@@ -41,78 +46,44 @@ prompt live for the duration of the session.
 ## 2. Draw the network
 
 Set up the renderer on `PATH` before starting `lain`. In the same session
-as the greeting, paste this form to draw the connected top-level network
-around `pulse`. The `tracer:network` preset filters out the tracing and
-visualization calls.
+as the greeting, paste this form to draw the source-level flow around
+`pulse`. The preset groups runtime wiring under the calls that use it.
 [Renderer setup](reference/inspection.md#load-a-visualization-helper)
 
 ```lain
-(|> (tracer:network pulse)
+(|> (tracer:high-level pulse)
     (visualize)
     console:out)
 ```
 
-This REPL run sent **14 nodes and 21 edges** to the renderer.
+This REPL run sent **4 nodes and 3 edges** to the renderer.
 
 ```text
-                 +------------+                    +------------+   +------------+
-                 | time:forev |                    | :cell/anon |   | console:ec |
-                 |     er     |··+                 |   ymous    |^·+|     ho     |
-                 +------------+  |                 +------------+| |+------------+
-                                 |                               | |       |
-                                 |                               | |       |
-                                 |                               | |       |
-                                 |                               | |       |
-                                 |                               | |       v
-                                 |                               | |+------------+   +------------+
-                                 |                               | || console:ec |   | :cell/anon |
-                                 |                               +·v|     ho     |<·>|   ymous    |
-                                 |                                  +------------+   +------------+
-                                 |                                         ^
-                                 |                                         |
-                                 |                                         v
-                                 |                                  +------------+
-+------------+                   |+------------+                    | propagator |
-| :cell/anon |                   || time:forev |                    | s.infra.id |
-|   ymous    |^··················>|     er     |                    | s.NodeId@8 |
-+------------++··················++------------+                    |  9db372e   |
-                                 |       ^                          +------------+
-                                 |       |                                +>
-                                 |       |                                ||
-                                 |       |                                ||
-                                 |       |                                ||
-                                 |       |                                ||
-                                 |+------------+                          +v
-                                 || propagator |                        +----+
-                                 || s.infra.id |                        | -> |<······················+
-                                 v| s.NodeId@4 |                        +----++·············+        |
-                                  |  9f33027   |                          +<········+       |        |
-                                  +------------+                          ||        |       |        |
-                                         |                                ||        |       |        |
-                                         |                                ||        |       |        |
-                                         |                                ||        |       |        |
-                                         |                                ||        |       |        |
-                                         |                                <+        |       |        |
-                                         |                            +-------+     |       |        |+----+
-                                         |                           ^| pulse |     |       |        || -> |
-                                         |                           |+-------+     |       |         +----+
-                                         |                           |              |       |
-                                         |                           |              |       |
-                                         v···························+              |       |
-                                  +------------+                                    |       |
-                                  | [:compiler |                                    |       |
-                                  | -2/definit |                                    |       |
-                                  |    ion     |                                    |       |
-                                  | #propagato |                                    |       v
-                                  | rs.infra.i |                                    |+------------+
-                                  | ds.NodeId{ |                                    || :cell/anon |
-                                  |   :uuid    |                                    ||   ymous    |
-                                  |   #uuid    |                                     +------------+
-                                  | "5d599c23- |
-                                  | 34df-3ab9- |
-                                  | 9c34-bfc27 |
-                                  | 5585796"}] |
-                                  +------------+
+                                              +------------+
+                                              |   "let's   |
+                                           +··|  all love  |
+                                           |  |   lain"    |
+                                           |  +------------+
+                                           |
+                                           |
+                                           |
+                             +------------+|
+                             | console:ec ||
+                          +·>|     ho     |v
+                          |  +------------+
+                          |
+                          |
+                          |
+                 +-------+|
+                ^| pulse ||
+                |+-------+
+                |
+                |
+                |
++------------+  |
+| time:forev |  |
+|     er     |··+
++------------+
 ```
 
 The [combined clock example](../examples/hello.lain) uses the same preset.

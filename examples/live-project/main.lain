@@ -2,6 +2,6 @@
 
 (-> heartbeat (console:echo "heartbeat"))
 
-(|> (tracer:network heartbeat)
+(|> (tracer:high-level heartbeat)
     (visualize)
     console:out)

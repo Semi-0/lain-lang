@@ -7,6 +7,6 @@
 
 (define clocks (list fast slow))
 
-(|> (tracer:network clocks)
+(|> (tracer:high-level clocks)
     (visualize)
     console:out)

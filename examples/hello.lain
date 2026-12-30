@@ -3,6 +3,6 @@
 (-> pulse
     (console:echo "let's all love lain"))
 
-(|> (tracer:network pulse)
+(|> (tracer:high-level pulse)
     (visualize)
     console:out)

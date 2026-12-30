@@ -27,6 +27,6 @@
 
 (|> summary console:out)
 
-(|> (tracer:network summary)
+(|> (tracer:high-level summary)
     (visualize)
     console:out)

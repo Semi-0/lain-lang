@@ -20,6 +20,6 @@
 
 (|> measured console:out)
 
-(|> (tracer:network measured)
+(|> (tracer:high-level measured)
     (visualize)
     console:out)

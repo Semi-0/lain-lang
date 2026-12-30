@@ -18,7 +18,7 @@ From the public checkout, use a Clojure CLI installation and Java. This pins
 the host runtime and lets it select its own compiler and infrastructure pins.
 
 ```bash
-preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "e36ca433d2a4c368c6a4304ec7b082e66132f9bc"}}}'
+preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "c569beaacd16dcb2eac58f21ad7c69ba61244e72"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/worlds.clj
@@ -40,7 +40,7 @@ clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
 - `dispatch-command` takes a request map with a keyword `:op`. It returns
   a result or error envelope. Command groups include cell reads, semantic
   traces, instance export/import, and client block operations. See the
-  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/e36ca433d2a4c368c6a4304ec7b082e66132f9bc/src/propagators/runtime/session/commands.clj)
+  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/src/propagators/runtime/session/commands.clj)
   for that lower-level surface.
 
 [runtime-api.clj](../../examples/reference/runtime-api.clj) loads one form
@@ -152,7 +152,7 @@ inputs, then checks that replay preserves the resulting observation. It prints
           replayed (lain/observe-situation joined 'total)))
 ```
 
-See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/e36ca433d2a4c368c6a4304ec7b082e66132f9bc/doc/world-api.md)
+See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/doc/world-api.md)
 for tell types, evidence, replay constraints, and checked join outcomes.
 
 

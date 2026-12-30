@@ -90,10 +90,14 @@ change premise activity. See [two independent clocks](../../examples/clocks.lain
 
 | Primitive | Meaning |
 | --- | --- |
-| `console:out` | A unary sink. It prints a ready scalar or the payload of an active event. The following metadata line identifies the source and contributing clock premises when available. It also displays a graph prepared by `visualize`. |
-| `(console:echo message)` | Create a sink endpoint that prints the given message on each arrival. Connect a source to that endpoint with `->`. Clock events carry their source and premise metadata into the printed line. |
+| `console:out` | A unary sink. It prints a ready value or an active event's payload, followed by any provenance. It also displays a graph prepared by `visualize`. |
+| `(console:echo message)` | Create a sink endpoint that prints the given message on each arrival. Connect a source to that endpoint with `->`. Event provenance follows the message. |
 | `(event:substitute replacement)` | Build a stage that substitutes a new payload for each event while carrying its source, stamp, state, and evidence. Connect it to `console:out` if you want to print the new payload. |
 
+The provenance line includes available fields only. An event's timestamp
+orders updates from its source. For outputs that combine events,
+`dependencies` shows their contributing sources as `source@timestamp`.
+Truth-maintained values show active supporting premises as `premise@epoch`.
 The terminal reads input as Lain source expressions. For entering forms and
 controlling a session, see the [terminal CLI](../cli.md). See
 [the live clock example](../../examples/hello.lain) for clock-to-console wiring.
@@ -112,6 +116,7 @@ configured graph view. Directions as Lain values are `'upstream`,
 | `(trace:downstream-live source)` | Observe downstream topology and publish changed graphs as the program evolves. |
 | `(trace:observe-retained source direction)` | Select a direction and retain the result. |
 | `(trace:observe-live source direction)` | Select a direction and observe changes. |
+| `(tracer:high-level source)` | Capture the connected source-level dataflow with named cells, calls, and pipe stages. |
 | `(tracer:network source)` | Capture the connected top-level network at a cell, with graph-observation machinery filtered out. |
 | `(tracer:roots modifier …)` | Create a unary stage for the connected top-level structural graph at a cell. |
 | `(tracer:semantic modifier …)` | Create a unary stage for the reachable semantic graph at a cell. |
@@ -124,7 +129,7 @@ configured graph view. Directions as Lain values are `'upstream`,
 | `(observe root)` | In a standard terminal session, send a two-direction trace through the visualizer and console. In World projects, `observe` serves the situation API. |
 
 The factories take zero or more modifiers and return a callable tracer.
-Use the configured `tracer:network` in ordinary examples and render its
+Use `tracer:high-level` in ordinary examples and render its
 result in a separate step. For recorded graphs and call graphs, see
 [inspection and rendering](inspection.md). See the [rendered examples](../../examples/rendered.md) for captured output.
 
@@ -185,6 +190,73 @@ compiler basis and work in a normal terminal project.
 | `(premise-retract premise epoch out)` | Update the given cell with an inactive premise so conclusions supported only by it can withdraw. |
 | `(tms-closure closure)` | Wrap a compiled network so applications carry distributed truth-maintenance information. |
 | `(premise-closure closure premise epoch)`, `(distributed-premise-closure closure premise epoch)` | Attach definition support to a callable. Both names use the same implementation. |
+
+Two active premises can support the same value. Paste these forms into a
+terminal session to see both epochs in the output.
+
+```lain
+(define reading
+  (let-cell [value]
+    (premise-input 20 'calibration 3 value)
+    (premise-input 20 'confirmation 7 value)
+    value))
+
+(|> reading console:out)
+
+(|> (tracer:high-level reading)
+    (visualize)
+    console:out)
+```
+
+```text
+20
+ [premises: calibration@3, confirmation@7]
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+            +----+                                          +----+              +---+
+            | 20 |······+                                   | 20 ||             | 7 |
+            +----+      |                                   +----+|             +---+
+                        |                                         |               |
+                        |                                         |               |
+                        |                                         |               +>
+                        |                                         |         +------------+
+                        |                                         |         | premise-in |
+                        |                                         +········>|    put     |
+                        |                                                  |+------------+
+                        |                                                  |       ^
+                        |                                                  |       |
+                        |                                                  |       |
+        +------------+  |+------------+    +-------+                       |       |
+        | 'calibrati |  || premise-in |+··>| value |<······················+       |
+        |     on     |··v|    put     ||   +-------+                               |
+        +------------+  |+------------+        |                                   |
+                        |                      |                                   |
+                        |                      |                                   |
+                        |                      |                                   |
+                        |                      |                            +------------+
+                        |                      |                            | 'confirmat |
+                        |                      |                            |    ion     |
+                        |                      |                            +------------+
+                        |                      |
+                        |                      |
+                        |                      v
++---+                   |                 +---------+
+| 3 |···················+                 | reading ||
++---+                                     +---------+|
+                                                     |
+                                                     |
+                                                     |
+                                                     |  +------------+
+                                                     |  | console:ou |
+                                                     +·>|     t      |
+                                                        +------------+
+```
+
+</details>
 
 See [alternative readings and retraction](language.md#premises-and-retraction)
 for an executable example. File-scoped truth-maintenance policies and

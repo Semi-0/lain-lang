@@ -20,6 +20,6 @@
 (|> (str ":" (classify 0)) console:out)
 (|> (when false "available") console:out)
 
-(|> (tracer:network sum)
+(|> (tracer:high-level sum)
     (visualize)
     console:out)

@@ -36,6 +36,6 @@
 (|> (infer-left 3 5) console:out)
 (|> (mirror 9) console:out)
 
-(|> (tracer:network answer)
+(|> (tracer:high-level answer)
     (visualize)
     console:out)

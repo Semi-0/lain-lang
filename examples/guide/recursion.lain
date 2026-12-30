@@ -8,6 +8,6 @@
 
 (|> answer console:out)
 
-(|> (tracer:network answer)
+(|> (tracer:high-level answer)
     (visualize)
     console:out)

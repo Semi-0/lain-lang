@@ -7,6 +7,6 @@
 (|> cold console:out)
 (|> 12 (switch freezing?) console:out)
 
-(|> (tracer:network cold)
+(|> (tracer:high-level cold)
     (visualize)
     console:out)

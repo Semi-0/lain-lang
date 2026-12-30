@@ -6,6 +6,6 @@
 
 (|> tripled console:out)
 
-(|> (tracer:network tripled)
+(|> (tracer:high-level tripled)
     draw-network
     console:out)

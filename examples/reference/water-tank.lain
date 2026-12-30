@@ -17,6 +17,6 @@
       (str used " litres used"))
     console:out)
 
-(|> (tracer:network usage)
+(|> (tracer:high-level usage)
     (visualize)
     console:out)

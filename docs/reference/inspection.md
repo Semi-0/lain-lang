@@ -2,9 +2,11 @@
 
 ## Trace a connected network
 
-Call `(tracer:network cell)` to capture a rooted graph with observation
-plumbing filtered out. Send the resulting graph to `visualize` and
-`console:out`. The examples use this preset to keep graph inspection
+Call `(tracer:high-level cell)` to capture the connected source-level dataflow.
+The view shows named cells, calls, pipe stages, and output consumers. It
+collapses closure bodies and private cells. A `when ready` node shows how a
+realized top-level guard activates its branch. Send the resulting graph to
+`visualize` and `console:out`. The examples use this preset to keep graph inspection
 separate from the calculation or clock being inspected.
 [All tracer primitives and configurable views](libraries.md#tracer)
 
@@ -17,7 +19,7 @@ top-level structural graph at `pulse`, including runtime wiring around
 that cell. Use `(session:calls 'name)` to inspect calls in a callable's
 body and `tracer:children` to look at the child topology of a selected
 application. Each view chooses its own nodes and edges before rendering. The
-[quickstart](../cli.md#2-draw-the-network) and example gallery use `tracer:network`.
+[quickstart](../cli.md#2-draw-the-network) and example gallery use `tracer:high-level`.
 For a semantic trace around a cell, use `((tracer:semantic modifier:caller) cell)`
 to filter out the trace and visualization calls.
 
@@ -42,7 +44,7 @@ rooted trace in a window of three snapshots:
 
 (define subtotal (* unit-price quantity))
 
-(define focused (tracer:network subtotal))
+(define focused (tracer:high-level subtotal))
 
 (define frames (|> focused (history 3)))
 
@@ -65,144 +67,28 @@ renderer on its search path.
 <summary>Full CLI drawing</summary>
 
 ```text
-                                                                                                                                                                   +------------+
-                                                                                                                                                                   | [:compiler |
-                                                                                                                                                                   | -2/definit |
-                                                                                                                                                                   |    ion     |
-                                                                      +------------+                                                                               | #propagato |
-                                                                      | propagator |                                                                               | rs.infra.i |   +------------+
-                                                                      | s.infra.id |                                                                               | ds.NodeId{ |   | :cell/anon |
-                                                                      | s.NodeId@c ||                    +·························································|   :uuid    |<··|   ymous    |
-                                                                      |  ff4d36a   ||                    |                                                         |   #uuid    |   +------------+
-                                                                      +------------+|                    |                                                         | "5d599c23- |
-                                                                                    |                    |                                                         | 34df-3ab9- |
-                                                                                    |                    |                                                         | 9c34-bfc27 |
-                                                                                    |                    |                                                         | 5585796"}] |
-                                                                                    |                    |                                                         +------------+
-                                                                                    |                    |
-                                                                                    |                    |
-                                                                                    |                    |
-                                                                                    |                    |
-                                                                                    |                    |
-                                +------------+                                      |                    |                                        +------------+
-                                | [:compiler |                                      |                    |                                        | [:compiler |
-                                | -2/definit |                                      |                    |                                        | -2/definit |
-                                |    ion     |                                      |                    |                                        |    ion     |
-                                | #propagato |                                      |                    |                                        | #propagato |
-+--------+                      | rs.infra.i |                                      |      +------------+|                                        | rs.infra.i |
-| frames |^                     | ds.NodeId{ |                                      |      | unit-price |v                                        | ds.NodeId{ |
-+--------++·····················|   :uuid    |                                      |      +------------+                  +······················|   :uuid    |
-                                |   #uuid    |                                      |            +>                        |                      |   #uuid    |
-                                | "8db1ebe9- |                                      |            ||                        |                      | "7dcfae05- |
-                                | de91-386a- |                                      |            ||                        |                      | 3654-3d30- |
-                                | 9d4e-99c2f |                                      |            ||                        |                      | b182-df2e1 |
-                                | 60c8358"}] |                                      |            ||                        |                      | 281f771"}] |
-                                +------------+                                      |            ||                        |                      +------------+
-                                       ^                                            |            ||                        |                             ^
-                                       |                                            |            ||                        |                             |
-                                       |                                            |            <+························+············                 |
-                                       |                              +------------+|          +---+                       |         +---+        +------------+
-                                       |                              | :cell/anon |+·········^| * |<······················+····+    | * |        | :cell/anon |
-                                       |                              |   ymous    |v·········++---++················+     |    |    +---+        |   ymous    |
-                                       |                              +------------+|            ^···················+·····+···+|                 +------------+
-                                       |                                            |            +············+      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            |                         |      |     |   ||
-                                       |                                            +·············>           |      |     |   ||
-                                       |                                                   +------------+     |      |     |   ||
-                                       |                                                   | [:compiler |     |      |     |   ||
-                                       |                                                   | -2/definit |     |      |     |   ||
-                                       |                                                   |    ion     |     |      |     |   ||
-                                       |         +------------+                            | #propagato |     |      |     |   ||
-                                       |         | propagator |                            | rs.infra.i |     |      |     |   ||
-                                       |         | s.infra.id |                            | ds.NodeId{ |     |      |     |   ||
-                                       |         | s.NodeId@c |                   +········|   :uuid    |     |      |     |   ||
-                                       |         |   379877   |                   |        |   #uuid    |     |      |     |   ||
-                                       |         +------------+                   |        | "e3f2509e- |     |      |     |   ||
-                                       |               +^                         |        | 6224-3da0- |     |      |     |   ||
-                                       |               ||                         |        | b990-841cb |     |      |     |   ||
-                                       |               ||                         |        | be07aee"}] |     |      |     |   ||
-                                       |               ||                         |        +------------+     |      |     |   ||
-                                       |               ||                         |                           |      |     |   ||
-                                       |               ||                         |                           |      |     |   ||
-                                       |               ||                         |                           |      |     |   ||
-                                       |               ||                         |                           |      |     |   ||
-                                       |               ||                         |                           |      |     |   ||
-                                       |               ||                         |                           |      |     |   ||
-                             +·········+············+  ||                         |                           |      |     |   ||
-                             |  +------------+      |  +>···················>     |                           |      v     |   ||+------------+
-               +------------+|  | propagator |      |+----++··········++---------+|                           |+----------+|   ||| propagator |
-               | :cell/anon ||  | s.infra.id |+·····^| |> |v   +······^| focused |v                           || quantity |v   ||| s.infra.id |
-               |   ymous    |^  | s.NodeId@c |<·····++----+    |      |+---------+                             +----------+    +>| s.NodeId@d |
-               +------------+|  |  98930b7   |      |   |      |      |                                                          |  ce9513f   |
-                             |  +------------+      |   |      |      |                                                          +------------+
-     +·······················+······················+   |      |      |                                                                 |
-     |                       +··························+      |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 |
-     |                                                         |      |                                                                 v
-     |                                                         |      |                                                          +------------+
-     |                                                         |      |                                                          | [:compiler |
-     |                                                         |      |                                                          | -2/definit |
-     |                                                         |      |                                                          |    ion     |
-     |                                           +------------+|      |                                                          | #propagato |
-     |                                           | propagator ||      |                                                          | rs.infra.i |
-     |                                           | s.infra.id ||      |                                                          | ds.NodeId{ |
-     |                                           | s.NodeId@6 ||      |                                                    +·····|   :uuid    |
-     |                                           |  8f5a8f5   ||      |                                                    |     |   #uuid    |
-     |                                           +------------+|      |                                                    |     | "083a28e7- |
-     |                                                  ^··+   |      |                                                    |     | 13d4-3a84- |
-     |                                                  |  |   |      |                                                    |     | 92c3-7b094 |
-     |                                                  |  |   |      |                                                    |     | 9536c36"}] |
-     |                                                  |  |   |      |                                                    |     +------------+
-     |                                                  |  |   |      |                                                    |
-     |                                                  |  |   |      |                                                    |
-     +··············································+   |  |   |      |                                                    |
-  +----+       +------------+                       |   |  |   |      |                                        +----------+|
-  | |> ||      | :cell/anon |                       |   |  |   |      |         +·····························>| subtotal |v
-  +----+|      |   ymous    |<················+     |   |  |   |      |         |                             |+----------+
-        |      +------------+|                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    |                |     |   |  |   |      |         |                             |
-        |                    +················+····+|   |  |   |      |         |                             |
-        |                       +------------+|    ||   <··+···+      |         |                             |
-        |                       | propagator ||    ||+----+|          |         |                             |
-        |                       | s.infra.id |+····+v| |> |v··········+         |                             |
-        |                       | s.NodeId@3 |<·····++----+                     |                             |
-        |                       |  d5edf2a   |+·········>                       |                             |
-        |                       +------------+                                  |                             |
-        |                                                                       |                             |
-        |                                                                       |                             |
-        |                                                                       |                             |
-        |                                                                       |                             |
-        |                                                                       |                             |
-        |                                                                       |                             |
-        |                                                                    +··+·····························+
-        +····································································v  |                             +------------+
-                                                 +------------+           +----+|                             | propagator |
-                                                 | :cell/anon |+·········>| |> |^····························+| s.infra.id |
-                                                 |   ymous    |<·········++----++····························v| s.NodeId@c |
-                                                 +------------+                                               |  993b9cb   |
-                                                                                                              +------------+
+                                      +------------+
+                                      | unit-price |
+                                      +------------+
+                                             |
+                                             |
+                                             |
++------------+                               |
+| console:ou |                               |
+|     t      |^                              |
++------------+|                              |
+              |                              |
+              |                              |
+              |                             <+
+              |     +----------+          +---+
+              +·····| subtotal |<·········| * |
+                    +----------+          +---+
+                                            ^
+                                            |
+                                            +·
+                                       +----------+
+                                       | quantity |
+                                       +----------+
 ```
 
 </details>
@@ -241,86 +127,35 @@ Lain file. The import example loads this stage from
 
 From `examples/guide/import` in the public checkout, run `lain run main.lain`.
 The entry file loads the helper with `(load-lain "visualizer.lain")`, calls
-`tracer:network` on its result cell, and sends that graph through
+`tracer:high-level` on its result cell, and sends that graph through
 `draw-network` to the console.
 
 <details>
 <summary>Full CLI drawing</summary>
 
 ```text
-                                                                                       +------------+                                     +------------+
-+------------+                                     +------------+                      | propagator |                                     | propagator |
-| :cell/anon |                                     | :cell/anon |                      | s.infra.id |                                     | s.infra.id |
-|   ymous    |                                     |   ymous    |^·····+      +·······^| s.NodeId@d |          +··························| s.NodeId@7 |
-+------------+                                     +------------+|     |      |       ||  63cfa78   |          |                          |  4299099   |
-       |                                                         |     |      |       |+------------+          |                          +------------+
-       |                                                         |     |      |       |                        |
-       |                                                         |     |      |       |                        |
-       |                                                         |     |      |       |                        |
-       |                                                         |     |      |       |                        |
-       v                                                         |     |      |       |                        v
-+------------+                                                   |     |      |       |                 +------------+
-| [:compiler |                                                   |     |      |       |                 | [:compiler |
-| -2/definit |                                                   |     |      |       |                 | -2/definit |
-|    ion     |                                                   |     |      |       |                 |    ion     |
-| #propagato |                                                   |     |      |       |                 | #propagato |
-| rs.infra.i |                                                   |     |      |       |                 | rs.infra.i |
-| ds.NodeId{ |                                                   |     |      |       |                 | ds.NodeId{ |
-|   :uuid    |                                                   |     |      |       |              +··|   :uuid    |
-|   #uuid    |                                                   |     |      |       |              |  |   #uuid    |
-| "e3f2509e- |                                                   |     |      |       |              |  | "7dcfae05- |
-| 6224-3da0- |                                                   |     |      |       |              |  | 3654-3d30- |
-| b990-841cb |                                                   |     |      |       |              |  | b182-df2e1 |
-| be07aee"}] |                                                   |     |      |       |              |  | 281f771"}] |
-+------------+                                                   |     |      |       |              |  +------------+
-       |                                                         |     |      |       |              |
-       |                                                         |     |      |       |              |
-       |                                                         |     |      |       |              |
-       |                                                         |     |      |       |              |
-       |                                                         |     |      |       |              |
-       v                                           +------------++·····+······+·······+              |                   +------------+
-  +--------+                                       | propagator |      |+----+|        +------------+|                   | propagator |
-  | triple |······+                                | s.infra.id |+·····v| |> |v·······+| draw-netwo ||                   | s.infra.id |
-  +--------+      |                                | s.NodeId@3 |v·····++----++·······v|     rk     |v                   | s.NodeId@c |
-                  |                                |  d5edf2a   |          ^           +------------+                    |  993b9cb   |
-                  |                                +------------+          |                                             +------------+
-                  |                                                        |                                                    ^
-                  |                                                        |                                                    |
-                  |                                                        |                                                    |
-                  |                                                        |                                                    |
-                  |                                                        |                                                    v
-                  |                                                     +----+                                               +----+
-                  |                                                     | |> |··············································>| |> |·······+
-                  |                                                     +----+                                               +----+       |
-                  |                                                                                                             <······+  |
-                  |                                                                                                             |      |  |
-                  |                                                                                                             |      |  |
-                  |                                                                                                             |      |  |
-                  |                                                                                                             v      |  |
-+------------+    |               +------------+                                                                         +------------+|  |
-| :cell/anon |    |               | :cell/anon |                                                                         | :cell/anon ||  |
-|   ymous    |<··+|          +···^|   ymous    |                                                                         |   ymous    ||  |
-+------------+|  ||          |   |+------------+                                                                         +------------+|  |
-              |  ||          |   |                                                                                                     |  |
-              |  ||          |   |                                                                                                     |  |
-              |  ||          |   |                                                                                                     |  |
-              |  ||          |   |                                                                                                     |  |
-              |  ||          |   |                                                                                                     |  |
-              |  ||          |   |                                                                                                     |  |
-              |  ||          |   |                                  +------------+                                                     |  |
-              |  ||          |   |                                  | [:compiler |                                                     |  |
-              |  ||          |   |                                  | -2/definit |                                                     |  |
-              |  ||          |   |                                  |    ion     |                                                     |  |
-              |  ||     ·····+···+                 +------------+   | #propagato |                                                     |  |
-              |  ||+--------+|                     | propagator |   | rs.infra.i |                                                     |  |+---------+
-              +··+>| triple |^····················+| s.infra.id |   | ds.NodeId{ |                                                     +··^| tripled |
-                   +--------++····················v| s.NodeId@c |··>|   :uuid    |························································++---------+
-                                                   |  98930b7   |   |   #uuid    |
-                                                   +------------+   | "8db1ebe9- |
-                                                                    | de91-386a- |
-                                                                    | 9d4e-99c2f |
-                                                                    | 60c8358"}] |
-                                                                    +------------+
+                                            +----+
+                                         +··| 14 |
+                                         |  +----+
+                                         |
+                                         |
+                                         |
+                               +--------+|
+                              || triple |v
+                              |+--------+
+                              |
+                              |
+                              |
+                 +---------+  |
+                || tripled |<·+
+                |+---------+
+                |
+                |
+                |
++------------+  |
+| console:ou |  |
+|     t      |<·+
++------------+
 ```
 
 </details>
@@ -336,7 +171,7 @@ The entry file loads the helper with `(load-lain "visualizer.lain")`, calls
 
 (define total (subtotal 7 6))
 
-(define graph (tracer:network total))
+(define graph (tracer:high-level total))
 
 (|> graph (visualize) console:out)
 ```
@@ -355,69 +190,27 @@ The drawing below is the complete renderer output.
 <summary>Full CLI drawing</summary>
 
 ```text
-                                                        +------------+
-                                                        | [:compiler |
-                                                        | -2/definit |
-                                                        |    ion     |
-                                                        | #propagato |
-                                                        | rs.infra.i |                  +------------+
-                                                        | ds.NodeId{ |                  | :cell/anon |
-                                                        |   :uuid    |<·················|   ymous    |
-                                                        |   #uuid    |                  +------------+
-                                                        | "5d599c23- |
-                                                        | 34df-3ab9- |
-                                                        | 9c34-bfc27 |
-                                                        | 5585796"}] |
-                                                        +------------+
-                                                               ·········+
-                                                                        |
-                                                                        |
-   +------------+                      +------------+                   |
-   | :cell/anon |                      | :cell/anon |                   |
-   |   ymous    |<··+      +··········>|   ymous    |                   |
-   +------------+|  |      |          |+------------+                   |
-                 |  |      |          |                                 |
-                 |  |      |          |                                 |
-                 |  |      |          |                                 |
-                 |  |      |          |                                 |+----------+
-                 |  |      |     +····+·································v| subtotal |
-                 |  |      |     |    |                                  +----------+
-                 |  |      |     |    |
-                 |  |      |     |    |
-                 |  |      |     |    |
-                 |  |      |     |    |
-                 |  |      |     |    |
-                 |  |+----------++····+
-                 +··>| subtotal |v····+
-                     +----------+     |
-                           ^······+   |
-                           |      |   |
-                           |      |   |
-                           |      |   |
-                           |      |   |
-                           v      |   |+------------+
-                    +------------+|   || propagator |
-                    | :cell/anon ||   || s.infra.id |
-                    |   ymous    |+···v| s.NodeId@7 ||
-                    +------------+     |  4299099   ||
-                                       +------------+|
-                                                     |
-                                                     |
-                                                     |
-                                                     |  +------------+
-                                                     |  | [:compiler |
-                                                     |  | -2/definit |
-                                                     |  |    ion     |
-                                                     |  | #propagato |
-                                                     |  | rs.infra.i |                    +-------+
-                                                     |  | ds.NodeId{ |                   ^| total |
-                                                     +·>|   :uuid    |···················++-------+
-                                                        |   #uuid    |
-                                                        | "7dcfae05- |
-                                                        | 3654-3d30- |
-                                                        | b182-df2e1 |
-                                                        | 281f771"}] |
-                                                        +------------+
+  +---+
+  | 7 ||
+  +---+|
+       |
+       |
+       |
+       |                      +---+
+       |                +·····| 6 |
+       |                |     +---+
+       |                |
+       |                |
+       |                |
+       |    +----------+|
+       +···>| subtotal |v
+           |+----------+
+           |
+           |
+           |
++-------+  |
+| total |<·+
++-------+
 ```
 
 </details>
@@ -485,5 +278,5 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `block`, `be:block`, and `%`, and low-level integration operators such as
 `block-at`, `be:block-at`, `be:event-block-at`, `instance`, `trace-target`,
 `runtime:list-text-events`, and `translate` belong to the
-[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/e36ca433d2a4c368c6a4304ec7b082e66132f9bc/doc/live-runtime-surface.md).
+[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.
