@@ -70,31 +70,21 @@ let's all love lain
  [source: clock-1, premises: clock-1-enabled]
 ```
 
-### 2. Draw the network in the CLI
+### 2. Draw the semantic trace
 
 For a drawing, start `lain` with `lain-renderer` on `PATH`. After the
-greeting is running, enter this separately at the prompt:
+greeting is running, paste this separately at the prompt:
 [Renderer setup](docs/reference/inspection.md#load-a-visualization-helper)
 
 ```lain
-(session:topology)
+(|> ((tracer:semantic) pulse)
+    (visualize)
+    console:out)
 ```
 
-Here is the top of the actual CLI drawing. The
-[CLI guide shows the complete drawing](docs/cli.md#2-draw-the-network).
-
-```text
-                 +------------+                   +-------+      +------------+
-                 | console:ec |                   | pulse |      | session:to |
-              +·>|     ho     |··+                +-------+      |   pology   |
-              |  +------------+  |                    |          +------------+
-              |                  |                    |                 |
-              |                  |                    |                 |
-              |                  |                    v                 v
-              |                  |+--------+       +----+          +--------+
-              |                  v| result |<······| -> |          | result |
-              |                   +--------+       +----+          +--------+
-```
+This run sent **17 nodes and 13 edges** to the renderer, including the
+trace and visualization calls.
+[See the complete CLI drawing](docs/cli.md#2-draw-the-semantic-trace)
 
 Enter `(session:pause)` or `(session:resume)` to control the clock.
 `(session:help)` lists the other calls, and `(session:quit)` ends the session.

@@ -38,64 +38,78 @@ Enter `(session:retract 'clock-1-enabled)` to withdraw that clock's premise,
 then `(session:assert 'clock-1-enabled)` to restore it. Forms entered at the
 prompt live for the duration of the session.
 
-## 2. Draw the network
+## 2. Draw the semantic trace
 
 Set up the renderer on `PATH` before starting `lain`. In the same session
-as the greeting, enter `(session:topology)` to draw the current program
-graph. This is the complete renderer output from that step.
+as the greeting, paste this form to trace the semantic graph around `pulse`.
 [Renderer setup](reference/inspection.md#load-a-visualization-helper)
 
-```text
-                 +------------+                   +-------+      +------------+
-                 | console:ec |                   | pulse |      | session:to |
-              +·>|     ho     |··+                +-------+      |   pology   |
-              |  +------------+  |                    |          +------------+
-              |                  |                    |                 |
-              |                  |                    |                 |
-              |                  |                    v                 v
-              |                  |+--------+       +----+          +--------+
-              |                  v| result |<······| -> |          | result |
-              |                   +--------+       +----+          +--------+
-              |
-              |
-              |
-+------------+|
-|   "let's   ||
-|  all love  ||
-|   lain"    |
-+------------+
-
-
-
-                                                                 +------------+
-                                                                 | time:forev |
-                                                                 |     er     |
-                                                                 +------------+
-                                                                        |
-                                                                        |
-                                                                        v
-   +------+                                                         +------+
-   | cell |^                                                        | cell |
-   +------+|                                                        +------+
-           |
-           |
-           |
-           |     +------------+
-           |     | time:forev |
-           +·····|     er     |
-                 +------------+
-```
-
-To inspect the cells and propagators connected to `pulse`, ask for a
-rooted structural trace. This is the trace used in the
-[combined clock example](../examples/hello.lain):
-
 ```lain
-(|> (tracer:network pulse)
+(|> ((tracer:semantic) pulse)
     (visualize)
     console:out)
 ```
 
+This REPL run sent **17 nodes and 13 edges** to the renderer. These are
+diagram entries for calls, argument references, literals, wiring, and
+results. Eight entries belong to the inspection expression itself,
+including the reference to `pulse` and the trace, visualizer, and console
+calls. Here is the complete drawing:
+
+```text
+            +------------+                                                                                   +------------+
+            |   "let's   |                                    +-----------+                                  | time:forev |
+            |  all love  |··+                                 | visualize |········+                         |     er     |
+            |   lain"    |  |                                 +-----------+        |                         +------------+
+            +------------+  |                                                      |                                |
+                            |                                                      |                                |
+                            |                                                      |                                |
+                            |                                                      |                                |
+                            |+------------+                                        |                                |
+                            || console:ec |                                        |                                |
+                            v|     ho     |··+                                     |                                |
+                             +------------+  |                                     |                                |
+                                             |                                     |                                |
+                                             |                                     |                                |
+                                             |                                     |                                v
+                                             |+--------+                           |+------+                    +------+
+                                             v| result |^               +··········v| cell |                    | cell |
+                                              +--------+|               |           +------+                    +------+
+                                                        |               |
+                                                        |               |
+                                                        |               |
++-------+                                      +------+ |         +----+|
+| pulse ||                +···················>| cell |·+········>| |> |v
++-------+|                |                    +------+ |         +----+
+         |                |                             |            <······+
+         |                |                             |            |      |
+         |                |                             |            |      |
+         |                |                             |            |      |
+         |                |                             |            v      |
+         |                |                     +----+  |       +--------+  |
+         |                |             +······>| -> |··+       | result |  |
+         |                |             |       +----+          +--------+  |
+         |                |             |                                   |
+         |                |             |                                   |
+         |                |             |                                   |
+         |  +------------+|    +-------+|                                   |                     +------+
+         |  | [tracer:se ||    | pulse ||                                   |                  +·>| cell |
+         +·>| mantic {}] ||    +-------+                                    |                  |  +------+
+            +------------+                                                  |                  |
+                                                                            |                  |
+                                                                            |                  |
+                                                                            |                  |
+                                                              +------------+|    +------------+|
+                                                              | console:ou ||    | time:forev ||
+                                                              |     t      ||    |     er     ||
+                                                              +------------+     +------------+
+```
+
+The [combined clock example](../examples/hello.lain) uses the same trace.
+Running that file sent **15 nodes and 12 edges**. The REPL drawing had an
+additional clock-and-cell representation for the same clock source.
+For the whole program's current semantic graph, enter `(session:topology)`.
+For connected top-level wiring around `pulse`, use `(tracer:network pulse)`.
 [Graph scope and renderer settings](reference/inspection.md#graph-scope-and-renderer-settings)
 
 ## Session expressions

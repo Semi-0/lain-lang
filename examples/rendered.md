@@ -19,18 +19,24 @@ let's all love lain
  [source: clock-1, premises: clock-1-enabled]
 ```
 
-Rendered network excerpt:
+Rendered semantic trace excerpt. Running the file sent **15 nodes and 12
+edges** to the renderer. The [interactive quickstart](../docs/cli.md#2-draw-the-semantic-trace)
+shows the complete REPL drawing separately.
 
 ```text
-+------------+                    +------------+   +------------+
-| time:forev |                    | :cell/anon |   | console:ec |
-|     er     |··+                 |   ymous    |^·+|     ho     |
-+------------+  |                 +------------+| |+------------+
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       v
+       v                                       |                        |
++------------+                     +--------+  |                        |
+| console:ec |+···················>| result |<·+·············+          |
+|     ho     ||                    +--------+  |             |          |
++------------+                                 |             |          |
+                                               |             |          |
+                                               |             |          |
+                                               |             |          |
+                                               |             |          |
+                                               |             |          |
+  +-------+                      +------------+|             |+----+    |+---------
+  | pulse |·····················+| [tracer:se ||             || -> |    || console:
+  +-------+                     v| mantic {}] ||              +----+    ||     t
 ```
 
 ## Independent clock premises

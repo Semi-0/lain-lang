@@ -14,10 +14,9 @@ Start `lain` and paste the two console forms first.
     (console:echo "let's all love lain"))
 ```
 
-After the greeting is running, enter `(session:topology)` in the same
-session to draw the current graph with `lain-renderer` on `PATH`.
-The [CLI guide shows the complete drawing](cli.md#2-draw-the-network).
-[`hello.lain`](../examples/hello.lain) runs the clock and a rooted trace
+After the greeting is running, paste the
+[semantic trace step](cli.md#2-draw-the-semantic-trace) in the same session.
+[`hello.lain`](../examples/hello.lain) runs the clock and semantic trace
 together. [Rendered clock examples](../examples/rendered.md#greeting-clock)
 
 `time:forever` is another name for `time:in`. The clock contributes a tick about

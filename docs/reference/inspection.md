@@ -16,8 +16,8 @@ results at the source level. `(tracer:network pulse)` shows the connected
 top-level structural graph at `pulse`, including runtime wiring around
 that cell. Use `(session:calls 'name)` to inspect calls in a callable's
 body and `tracer:children` to look at the child topology of a selected
-application. Each view chooses its own nodes and edges before rendering.
-[Full CLI drawing](../cli.md#2-draw-the-network)
+application. Each view chooses its own nodes and edges before rendering. The [quickstart trace](../cli.md#2-draw-the-semantic-trace)
+uses `tracer:semantic` to show the semantic graph around one cell.
 
 The default layout is directed **stress majorization** (`'stress`).
 It uses node spacing `1.7`, a stress iteration setting of `200`, a
