@@ -70,21 +70,87 @@ let's all love lain
  [source: clock-1, premises: clock-1-enabled]
 ```
 
-### 2. Draw the semantic trace
+### 2. Draw the network
 
 For a drawing, start `lain` with `lain-renderer` on `PATH`. After the
 greeting is running, paste this separately at the prompt:
 [Renderer setup](docs/reference/inspection.md#load-a-visualization-helper)
 
 ```lain
-(|> ((tracer:semantic) pulse)
+(|> (tracer:network pulse)
     (visualize)
     console:out)
 ```
 
-This run sent **17 nodes and 13 edges** to the renderer, including the
-trace and visualization calls.
-[See the complete CLI drawing](docs/cli.md#2-draw-the-semantic-trace)
+`tracer:network` draws the connected top-level network around `pulse`
+and filters out the trace and visualization calls.
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                 +------------+                    +------------+   +------------+
+                 | time:forev |                    | :cell/anon |   | console:ec |
+                 |     er     |··+                 |   ymous    |^·+|     ho     |
+                 +------------+  |                 +------------+| |+------------+
+                                 |                               | |       |
+                                 |                               | |       |
+                                 |                               | |       |
+                                 |                               | |       |
+                                 |                               | |       v
+                                 |                               | |+------------+   +------------+
+                                 |                               | || console:ec |   | :cell/anon |
+                                 |                               +·v|     ho     |<·>|   ymous    |
+                                 |                                  +------------+   +------------+
+                                 |                                         ^
+                                 |                                         |
+                                 |                                         v
+                                 |                                  +------------+
++------------+                   |+------------+                    | propagator |
+| :cell/anon |                   || time:forev |                    | s.infra.id |
+|   ymous    |^··················>|     er     |                    | s.NodeId@8 |
++------------++··················++------------+                    |  9db372e   |
+                                 |       ^                          +------------+
+                                 |       |                                +>
+                                 |       |                                ||
+                                 |       |                                ||
+                                 |       |                                ||
+                                 |       |                                ||
+                                 |+------------+                          +v
+                                 || propagator |                        +----+
+                                 || s.infra.id |                        | -> |<······················+
+                                 v| s.NodeId@4 |                        +----++·············+        |
+                                  |  9f33027   |                          +<········+       |        |
+                                  +------------+                          ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                <+        |       |        |
+                                         |                            +-------+     |       |        |+----+
+                                         |                           ^| pulse |     |       |        || -> |
+                                         |                           |+-------+     |       |         +----+
+                                         |                           |              |       |
+                                         |                           |              |       |
+                                         v···························+              |       |
+                                  +------------+                                    |       |
+                                  | [:compiler |                                    |       |
+                                  | -2/definit |                                    |       |
+                                  |    ion     |                                    |       |
+                                  | #propagato |                                    |       v
+                                  | rs.infra.i |                                    |+------------+
+                                  | ds.NodeId{ |                                    || :cell/anon |
+                                  |   :uuid    |                                    ||   ymous    |
+                                  |   #uuid    |                                     +------------+
+                                  | "5d599c23- |
+                                  | 34df-3ab9- |
+                                  | 9c34-bfc27 |
+                                  | 5585796"}] |
+                                  +------------+
+```
+
+</details>
+
+[CLI walkthrough](docs/cli.md#2-draw-the-network)
 
 Enter `(session:pause)` or `(session:resume)` to control the clock.
 `(session:help)` lists the other calls, and `(session:quit)` ends the session.

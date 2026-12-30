@@ -38,78 +38,87 @@ Enter `(session:retract 'clock-1-enabled)` to withdraw that clock's premise,
 then `(session:assert 'clock-1-enabled)` to restore it. Forms entered at the
 prompt live for the duration of the session.
 
-## 2. Draw the semantic trace
+## 2. Draw the network
 
 Set up the renderer on `PATH` before starting `lain`. In the same session
-as the greeting, paste this form to trace the semantic graph around `pulse`.
+as the greeting, paste this form to draw the connected top-level network
+around `pulse`. The `tracer:network` preset filters out the tracing and
+visualization calls.
 [Renderer setup](reference/inspection.md#load-a-visualization-helper)
 
 ```lain
-(|> ((tracer:semantic) pulse)
+(|> (tracer:network pulse)
     (visualize)
     console:out)
 ```
 
-This REPL run sent **17 nodes and 13 edges** to the renderer. These are
-diagram entries for calls, argument references, literals, wiring, and
-results. Eight entries belong to the inspection expression itself,
-including the reference to `pulse` and the trace, visualizer, and console
-calls. Here is the complete drawing:
+This REPL run sent **14 nodes and 21 edges** to the renderer.
 
 ```text
-            +------------+                                                                                   +------------+
-            |   "let's   |                                    +-----------+                                  | time:forev |
-            |  all love  |··+                                 | visualize |········+                         |     er     |
-            |   lain"    |  |                                 +-----------+        |                         +------------+
-            +------------+  |                                                      |                                |
-                            |                                                      |                                |
-                            |                                                      |                                |
-                            |                                                      |                                |
-                            |+------------+                                        |                                |
-                            || console:ec |                                        |                                |
-                            v|     ho     |··+                                     |                                |
-                             +------------+  |                                     |                                |
-                                             |                                     |                                |
-                                             |                                     |                                |
-                                             |                                     |                                v
-                                             |+--------+                           |+------+                    +------+
-                                             v| result |^               +··········v| cell |                    | cell |
-                                              +--------+|               |           +------+                    +------+
-                                                        |               |
-                                                        |               |
-                                                        |               |
-+-------+                                      +------+ |         +----+|
-| pulse ||                +···················>| cell |·+········>| |> |v
-+-------+|                |                    +------+ |         +----+
-         |                |                             |            <······+
-         |                |                             |            |      |
-         |                |                             |            |      |
-         |                |                             |            |      |
-         |                |                             |            v      |
-         |                |                     +----+  |       +--------+  |
-         |                |             +······>| -> |··+       | result |  |
-         |                |             |       +----+          +--------+  |
-         |                |             |                                   |
-         |                |             |                                   |
-         |                |             |                                   |
-         |  +------------+|    +-------+|                                   |                     +------+
-         |  | [tracer:se ||    | pulse ||                                   |                  +·>| cell |
-         +·>| mantic {}] ||    +-------+                                    |                  |  +------+
-            +------------+                                                  |                  |
-                                                                            |                  |
-                                                                            |                  |
-                                                                            |                  |
-                                                              +------------+|    +------------+|
-                                                              | console:ou ||    | time:forev ||
-                                                              |     t      ||    |     er     ||
-                                                              +------------+     +------------+
+                 +------------+                    +------------+   +------------+
+                 | time:forev |                    | :cell/anon |   | console:ec |
+                 |     er     |··+                 |   ymous    |^·+|     ho     |
+                 +------------+  |                 +------------+| |+------------+
+                                 |                               | |       |
+                                 |                               | |       |
+                                 |                               | |       |
+                                 |                               | |       |
+                                 |                               | |       v
+                                 |                               | |+------------+   +------------+
+                                 |                               | || console:ec |   | :cell/anon |
+                                 |                               +·v|     ho     |<·>|   ymous    |
+                                 |                                  +------------+   +------------+
+                                 |                                         ^
+                                 |                                         |
+                                 |                                         v
+                                 |                                  +------------+
++------------+                   |+------------+                    | propagator |
+| :cell/anon |                   || time:forev |                    | s.infra.id |
+|   ymous    |^··················>|     er     |                    | s.NodeId@8 |
++------------++··················++------------+                    |  9db372e   |
+                                 |       ^                          +------------+
+                                 |       |                                +>
+                                 |       |                                ||
+                                 |       |                                ||
+                                 |       |                                ||
+                                 |       |                                ||
+                                 |+------------+                          +v
+                                 || propagator |                        +----+
+                                 || s.infra.id |                        | -> |<······················+
+                                 v| s.NodeId@4 |                        +----++·············+        |
+                                  |  9f33027   |                          +<········+       |        |
+                                  +------------+                          ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                ||        |       |        |
+                                         |                                <+        |       |        |
+                                         |                            +-------+     |       |        |+----+
+                                         |                           ^| pulse |     |       |        || -> |
+                                         |                           |+-------+     |       |         +----+
+                                         |                           |              |       |
+                                         |                           |              |       |
+                                         v···························+              |       |
+                                  +------------+                                    |       |
+                                  | [:compiler |                                    |       |
+                                  | -2/definit |                                    |       |
+                                  |    ion     |                                    |       |
+                                  | #propagato |                                    |       v
+                                  | rs.infra.i |                                    |+------------+
+                                  | ds.NodeId{ |                                    || :cell/anon |
+                                  |   :uuid    |                                    ||   ymous    |
+                                  |   #uuid    |                                     +------------+
+                                  | "5d599c23- |
+                                  | 34df-3ab9- |
+                                  | 9c34-bfc27 |
+                                  | 5585796"}] |
+                                  +------------+
 ```
 
-The [combined clock example](../examples/hello.lain) uses the same trace.
-Running that file sent **15 nodes and 12 edges**. The REPL drawing had an
-additional clock-and-cell representation for the same clock source.
+The [combined clock example](../examples/hello.lain) uses the same preset.
+[Complete drawing from the file](../examples/rendered.md#greeting-clock)
+
 For the whole program's current semantic graph, enter `(session:topology)`.
-For connected top-level wiring around `pulse`, use `(tracer:network pulse)`.
 [Graph scope and renderer settings](reference/inspection.md#graph-scope-and-renderer-settings)
 
 ## Session expressions
