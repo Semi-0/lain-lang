@@ -4,4 +4,5 @@
 (define dashboard-layout
   (list (list "chart" "stream")
         (list "timeline" "dependency")
-        (list "topology" "tree")))
+        (list "topology" "tree")
+        (list "value")))

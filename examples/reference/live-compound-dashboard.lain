@@ -1,0 +1,16 @@
+(define reading (time:forever))
+(define adjusted (+ reading 10))
+(define beat
+  (struct
+    'reading reading
+    'adjusted adjusted
+    'sensor (struct 'name "Demo sensor" 'status "online")
+    'labels (list "demo" "live")))
+(define diagram (tracer:high-level beat))
+(define dashboard-cells (list "reading" "adjusted" "beat"))
+
+(define dashboard-layout
+  (list (list "value" "chart")
+        (list "timeline")
+        (list "stream" "dependency")
+        (list "topology" "tree")))
