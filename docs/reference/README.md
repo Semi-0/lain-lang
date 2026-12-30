@@ -9,6 +9,7 @@ and Clojure host examples use the same [pinned preview source build](../../examp
 | Language forms and compiler primitives | Default Lain environment | [Language](language.md) |
 | Project operators, clocks, output, composition and history | Terminal projects opened by `lain run` | [Terminal libraries](terminal.md) |
 | Trace operators, topology and graph export | Runtime traces and terminal commands | [Inspection and rendering](inspection.md) |
+| Live tracer, visualizer, and web renderer | Headless runtime and standalone Observatory | [Live dashboard](live-dashboard.md) |
 | Neighbor and node snapshots | Opt-in project extension | [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) |
 | Session, compiler, infrastructure, extensions, and Worlds | Clojure embedding or project extensions | [Host packages](host.md) |
 | World and situation-calculus library | Clojure hosts and opt-in Lain projects | [World API](../world-api.md) |

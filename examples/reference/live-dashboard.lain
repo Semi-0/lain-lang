@@ -1,0 +1,7 @@
+(define beat (time:forever))
+(define diagram (tracer:high-level beat))
+
+(define dashboard-layout
+  (list (list "chart" "stream")
+        (list "timeline" "dependency")
+        (list "topology" "tree")))

@@ -10,6 +10,8 @@ realized top-level guard activates its branch. Send the resulting graph to
 separate from the calculation or clock being inspected.
 [All tracer primitives and configurable views](libraries.md#tracer)
 
+[Follow a running network in the standalone web dashboard](live-dashboard.md).
+
 ## Graph scope and renderer settings
 
 `(session:topology)` shows the current program's semantic graph. It
