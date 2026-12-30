@@ -1,0 +1,7 @@
+(domain x (list 1 2 3))
+(domain y (list 1 2 3))
+
+(choose x)
+(choose y)
+
+(<-> (+ x y) 4)

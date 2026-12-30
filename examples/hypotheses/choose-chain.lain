@@ -1,0 +1,33 @@
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
+
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
+
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
+
+(choose a)
+(choose b)
+(choose c)
+
+(define stage
+  (a 5))
+
+(<-> (c (b stage)) 41)
+(<-> stage 15)

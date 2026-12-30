@@ -189,13 +189,13 @@ clojure -M:solve choose.lain choose-tree.html
 ```
 
 ```text
-{:status :completed, :answers [[double]], :tells 2, :recoveries 1}
+{:status :satisfied, :answers [[double]], :tells 2, :recoveries 1}
 2 visited or pruned decision prefixes
 ```
 
 `choose` controls the order of alternatives for one input. Replace
 `(choose transform)` with `(choose transform data:reverse)` to try
-`double` first. Both orders enumerate the same finite domain.
+`double` first. That order finds the answer in one child situation.
 
 Each `<->` connects the computed output to a fixed fact. Before search,
 10 is already visible at the first output. It still needs support from
@@ -227,6 +227,52 @@ Root situation
 └─ transform = double · answer
 <pending>
 ```
+
+## Find one answer
+
+An explicit `choose` anywhere in a model stops the search at the first
+consistent assignment. The report returns `:satisfied` and one tuple.
+The order can affect which answer you get. To enumerate the domain,
+omit explicit choosers. A successful exhaustive search returns `:completed`.
+
+Try [choose-numbers.lain](choose-numbers.lain).
+
+```lain
+(domain x (list 1 2 3))
+(domain y (list 1 2 3))
+
+(choose x)
+(choose y)
+
+(<-> (+ x y) 4)
+```
+
+Run these models from `examples/hypotheses` to see the decision trees.
+
+```bash
+clojure -M:solve choose-numbers.lain choose-numbers-tree.html
+clojure -M:solve choose-chain.lain choose-chain-tree.html
+clojure -M:solve choose-backjump.lain choose-backjump-tree.html
+clojure -M:solve choose-reuse.lain choose-reuse-tree.html
+```
+
+| Model | First answer | Child situations | What stopped the search |
+| --- | --- | ---: | --- |
+| [Numbers](choose-numbers-tree.html) | `[1 3]` | 4 | The third pair works. Six other pairs remain untested. |
+| [Chain](choose-chain.lain) · [tree](choose-chain-tree.html) | `[plus-ten triple minus-four]` | 8 | The first stage must equal 15, eliminating four full combinations. |
+| [Numeric backjump](choose-backjump.lain) · [tree](choose-backjump-tree.html) | `[3 7 2]` | 12 | After exhausting `z`, DDB jumps over the independent `spare` input twice. |
+| [Mixed choices](choose-reuse.lain) · [tree](choose-reuse-tree.html) | `[2 double]` | 5 | A conflict learned in batch 1 skips `increment` in batch 2. |
+
+In the numeric backjump model the order is `x`, `spare`, `z`.
+Only `x` and `z` contribute to the sum. When both values of `z` fail for
+`x = 1`, changing `spare` cannot help. DDB goes straight to `x = 2`,
+then repeats the jump to `x = 3`. This skips four complete assignments.
+
+In the chain, remove `(<-> stage 15)` to run a control. The final target
+alone takes 14 child situations to reach the same answer. The first
+stage constraint lets DDB reject `plus-one` before choosing either
+downstream function. In the numeric model, stopping at the first answer
+alone accounts for all six untested pairs.
 
 ## Share a choice across calls
 

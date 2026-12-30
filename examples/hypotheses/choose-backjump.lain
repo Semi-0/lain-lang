@@ -1,0 +1,7 @@
+(domain x (list 1 2 3))
+(domain spare (list 7 8))
+(domain z (list 1 2))
+
+(choose x)
+
+(<-> (+ x z) 5)
