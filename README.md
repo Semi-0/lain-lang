@@ -145,8 +145,9 @@ that failed the comparison with 41.
 
 | Try it | What the solver chooses |
 | --- | --- |
-| [Chained hypothetical networks in the REPL](examples/hypotheses/README.md) | One definition at each of three stages. |
+| [Chained hypothetical networks](examples/hypotheses/README.md#run-the-model) | One definition at each of three stages. |
 | [A definition and an input](examples/hypotheses/README.md#choose-a-definition-and-an-input) | Which function and which number together yield 15. |
+| [Reuse a learned nogood](examples/hypotheses/README.md#when-can-ddb-skip-a-branch) | Which function applies across two numeric batches, and when a failed premise can skip a later choice. |
 | [Pythagorean triples](examples/hypotheses/README.md#search-a-finite-domain) | Three integers whose squares satisfy a constraint. |
 | [File-premise AMB search](examples/file-premises/README.md) | Which source file supplies a procedure that meets a goal. |
 

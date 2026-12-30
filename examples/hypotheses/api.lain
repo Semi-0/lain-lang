@@ -7,8 +7,13 @@
       'status (data:get result 'status)
       'answers (data:get result 'answers)
       'conflicts (data:get result 'conflicts)
+      'nogoods (data:get result 'nogoods)
       'tree (data:get result 'tree))))
 
 (define ddb:explain
   (network [report]
     (|> report (slot 'conflicts) ddb:describe-conflicts)))
+
+(define ddb:tree
+  (network [report]
+    (|> report (slot 'tree) ddb:draw-decisions)))

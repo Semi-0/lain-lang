@@ -27,3 +27,8 @@
 
 (define goal
   (= result 41))
+
+(define report
+  (ddb:solve goal))
+
+(ddb:tree report)

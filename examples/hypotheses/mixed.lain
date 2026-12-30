@@ -10,3 +10,5 @@
 
 (define goal
   (= (shift input) 15))
+
+(ddb:solve goal)

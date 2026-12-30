@@ -3,6 +3,7 @@
          :git/sha "c569beaacd16dcb2eac58f21ad7c69ba61244e72"}
         io.github.Semi-0/heuristic
         {:git/url "https://github.com/Semi-0/heuristic.git"
-         :git/sha "5f1b3f797a0a027b86a6287ff3112276ae91d44c"
+         :git/sha "fe653d8212a6df9ff77a15c0f498e94909e68fe0"
          :deps/root "experiments/world-search"}}
- :aliases {:repl {:main-opts ["-m" "propagators.runtime.cli"]}}}
+ :aliases {:solve {:main-opts ["-m" "search.render"]}
+           :repl {:main-opts ["-m" "propagators.runtime.cli"]}}}

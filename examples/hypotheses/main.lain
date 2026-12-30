@@ -5,6 +5,8 @@
 
 (|> (ddb:explain report) console:out)
 
+(|> (ddb:tree report) console:out)
+
 (|> (tracer:high-level report)
     (visualize)
     console:out)

@@ -97,7 +97,8 @@ For the whole program's current semantic graph, enter `(session:topology)`.
 The [hypothetical-network project](../examples/hypotheses/README.md) opens the
 same terminal with a project-local situation solver. The extension exports the
 Boolean cell named `goal` from the project's model. Enter `(ddb:solve goal)`
-to get a Lain struct, then inspect its answers, conflicts or search tree.
+to get a Lain struct. With the result bound to `report`, enter
+`(|> (ddb:tree report) console:out)` to draw the decision tree.
 
 ## Session expressions
 

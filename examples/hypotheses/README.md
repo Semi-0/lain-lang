@@ -5,13 +5,41 @@ Start at 5. Choose one definition for each of three networks, `a`, `b` and
 cell, a TTMS-supported closure for each choice, and Heuristic’s situation-based
 dependency-directed backtracking solver.
 
-## Solve it in the REPL
+## Run the model
 
-From the public checkout, start this project with Java 21 and Clojure CLI.
-The first launch fetches the pinned dependencies.
+From the public checkout, run the file with Java 21 and Clojure CLI.
+[model.lain](model.lain) defines the alternatives, solves the Boolean goal
+with `(ddb:solve goal)`, and draws the decisions with `(ddb:tree report)`. The first launch fetches the pinned dependencies.
 
 ```bash
 cd examples/hypotheses
+clojure -M:solve model.lain
+```
+
+```text
+{:status :completed, :answers [[plus-ten triple minus-four]], :tells 14, :recoveries 7}
+Root situation
+├─ a = plus-one · visited
+│  ├─ b = double · visited
+│  │  ├─ c = minus-one · conflict · nogood {a = plus-one, b = double, c = minus-one}
+│  │  └─ c = minus-four · conflict · nogood {a = plus-one, b = double, c = minus-four}
+│  └─ b = triple · visited
+│     ├─ c = minus-one · conflict · nogood {a = plus-one, b = triple, c = minus-one}
+│     └─ c = minus-four · conflict · nogood {a = plus-one, b = triple, c = minus-four}
+└─ a = plus-ten · visited
+   ├─ b = double · visited
+   │  ├─ c = minus-one · conflict · nogood {a = plus-ten, b = double, c = minus-one}
+   │  └─ c = minus-four · conflict · nogood {a = plus-ten, b = double, c = minus-four}
+   └─ b = triple · visited
+      ├─ c = minus-one · conflict · nogood {a = plus-ten, b = triple, c = minus-one}
+      └─ c = minus-four · answer
+```
+
+## Solve it in the REPL
+
+To inspect the answer and its supporting premises interactively, start the project REPL in the same directory.
+
+```bash
 clojure -M:repl
 ```
 
@@ -30,7 +58,9 @@ directly into the prompt.
 Each slot belongs to an ordinary Lain `struct`. The `'answers` slot holds
 the selected values in declaration order. The `'conflicts` slot holds the
 failed requirements with operands and supporting premises. The `'tree` slot
-holds the traced decision prefixes, and `'status` holds the search outcome.
+holds the traced decision prefixes. The `'nogoods` slot holds the final
+learned exclusions and their fixed support contexts. The `'status` slot
+holds the search outcome.
 
 ```text
 [[plus-ten triple minus-four]]
@@ -85,6 +115,11 @@ The search runs against a settled research-runtime checkpoint.
 
 (define goal
   (= result 41))
+
+(define report
+  (ddb:solve goal))
+
+(ddb:tree report)
 ```
 
 The same solver accepts ordinary finite domains such as `(domain x (list 1 2 3))`
@@ -97,7 +132,26 @@ to search a changed model. Each returned report describes one checkpoint.
 
 ![Complete decision tree showing seven conflicts and the successful plus-ten, triple, minus-four branch](search-tree.png)
 
-The tree records the situation solver's decisions. A conflict shows the actual
+The tree follows actual decisions in visit order. At a conflict it displays
+the nogood passed to the learner. At a pruned node it displays the earlier
+nogood that matched the proposed choice. Resolutions can replace several
+earlier nogoods with one stronger exclusion. The report retains the final
+set separately in its `'nogoods` slot.
+
+`ddb:tree` is a propagator from a report to printable text. In a terminal
+session that already has `report`, send that text to the console.
+
+```lain
+(|> (ddb:tree report) console:out)
+```
+
+To inspect the final learned exclusions as data, enter the following in the same REPL.
+
+```lain
+(|> report (slot 'nogoods) console:out)
+```
+
+The full-chain goal depends on all three choices. A conflict shows the actual
 operands of the failed comparison. For example, with `plus-ten` and `triple`,
 choosing `minus-one` gives 44, while `minus-four` satisfies the goal.
 
@@ -105,7 +159,7 @@ Open [the standalone HTML tree](search-tree.html) locally, or regenerate it
 from the current model in this directory.
 
 ```bash
-clojure -M -m search.render model.lain goal search-tree.html
+clojure -M:solve model.lain search-tree.html
 ```
 
 ## Choose a definition and an input
@@ -126,12 +180,14 @@ chooses a definition of `shift` under a premise, then a numeric input.
 
 (define goal
   (= (shift input) 15))
+
+(ddb:solve goal)
 ```
 
 From `examples/hypotheses`, run the search and write its tree.
 
 ```bash
-clojure -M -m search.render mixed.lain goal mixed-tree.html
+clojure -M:solve mixed.lain mixed-tree.html
 ```
 
 ```text
@@ -157,10 +213,12 @@ integer choices. Each domain includes 1 through 5.
 (define goal
   (= (+ (* a a) (* b b))
      (* c c)))
+
+(ddb:solve goal)
 ```
 
 ```bash
-clojure -M -m search.render pythagorean.lain goal pythagorean-tree.html
+clojure -M:solve pythagorean.lain pythagorean-tree.html
 ```
 
 ```text
@@ -170,6 +228,34 @@ clojure -M -m search.render pythagorean.lain goal pythagorean-tree.html
 
 Both orders of the legs satisfy the goal. The [full HTML tree](pythagorean-tree.html)
 includes the 125 complete assignments and their intermediate decisions.
+
+## When can DDB skip a branch?
+
+The full-chain check needs all three decisions and visits all eight complete
+assignments. Change the goal in `model.lain` to `(= (a 5) 6)`. When
+`a = plus-ten`, the result is already 15. The learned nogood contains
+only that premise. The trace stops at `a` and skips all four combinations
+of `b` and `c` beneath it. The four combinations under `a = plus-one` still
+succeed. This run issues eight tells, compared with fourteen for the full chain.
+
+[reuse.lain](reuse.lain) shows a different optimization. Two numeric batches
+share the same function choice. The first batch learns the bad premise.
+The second batch matches it before publishing the decision.
+
+```bash
+clojure -M:solve reuse.lain
+```
+
+```text
+{:status :completed, :answers [[1 one] [2 one]], :tells 5, :recoveries 1}
+Root situation
+├─ batch = 1 · visited
+│  ├─ shift = one · answer
+│  └─ shift = ten · conflict · nogood {shift = ten}
+└─ batch = 2 · visited
+   ├─ shift = one · answer
+   └─ shift = ten · pruned · nogood {shift = ten}
+```
 
 ## Draw the report network
 
@@ -184,43 +270,41 @@ paste the final expression from [main.lain](main.lain).
 ```
 
 ```text
-                              +------------+      +----------+
-                              | console:ou |     || 'answers |
-                              |     t      |     |+----------+
-                              +------------+     |
-                                     ^           |
-                                     |           |
-                                     |           |
-                                 +------+        |
-                                 | slot |<·······+
-                                 +------+
-                                     ^
-                                     |
-                                     |
-                                +--------+
-                        +······>| report |
-                        |       +--------+
-                        |            |
-                        |            |
-                        |            |
-           +-----------+|            |
-        +·>| ddb:solve ||            |
-        |  +-----------+             |
-        |                            |
-        |                            |
-        |                            v
-+------+|                     +------------+
-| goal ||                     | ddb:explai |
-+------+                      |     n      |
-                              +------------+
-                                     |
-                                     |
-                                     v
-                              +------------+
-                              | console:ou |
-                              |     t      |
-                              +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "882c60c8-5873-3aee-bf6f-e75ac196e664"}], timestamp: 0]
+           +------------+
+           | console:ou |
+           |     t      |^
+           +------------+|
+                         |
+                         |
+                         |
+                         |  +------------+
+                         |  | ddb:explai |
+                         +··|     n      |<··+
+                            +------------+   |
+                                             |
+                                             |
+                                             |
+                                             |+--------+       +------+          +----------+
+                                         +···>| report |······>| slot |<·········| 'answers |
+                                         |    +--------+       +------+|         +----------+
+                                         |         |                   |
+                                         |         |                   |
+                                         |         |                   |
+                                         |         |                   |
+                                         |         |                   |
+                                         |         v                   |
+                                         |   +----------+              |        +------------+
+                                         |   | ddb:tree |··+           |        | console:ou |
+                                         |   +----------+  |           +·······>|     t      |
+                                         |                 |                    +------------+
+                                         |                 |
+                                         |                 |
+                                         |                 |
++------+                    +-----------+|                 |+------------+
+| goal |···················>| ddb:solve ||                 || console:ou |
++------+                    +-----------+                  v|     t      |
+                                                            +------------+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e71f0869-94ca-3c8e-ab3c-11fe810b3158"}], timestamp: 0]
 <pending>
 ```
 
@@ -233,9 +317,9 @@ HTML rendering and REPL startup are outside the timed interval.
 
 | Goal | Answers | Tells | Recoveries | Median |
 | --- | ---: | ---: | ---: | ---: |
-| Full chain equals 41 | 1 | 14 | 7 | 2.921 s |
-| Full chain equals 99 | 0 | 14 | 8 | 2.692 s |
-| Only the first stage equals 6 | 4 | 8 | 1 | 1.931 s |
+| Full chain equals 41 | 1 | 14 | 7 | 2.929 s |
+| Full chain equals 99 | 0 | 14 | 8 | 2.835 s |
+| Only the first stage equals 6 | 4 | 8 | 1 | 1.944 s |
 
 ```bash
 clojure -J-Xmx1300m -J-XX:ActiveProcessorCount=2 -M -m benchmarks.hypotheses 5 model.lain

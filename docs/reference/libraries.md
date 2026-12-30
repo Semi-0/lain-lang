@@ -270,9 +270,12 @@ provenance-aware search have a separate research environment.
 The [hypothetical-network REPL project](../../examples/hypotheses/README.md)
 loads Heuristic’s situation-based solver. Its model file accepts ordinary
 top-level definitions, finite domains and `((hypo-net 'premise) [args] body)`
-alternatives. A selected callable carries its decision’s TTMS support.
+alternatives. `(ddb:solve goal)` in the same file selects the Boolean
+cell for the search. A selected callable carries its decision’s TTMS support.
 In the REPL, `(ddb:solve goal)` accepts the exported model cell and returns
-a struct with `'status`, `'answers`, `'conflicts` and `'tree` slots.
+a struct with `'status`, `'answers`, `'conflicts`, `'tree` and `'nogoods` slots.
+`(ddb:tree report)` renders the decision trace and the nogoods learned or
+reused on individual branches. Pipe the resulting string to `console:out`.
 `(ddb:explain report)` prints each observed failure and its supporting premises.
 
 A second research library provides the following AMB primitives for file and

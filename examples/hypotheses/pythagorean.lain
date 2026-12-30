@@ -5,3 +5,5 @@
 (define goal
   (= (+ (* a a) (* b b))
      (* c c)))
+
+(ddb:solve goal)

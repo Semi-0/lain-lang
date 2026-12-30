@@ -1,0 +1,17 @@
+(domain batch (list 1 2))
+
+(define shift
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define shift
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+
+(define goal
+  (= (shift 5) 6))
+
+(define report
+  (ddb:solve goal))
+
+(ddb:tree report)
