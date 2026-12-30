@@ -18,7 +18,7 @@ provides these libraries when it opens either `lain run FILE` or `lain`.
 | [Live project](live-project/main.lain) | `lain run examples/live-project/main.lain` starts the heartbeat. Follow [the project walkthrough](../docs/projects.md#load-another-source-file-during-a-session) to install its [alerts source](live-project/alerts.lain) into the running session. |
 | [World branching](worlds/branch.lain), [World rewriting](worlds/rewrite.lain) | `lain run examples/worlds/FILE.lain` with the [pinned preview source build](#run-from-source). The included [manifest](worlds/lain.edn) loads the World and situation-calculus library. |
 | [Hypothetical networks](hypotheses/README.md) | Run `clojure -M:solve model.lain` from `examples/hypotheses`. Open the project REPL to inspect the premises behind each failed comparison. |
-| [Mixed choices](hypotheses/README.md#choose-a-definition-and-an-input), [Pythagorean triples](hypotheses/README.md#search-a-finite-domain) | Run the pinned situation solver and render its decisions to standalone HTML. |
+| [Mixed choices](hypotheses/README.md#choose-a-definition-and-an-input), [bounded search](hypotheses/README.md#limit-the-search-and-connect-an-answer-early), [Pythagorean triples](hypotheses/README.md#search-a-finite-domain) | Run the pinned situation solver and render its decisions to standalone HTML. |
 | [File-premise AMB search](file-premises/README.md) | Run the file selection and read its supported answer from the session receipt. |
 | [Session extension project](../templates/session-extension/main.lain) | `lain run templates/session-extension/main.lain`. Its [manifest](../templates/session-extension/lain.edn) loads both the Lain source library and the custom Clojure primitive. |
 

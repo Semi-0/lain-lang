@@ -10,7 +10,7 @@
 (def model-file (io/file (.getParentFile (io/file *file*)) "model.lain"))
 
 ;; The model owns its compiler-2 cell IDs and immutable checkpoint.
-(deftype Goal [session])
+(deftype Goal [session with-branch-limit])
 
 (defn- explain [conflicts]
   (str/join
@@ -20,17 +20,26 @@
           " | " requirement " => " (pr-str result)
           (when (seq operands) (str " with " (pr-str operands)))))))
 
-(defn- solve [goal]
-  (when-not (instance? Goal goal)
-    (throw (ex-info "Expected a goal cell exported by the project model" {})))
-  (select-keys (search/run (.-session ^Goal goal)) [:status :answers :conflicts :tree :nogoods]))
+(defn- solve [goal & budgets]
+  (when-not (and (instance? Goal goal) (<= (count budgets) 1))
+    (throw (ex-info "Expected a model goal and an optional branch limit" {})))
+  (let [g ^Goal goal
+        s (if (seq budgets) ((.-with-branch-limit g) (first budgets)) (.-session g))]
+    (select-keys (search/run s) [:status :tells :answers :conflicts :tree :nogoods])))
 
 (defn bundle []
-  (let [{:keys [goal session]} (model/prepare-question (search/prepare) (slurp model-file))]
+  (let [{:keys [goal session with-branch-limit]} (model/prepare-question (search/prepare) (slurp model-file))
+        last-result (atom nil)
+        cached (fn [& args]
+                 (let [[k r] @last-result]
+                   (if (= k args) r
+                     (let [result (apply solve args)]
+                       (reset! last-result [args result])
+                       result))))]
     (extension/extension-bundle
      {:id :example/hypotheses
       :effects []
-      :bindings [[goal (Goal. session)]
+      :bindings [[goal (Goal. session with-branch-limit)]
                  ['ddb:draw-decisions (basis/primitive-operator tree/drawing)]
                  ['ddb:describe-conflicts (basis/primitive-operator explain)]
-                 ['ddb:solve-model (basis/primitive-operator (memoize solve))]]})))
+                 ['ddb:solve-model (basis/primitive-operator cached)]]})))

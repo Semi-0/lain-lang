@@ -200,6 +200,88 @@ The pair `[ten 5]` works because adding 10 to 5 gives 15.
 
 ![Full mixed-choice search tree with three conflicts and one answer](mixed-tree.png)
 
+## Limit the search and connect an answer early
+
+`(ddb:solve goal 1)` allows one new child situation. Each published decision
+uses one branch, whether it is a premise label or a number. The root and
+choices skipped by a known nogood cost zero. At an exact limit, bookkeeping
+can still finish the search. If another child is needed, the report returns
+`'status` of `:branch-limit` and preserves all solutions proved so far.
+Omit the limit for exhaustive finite search.
+
+The report is a compound object. Its `'answer` cell carries the first
+proven tuple and stays pending until there is one. The `'answers` cell holds
+the collection found by that search, including an empty collection when
+appropriate. The `'tells` cell counts the child situations created.
+
+[bounded.lain](bounded.lain) connects to the answer before the report's
+definition. The function comes from the object's `'run` field. The unused
+`'note` field can stay pending. Run it from this directory.
+
+```lain
+(define shift
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define shift
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+
+(define options
+  (let-cell [object note]
+    (p:slot 'run shift object)
+    (p:slot 'note note object)
+    object))
+
+(define selected
+  (p:slot 'run options))
+
+(define goal
+  (= (selected 5) 6))
+
+(define first-answer
+  (p:slot 'answer report))
+
+(define report
+  (ddb:solve goal 1))
+
+first-answer
+```
+
+```bash
+clojure -M:solve bounded.lain
+```
+
+```text
+{:status :branch-limit, :answers [[one]], :tells 1, :recoveries 0}
+[one]
+```
+
+The [bounded decision tree](bounded-tree.html) contains the single child visited.
+
+In a fresh project REPL, the following consumer can wait for a goal to be
+bound later. The final definition makes the console print
+`[plus-ten triple minus-four]`.
+
+```lain
+(define report
+  (ddb:solve delayed 14))
+
+(define answer
+  (p:slot 'answer report))
+
+(|> answer console:out)
+
+(define delayed goal)
+```
+
+The solver reserves a cell for each declared hypothetical implementation.
+A callable can arrive through a field of a partially known object while an
+unrelated field remains pending. Each search samples a settled checkpoint.
+An unresolved complete assignment yields `:pending`; a confirmed answer
+from an earlier assignment remains available. The set of candidate premise
+names is declared before the search.
+
 ## Search a finite domain
 
 The [Pythagorean model](pythagorean.lain) uses the same solver with three

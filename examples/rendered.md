@@ -1413,3 +1413,5 @@ Printed values:
 
 [Mixed numeric and hypothetical choices, full tree](hypotheses/mixed-tree.png) ·
 [Pythagorean triples, full HTML tree](hypotheses/pythagorean-tree.html)
+
+[One-branch search with a late-bound answer](hypotheses/bounded-tree.html)

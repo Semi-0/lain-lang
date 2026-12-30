@@ -273,13 +273,25 @@ top-level definitions, finite domains and `((hypo-net 'premise) [args] body)`
 alternatives. `(ddb:solve goal)` in the same file selects the Boolean
 cell for the search. A selected callable carries its decision’s TTMS support.
 In the REPL, `(ddb:solve goal)` accepts the exported model cell and returns
-a struct with `'status`, `'answers`, `'conflicts`, `'tree` and `'nogoods` slots.
+a compound object with `'status`, `'answer`, `'answers`, `'tells`, `'conflicts`,
+`'tree` and `'nogoods` slots. Model files return a compound object with the
+same fields. `(ddb:solve goal n)` explores at most `n` new child situations
+when `n` is a nonnegative integer. The `'answer` slot can be connected before the
+goal settles. [Branch limits and lazy answer binding](../../examples/hypotheses/README.md#limit-the-search-and-connect-an-answer-early)
 `(ddb:tree report)` renders the decision trace and the nogoods learned or
 reused on individual branches. Pipe the resulting string to `console:out`.
 `(ddb:explain report)` prints each observed failure and its supporting premises.
 
+In World Search, `domain` declares a finite set of choices on an input cell.
+Pass the downstream Boolean condition to `ddb:solve`. Each child situation
+assigns an input, propagates it and checks the condition. The report's
+`'answer` field contains the first satisfying tuple of input choices.
+
 A second research library provides the following AMB primitives for file and
-value choices.
+value choices. Here the input cell can be driven by an `amb` propagator.
+`require` observes a downstream constraint and `backtrack` feeds repairs
+to the choice. This local feedback pattern is related to the premise-based
+guesser in section 6 of [Radul and Sussman’s *The Art of the Propagator*](https://dspace.mit.edu/entities/publication/295b4ade-7ab5-4787-b5d1-417905fe7ab0).
 
 | Research primitive | Meaning |
 | --- | --- |

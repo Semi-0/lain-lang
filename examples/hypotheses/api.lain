@@ -1,11 +1,16 @@
 (define ddb:solve
-  (network [goal-cell]
+  (network [goal-cell & budget]
     (define result
-      (ddb:solve-model goal-cell))
+      (apply ddb:solve-model (cons goal-cell budget)))
+
+    (define answers
+      (data:get result 'answers))
 
     (struct
       'status (data:get result 'status)
-      'answers (data:get result 'answers)
+      'tells (data:get result 'tells)
+      'answers answers
+      'answer (data:first (switch answers (not (data:empty? answers))))
       'conflicts (data:get result 'conflicts)
       'nogoods (data:get result 'nogoods)
       'tree (data:get result 'tree))))
