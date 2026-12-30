@@ -1,33 +1,30 @@
-(define chain
-  '(hypotheses
-    (define a
-      ((hypo-net 'plus-one) [x]
-        (+ x 1)))
+(define report
+  (ddb:solve
+    '[(define a
+        ((hypo-net 'plus-one) [x]
+          (+ x 1)))
 
-    (define a
-      ((hypo-net 'plus-ten) [x]
-        (+ x 10)))
+      (define a
+        ((hypo-net 'plus-ten) [x]
+          (+ x 10)))
 
-    (define b
-      ((hypo-net 'double) [x]
-        (* x 2)))
+      (define b
+        ((hypo-net 'double) [x]
+          (* x 2)))
 
-    (define b
-      ((hypo-net 'triple) [x]
-        (* x 3)))
+      (define b
+        ((hypo-net 'triple) [x]
+          (* x 3)))
 
-    (define c
-      ((hypo-net 'minus-one) [x]
-        (- x 1)))
+      (define c
+        ((hypo-net 'minus-one) [x]
+          (- x 1)))
 
-    (define c
-      ((hypo-net 'minus-four) [x]
-        (- x 4)))
+      (define c
+        ((hypo-net 'minus-four) [x]
+          (- x 4)))
 
-    (require (= (c (b (a 5))) 41))
-    (solve ddb a b c)))
-
-(define report (ddb:solve chain))
+      (require (= (c (b (a 5))) 41))]))
 
 (|> (data:get report 'answers) console:out)
 

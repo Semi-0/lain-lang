@@ -15,12 +15,13 @@
 (defn- solver []
   (let [library (delay (search/prepare))
         last-query (atom nil)]
-    (fn [query]
-      (when-not (and (seq? query) (= 'hypotheses (first query)))
-        (throw (ex-info "ddb:solve expects a quoted hypotheses form" {})))
+    (fn [& args]
+      (when-not (and (<= 1 (count args) 2) (every? vector? args))
+        (throw (ex-info "ddb:solve expects a vector of clauses and optional vector of output names" {})))
       ;; Topology inspection may wake the primitive again for the same input.
       ;; A project session retains just its most recent pure query and report.
-      (let [[previous report] @last-query]
+      (let [[previous report] @last-query
+            query (cons 'ddb:solve (map #(list 'quote %) args))]
         (if (= query previous)
           report
           (let [result (select-keys (search/run (search/question @library (pr-str query)))

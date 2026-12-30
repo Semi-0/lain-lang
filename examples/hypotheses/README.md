@@ -13,43 +13,44 @@ cd examples/hypotheses
 clojure -M:repl
 ```
 
-Paste the following into the running terminal. The outer quote keeps the
-question as Lain source for the research solver. Repeated names declare
-alternatives within this question. Each alternative in a family has the
-same fixed arity and a distinct premise. The family names following
-`solve ddb` specify the order of the answer.
+Paste the following into the running terminal. `ddb:solve` takes the
+definitions and requirements in a single quoted vector. The quote passes
+the forms to the solver before the REPL evaluates the definitions. Repeated
+names declare alternatives with the same fixed arity and distinct premises.
+
+The solver returns the selected premises in first-declaration order. To
+choose a different order or a subset, pass a second quoted vector of names,
+such as `'[c a]`. Each selected callable carries its decision’s TTMS
+support through the chain.
 
 ```lain
-(define chain
-  '(hypotheses
-    (define a
-      ((hypo-net 'plus-one) [x]
-        (+ x 1)))
+(define report
+  (ddb:solve
+    '[(define a
+        ((hypo-net 'plus-one) [x]
+          (+ x 1)))
 
-    (define a
-      ((hypo-net 'plus-ten) [x]
-        (+ x 10)))
+      (define a
+        ((hypo-net 'plus-ten) [x]
+          (+ x 10)))
 
-    (define b
-      ((hypo-net 'double) [x]
-        (* x 2)))
+      (define b
+        ((hypo-net 'double) [x]
+          (* x 2)))
 
-    (define b
-      ((hypo-net 'triple) [x]
-        (* x 3)))
+      (define b
+        ((hypo-net 'triple) [x]
+          (* x 3)))
 
-    (define c
-      ((hypo-net 'minus-one) [x]
-        (- x 1)))
+      (define c
+        ((hypo-net 'minus-one) [x]
+          (- x 1)))
 
-    (define c
-      ((hypo-net 'minus-four) [x]
-        (- x 4)))
+      (define c
+        ((hypo-net 'minus-four) [x]
+          (- x 4)))
 
-    (require (= (c (b (a 5))) 41))
-    (solve ddb a b c)))
-
-(define report (ddb:solve chain))
+      (require (= (c (b (a 5))) 41))]))
 
 (|> (data:get report 'answers) console:out)
 
@@ -93,42 +94,42 @@ paste the last form from the example. This draws the terminal dataflow around
 ```
 
 ```text
-                                            +-------+
-                                           || chain |
-                                           |+-------+
-                                           |
-                                           |
-                                           |
- +----------+          +-----------+       |
- | 'answers |          | ddb:solve |<······+
- +----------+          +-----------+
-       |                     |
-       |                     |
-       v                     |
- +----------+                |
- | data:get |^               |
- +----------+|               |
-       |     |               |
-       |     |               |
-       |     |               v
-       |     |          +--------+        +------------+
-       |     +··········| report |·······+| ddb:explai |
-       |                +--------+       v|     n      |
-       |                                  +------------+
-       |                                         |
-       |                                         |
-       v                                         |
-+------------+                                   |
-| console:ou |                                   |
-|     t      |                                   |
-+------------+                                   |
-                                                 |
-                                                 |
-                                                 v
-                                          +------------+
-                                          | console:ou |
-                                          |     t      |
-                                          +------------+
+                                           +------------+
+                                           | console:ou |
+                                     +····>|     t      |
+                                     |     +------------+
+                                     |
+                                     |
+                                     |
+ +----------+          +------------+|
+ | 'answers |          | ddb:explai ||
+ +----------+          |     n      ||
+       |               +------------+
+       |                      ^
+       |                      |
+       v                      |
+ +----------+                 |
+ | data:get |<··········+     |
+ +----------+           |     |
+       |                |     |
+       |                |     |
+       |                |     |
+       |                |+--------+        +-----------+
+       |                || report |<·······| ddb:solve |
+       |                 +--------+        +-----------+
+       |                                         <+
+       |                                          |
+       v                                          |
++------------+                                    |
+| console:ou |                                    |
+|     t      |                                    |
++------------+                                    |
+                                                  |
+                                                  |
+                                                  |
+                                              +------+
+                                              | cell |
+                                              +------+
 ```
 
 To load all these forms and keep the prompt open, run `clojure -M:repl repl main.lain`
@@ -144,9 +145,9 @@ it and collecting conflict evidence in a prepared research session.
 
 | Goal | Answers | Tells | Recoveries | Median |
 | --- | ---: | ---: | ---: | ---: |
-| Full chain equals 41 | 1 | 14 | 7 | 2.822 s |
-| Full chain equals 99 | 0 | 14 | 8 | 2.714 s |
-| Only the first stage equals 6 | 4 | 8 | 1 | 1.663 s |
+| Full chain equals 41 | 1 | 14 | 7 | 2.813 s |
+| Full chain equals 99 | 0 | 14 | 8 | 2.669 s |
+| Only the first stage equals 6 | 4 | 8 | 1 | 1.808 s |
 
 The first-stage check skipped the remaining two levels when the first premise
 failed. Run the same benchmark from this directory.
@@ -155,4 +156,4 @@ failed. Run the same benchmark from this directory.
 clojure -J-Xmx1300m -J-XX:ActiveProcessorCount=2 -M -m benchmarks.hypotheses 5
 ```
 
-[Benchmark conditions and controls](https://github.com/Semi-0/heuristic/blob/b68f7905f8fdfca5e8bc1e3c2bfbf3f70adbb45e/docs/2026-12-30-hypotheses.md)
+[Benchmark conditions and controls](https://github.com/Semi-0/heuristic/blob/d9a3326fcafdf4d06b9fe4e9b27b9564f260cc11/docs/2026-12-30-hypotheses.md)

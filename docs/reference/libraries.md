@@ -268,8 +268,9 @@ provenance-aware search have a separate research environment.
 ## Dependency-directed backtracking
 
 The [hypothetical-network REPL project](../../examples/hypotheses/README.md)
-loads Heuristic’s situation-based solver. Use `((hypo-net 'premise) [args] body)`
-inside a quoted `hypotheses` question, then pass the question to `ddb:solve`.
+loads Heuristic’s situation-based solver. Pass a quoted vector of definitions
+and requirements directly to `ddb:solve`. Each `((hypo-net 'premise) [args] body)`
+attaches the selected decision’s TTMS support to the callable.
 `ddb:explain` prints the participating premises and failed requirement for
 each observed conflict.
 
