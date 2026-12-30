@@ -17,6 +17,7 @@ provides these libraries when it opens either `lain run FILE` or `lain`.
 | [Explicit import](guide/import/main.lain), [conditional import](guide/import/lazy.lain) | Enter `examples/guide/import`, then run `lain run main.lain` or `lain run lazy.lain`. Each entry loads the neighboring [math library](guide/import/math.lain) and [visualizer stage](guide/import/visualizer.lain). |
 | [Live project](live-project/main.lain) | `lain run examples/live-project/main.lain` starts the heartbeat. Follow [the project walkthrough](../docs/projects.md#load-another-source-file-during-a-session) to install its [alerts source](live-project/alerts.lain) into the running session. |
 | [World branching](worlds/branch.lain), [World rewriting](worlds/rewrite.lain) | `lain run examples/worlds/FILE.lain` with the [pinned preview source build](#run-from-source). The included [manifest](worlds/lain.edn) loads the World and situation-calculus library. |
+| [Hypothetical networks](hypotheses/README.md) | Open the project REPL to solve a chain of competing definitions and inspect the premises behind each failed comparison. |
 | [Session extension project](../templates/session-extension/main.lain) | `lain run templates/session-extension/main.lain`. Its [manifest](../templates/session-extension/lain.edn) loads both the Lain source library and the custom Clojure primitive. |
 
 Replace `FILE` with the linked filename without its `.lain` extension.

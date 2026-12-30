@@ -1406,3 +1406,5 @@ Printed values:
 ```
 
 </details>
+
+[Hypothetical-network REPL — complete report graph](hypotheses/README.md#draw-the-report-network)

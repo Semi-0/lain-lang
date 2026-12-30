@@ -267,10 +267,14 @@ provenance-aware search have a separate research environment.
 
 ## Dependency-directed backtracking
 
-DDB is an experimental library in the companion research checkout. The
-terminal preview supplies truth maintenance and World branches. The
-research environment adds operators for choices, failure evidence, and
-repair.
+The [hypothetical-network REPL project](../../examples/hypotheses/README.md)
+loads Heuristic’s situation-based solver. Use `((hypo-net 'premise) [args] body)`
+inside a quoted `hypotheses` question, then pass the question to `ddb:solve`.
+`ddb:explain` prints the participating premises and failed requirement for
+each observed conflict.
+
+A second research library provides the following AMB primitives for file and
+value choices.
 
 | Research primitive | Meaning |
 | --- | --- |

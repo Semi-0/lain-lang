@@ -1,0 +1,8 @@
+{:deps {io.github.Semi-0/lain-runtime-clojure
+        {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
+         :git/sha "c569beaacd16dcb2eac58f21ad7c69ba61244e72"}
+        io.github.Semi-0/heuristic
+        {:git/url "https://github.com/Semi-0/heuristic.git"
+         :git/sha "b68f7905f8fdfca5e8bc1e3c2bfbf3f70adbb45e"
+         :deps/root "experiments/world-search"}}
+ :aliases {:repl {:main-opts ["-m" "propagators.runtime.cli"]}}}

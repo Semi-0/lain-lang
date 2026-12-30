@@ -92,6 +92,13 @@ The [combined clock example](../examples/hello.lain) uses the same preset.
 For the whole program's current semantic graph, enter `(session:topology)`.
 [Graph scope and renderer settings](reference/inspection.md#graph-scope-and-renderer-settings)
 
+## Search over competing definitions
+
+The [hypothetical-network project](../examples/hypotheses/README.md) opens the
+same terminal with a project-local situation solver. Paste a chain of named
+premise closures, run `ddb:solve`, then use `ddb:explain` to see which choices
+caused each failed comparison.
+
 ## Session expressions
 
 These are ordinary Lain calls. Quote a name passed as data, and use a string
