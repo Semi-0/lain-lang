@@ -8,6 +8,26 @@ plumbing filtered out. Send the resulting graph to `visualize` and
 separate from the calculation or clock being inspected.
 [All tracer primitives and configurable views](libraries.md#tracer)
 
+## Graph scope and renderer settings
+
+`(session:topology)` shows the current program's semantic graph. It
+includes disconnected parts of the program and presents calls, cells, and
+results at the source level. `(tracer:network pulse)` shows the connected
+top-level structural graph at `pulse`, including runtime wiring around
+that cell. Use `(session:calls 'name)` to inspect calls in a callable's
+body and `tracer:children` to look at the child topology of a selected
+application. Each view chooses its own nodes and edges before rendering.
+[Full CLI drawing](../cli.md#2-draw-the-network)
+
+The default layout is directed **stress majorization** (`'stress`).
+It uses node spacing `1.7`, a stress iteration setting of `200`, a
+refinement iteration setting of `200`, shortest-path routing, and
+end-position arrows. These match the settings from the previous in-process
+terminal renderer. Changing the layout or spacing changes the drawing's
+geometry. For a different set of nodes and edges, choose a different graph
+view. The example gallery shows excerpts of the drawings.
+[Renderer defaults](https://github.com/Semi-0/lain-renderer/blob/2bbe109bb467aabfd80c9d028f636b060613b595/src/lain_renderer/main.clj) · [Layout parity fixtures](https://github.com/Semi-0/lain-renderer/blob/2bbe109bb467aabfd80c9d028f636b060613b595/test/lain_renderer/main_test.clj)
+
 ## Retain a graph and replay it
 
 [trace-snapshot.lain](../../examples/reference/trace-snapshot.lain) stores a

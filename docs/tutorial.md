@@ -5,33 +5,20 @@ also a file in [`examples/`](../examples/).
 
 ## Cells and propagators
 
-Start `lain`, then paste the form below at the prompt. The same form is
-available as [`hello.lain`](../examples/hello.lain) for `lain run examples/hello.lain`.
+Start `lain` and paste the two console forms first.
 
 ```lain
 (define pulse (time:forever))
 
 (-> pulse
     (console:echo "let's all love lain"))
-
-(|> (tracer:network pulse)
-    (visualize)
-    console:out)
 ```
 
-Rendered CLI excerpt from `hello.lain`.
-
-```text
-+------------+                    +------------+   +------------+
-| time:forev |                    | :cell/anon |   | console:ec |
-|     er     |··+                 |   ymous    |^·+|     ho     |
-+------------+  |                 +------------+| |+------------+
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       v
-```
+After the greeting is running, enter `(session:topology)` in the same
+session to draw the current graph with `lain-renderer` on `PATH`.
+The [CLI guide shows the complete drawing](cli.md#2-draw-the-network).
+[`hello.lain`](../examples/hello.lain) runs the clock and a rooted trace
+together. [Rendered clock examples](../examples/rendered.md#greeting-clock)
 
 `time:forever` is another name for `time:in`. The clock contributes a tick about
 once per second by default. `->` connects its cell to `console:echo`, which emits

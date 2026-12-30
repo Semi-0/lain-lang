@@ -46,7 +46,7 @@ lain --version
 
 [Run from the pinned source build](examples/README.md#run-from-source) while the installer release is pending.
 
-### Open a live session
+### 1. Print to the console
 
 In a terminal, run:
 
@@ -54,18 +54,13 @@ In a terminal, run:
 lain
 ```
 
-Paste the [clock example](examples/hello.lain) at the `lain>` prompt.
-The same input cell feeds the greeting and a separate trace:
+Paste these forms at the `lain>` prompt:
 
 ```lain
 (define pulse (time:forever))
 
 (-> pulse
     (console:echo "let's all love lain"))
-
-(|> (tracer:network pulse)
-    (visualize)
-    console:out)
 ```
 
 The clock prints the greeting and its premise:
@@ -75,24 +70,35 @@ let's all love lain
  [source: clock-1, premises: clock-1-enabled]
 ```
 
-With `lain-renderer` on `PATH`, the trace also draws the network in the terminal.
-[Install the renderer and load a visualization helper](docs/reference/inspection.md#load-a-visualization-helper)
+### 2. Draw the network in the CLI
 
-```text
-+------------+                    +------------+   +------------+
-| time:forev |                    | :cell/anon |   | console:ec |
-|     er     |··+                 |   ymous    |^·+|     ho     |
-+------------+  |                 +------------+| |+------------+
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       v
+For a drawing, start `lain` with `lain-renderer` on `PATH`. After the
+greeting is running, enter this separately at the prompt:
+[Renderer setup](docs/reference/inspection.md#load-a-visualization-helper)
+
+```lain
+(session:topology)
 ```
 
-Enter `(session:pause)` or `(session:resume)` at the same prompt.
+Here is the top of the actual CLI drawing. The
+[CLI guide shows the complete drawing](docs/cli.md#2-draw-the-network).
+
+```text
+                 +------------+                   +-------+      +------------+
+                 | console:ec |                   | pulse |      | session:to |
+              +·>|     ho     |··+                +-------+      |   pology   |
+              |  +------------+  |                    |          +------------+
+              |                  |                    |                 |
+              |                  |                    |                 |
+              |                  |                    v                 v
+              |                  |+--------+       +----+          +--------+
+              |                  v| result |<······| -> |          | result |
+              |                   +--------+       +----+          +--------+
+```
+
+Enter `(session:pause)` or `(session:resume)` to control the clock.
 `(session:help)` lists the other calls, and `(session:quit)` ends the session.
-[Terminal CLI guide](docs/cli.md) · [Language and library API](docs/reference/libraries.md) · [Rendered examples](examples/rendered.md)
+[Language and library API](docs/reference/libraries.md) · [Combined example file](examples/hello.lain) · [Rendered examples](examples/rendered.md)
 
 - [Install and update](docs/install.md)
 - [Language and runtime tutorial](docs/tutorial.md)

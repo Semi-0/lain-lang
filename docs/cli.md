@@ -17,41 +17,86 @@ A bare session looks for `lain.edn` in the current directory. Opening a file
 looks for it alongside the file. The manifest can load Lain sources and
 host extensions before you start typing. [Project extensions](projects.md#extend-a-project)
 
-## Paste a clock directly into the session
+## 1. Print to the console
 
-Run `lain` and paste the complete program at the prompt.
+Run `lain` and paste these forms. `lain>` awaits a new form, and `...>`
+continues a form across lines.
 
 ```lain
 (define pulse (time:forever))
 
 (-> pulse
     (console:echo "let's all love lain"))
-
-(|> (tracer:network pulse)
-    (visualize)
-    console:out)
 ```
 
-`lain>` awaits a new form. `...>` means the form spans more than one line.
-The clock keeps ticking while the session waits for input. The tracer
-observes the same pulse cell through a separate connection. With the
-renderer on `PATH`, the CLI draws the trace alongside the greeting.
-
 ```text
-+------------+                    +------------+   +------------+
-| time:forev |                    | :cell/anon |   | console:ec |
-|     er     |··+                 |   ymous    |^·+|     ho     |
-+------------+  |                 +------------+| |+------------+
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       |
-                |                               | |       v
+let's all love lain
+ [source: clock-1, premises: clock-1-enabled]
 ```
 
 Enter `(session:retract 'clock-1-enabled)` to withdraw that clock's premise,
 then `(session:assert 'clock-1-enabled)` to restore it. Forms entered at the
 prompt live for the duration of the session.
+
+## 2. Draw the network
+
+Set up the renderer on `PATH` before starting `lain`. In the same session
+as the greeting, enter `(session:topology)` to draw the current program
+graph. This is the complete renderer output from that step.
+[Renderer setup](reference/inspection.md#load-a-visualization-helper)
+
+```text
+                 +------------+                   +-------+      +------------+
+                 | console:ec |                   | pulse |      | session:to |
+              +·>|     ho     |··+                +-------+      |   pology   |
+              |  +------------+  |                    |          +------------+
+              |                  |                    |                 |
+              |                  |                    |                 |
+              |                  |                    v                 v
+              |                  |+--------+       +----+          +--------+
+              |                  v| result |<······| -> |          | result |
+              |                   +--------+       +----+          +--------+
+              |
+              |
+              |
++------------+|
+|   "let's   ||
+|  all love  ||
+|   lain"    |
++------------+
+
+
+
+                                                                 +------------+
+                                                                 | time:forev |
+                                                                 |     er     |
+                                                                 +------------+
+                                                                        |
+                                                                        |
+                                                                        v
+   +------+                                                         +------+
+   | cell |^                                                        | cell |
+   +------+|                                                        +------+
+           |
+           |
+           |
+           |     +------------+
+           |     | time:forev |
+           +·····|     er     |
+                 +------------+
+```
+
+To inspect the cells and propagators connected to `pulse`, ask for a
+rooted structural trace. This is the trace used in the
+[combined clock example](../examples/hello.lain):
+
+```lain
+(|> (tracer:network pulse)
+    (visualize)
+    console:out)
+```
+
+[Graph scope and renderer settings](reference/inspection.md#graph-scope-and-renderer-settings)
 
 ## Session expressions
 
