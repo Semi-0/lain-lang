@@ -162,6 +162,79 @@ from the current model in this directory.
 clojure -M:solve model.lain search-tree.html
 ```
 
+## Share a choice across calls
+
+Which single definition of `transform` sends 5 to 10 and 8 to 16?
+In [shared.lain](shared.lain), both applications read the same choice
+within each situation.
+
+```lain
+(define transform
+  ((hypo-net 'increment) [x]
+    (+ x 1)))
+
+(define transform
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define a
+  (transform 5))
+
+(define b
+  (transform 8))
+
+(require (= a 10))
+(require (= b 16))
+```
+
+Top-level `require` forms start one World Search when the model runs.
+Each requirement has its own evidence. A failed requirement can rule
+out a choice while another requirement is still waiting for input.
+Use either these forms or an explicit `ddb:solve` in a model file.
+
+From `examples/hypotheses`, run the file and save its [decision tree](shared-tree.html).
+
+```bash
+clojure -M:solve shared.lain shared-tree.html
+```
+
+```text
+{:status :completed, :answers [[double]], :tells 2, :recoveries 1}
+2 visited or pruned decision prefixes
+```
+
+The chooser for `transform` proposes a premise to World Search. In the
+first child situation, `increment` produces 6 and 9. Both requirements
+fail on that same premise. The next child uses `double` and satisfies
+both. Change the first requirement to `(require (= a 6))` and the model
+becomes unsatisfiable. Each call could succeed separately, but the
+two calls would need different definitions.
+
+Run `clojure -M:repl` in this directory to inspect the bundled model.
+
+```lain
+(define report
+  (ddb:solve shared-goal))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (ddb:explain report) console:out)
+```
+
+The printed values and decisions are shown below. The REPL also prints
+`<pending>` for output sinks.
+
+```text
+[[double]]
+Root situation
+├─ transform = increment · conflict · nogood {transform = increment}
+└─ transform = double · answer
+transform=increment | (= a 10) => false with [6 10]
+transform=increment | (= b 16) => false with [9 16]
+```
+
 ## Choose a definition and an input
 
 The two choices can be different kinds of things. This [model](mixed.lain)

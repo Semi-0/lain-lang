@@ -7,7 +7,7 @@
             [search.model :as model]
             [search.tree :as tree]))
 
-(def model-file (io/file (.getParentFile (io/file *file*)) "model.lain"))
+(def project-dir (.getParentFile (io/file *file*)))
 
 ;; The model owns its compiler-2 cell IDs and immutable checkpoint.
 (deftype Goal [session with-branch-limit])
@@ -28,7 +28,11 @@
     (select-keys (search/run s) [:status :tells :answers :conflicts :tree :nogoods])))
 
 (defn bundle []
-  (let [{:keys [goal session with-branch-limit]} (model/prepare-question (search/prepare) (slurp model-file))
+  (let [library (search/prepare)
+        load-goal (fn [file alias]
+                    (let [{:keys [goal session with-branch-limit]}
+                          (model/prepare-question library (slurp (io/file project-dir file)))]
+                      [(or alias goal) (Goal. session with-branch-limit)]))
         last-result (atom nil)
         cached (fn [& args]
                  (let [[k r] @last-result]
@@ -39,7 +43,8 @@
     (extension/extension-bundle
      {:id :example/hypotheses
       :effects []
-      :bindings [[goal (Goal. session with-branch-limit)]
+      :bindings [(load-goal "model.lain" nil)
+                 (load-goal "shared.lain" 'shared-goal)
                  ['ddb:draw-decisions (basis/primitive-operator tree/drawing)]
                  ['ddb:describe-conflicts (basis/primitive-operator explain)]
                  ['ddb:solve-model (basis/primitive-operator cached)]]})))

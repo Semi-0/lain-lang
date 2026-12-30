@@ -1,0 +1,16 @@
+(define transform
+  ((hypo-net 'increment) [x]
+    (+ x 1)))
+
+(define transform
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define a
+  (transform 5))
+
+(define b
+  (transform 8))
+
+(require (= a 10))
+(require (= b 16))

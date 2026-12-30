@@ -145,6 +145,7 @@ that failed the comparison with 41.
 
 | Try it | What the solver chooses |
 | --- | --- |
+| [One choice shared by two calls](examples/hypotheses/README.md#share-a-choice-across-calls) | Which definition satisfies both calls to `transform`. |
 | [Chained hypothetical networks](examples/hypotheses/README.md#run-the-model) | One definition at each of three stages. |
 | [A definition and an input](examples/hypotheses/README.md#choose-a-definition-and-an-input) | Which function and which number together yield 15. |
 | [Reuse a learned nogood](examples/hypotheses/README.md#when-can-ddb-skip-a-branch) | Which function applies across two numeric batches, and when a failed premise can skip a later choice. |

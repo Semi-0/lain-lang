@@ -283,7 +283,11 @@ reused on individual branches. Pipe the resulting string to `console:out`.
 `(ddb:explain report)` prints each observed failure and its supporting premises.
 
 In World Search, `domain` declares a finite set of choices on an input cell.
-Pass the downstream Boolean condition to `ddb:solve`. Each child situation
+Each family of hypothetical definitions also has a single choice cell.
+In [a model with shared calls](../../examples/hypotheses/README.md#share-a-choice-across-calls),
+use one or more top-level `(require predicate)` forms in place of an
+explicit solve. Every predicate must hold in the same situation.
+Each child situation
 assigns an input, propagates it and checks the condition. The report's
 `'answer` field contains the first satisfying tuple of input choices.
 
