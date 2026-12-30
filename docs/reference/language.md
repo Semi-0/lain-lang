@@ -34,7 +34,7 @@ clojure -M:quote-literals --check path/to/project
 clojure -M:quote-literals --write path/to/project
 ```
 
-[Compiler migration tool](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/dev/propagators/compiler/dev/quote_literals.clj)
+[Compiler migration tool](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/dev/propagators/compiler/dev/quote_literals.clj)
 
 ## Calculate a fare from partial inputs
 
@@ -212,6 +212,6 @@ printf '(session:quit)\n' | lain run examples/reference/alternatives.lain
 ```
 
 The value line is `revised estimate accepted`. See the pinned
-[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/doc/syntax-design.md)
-and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/src/propagators/compiler/compiler/basis.clj)
+[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/doc/syntax-design.md)
+and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/src/propagators/compiler/compiler/basis.clj)
 for the detailed implementation.

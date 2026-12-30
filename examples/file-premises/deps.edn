@@ -1,3 +1,3 @@
 {:deps {io.github.Semi-0/datalog-research
         {:git/url "https://github.com/Semi-0/datalog-research.git"
-         :git/sha "9f8516b3706a2eaa6b1f8816fc4395dc9ff4af16"}}}
+         :git/sha "e1a376f558ce87d6ba20c30575d373d432a09472"}}}

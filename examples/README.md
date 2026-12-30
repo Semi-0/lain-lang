@@ -39,7 +39,7 @@ the import examples that resolve relative paths there.
 lain() {
     clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
       {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-       :git/sha "c569beaacd16dcb2eac58f21ad7c69ba61244e72"}}}' \
+       :git/sha "622dc45b4ed0420ef378a5453f27204bc9df55a8"}}}' \
         -M -m propagators.runtime.cli "$@"
 }
 ```

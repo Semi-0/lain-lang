@@ -20,7 +20,7 @@ The Heuristic-derived Lain library is included in the pinned preview source
 build. Put `{:world true}` in `lain.edn` beside the entry file. The runtime
 samples `(world:current)` once after the project's initial declarations settle.
 Later forms can use that snapshot. Restart to capture a new one.
-[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/c569beaacd16dcb2eac58f21ad7c69ba61244e72/src/propagators/runtime/world)
+[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/622dc45b4ed0420ef378a5453f27204bc9df55a8/src/propagators/runtime/world)
 
 [Branch example](../examples/worlds/branch.lain)
 

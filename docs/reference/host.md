@@ -18,7 +18,7 @@ From the public checkout, use a Clojure CLI installation and Java. This pins
 the host runtime and lets it select its own compiler and infrastructure pins.
 
 ```bash
-preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "c569beaacd16dcb2eac58f21ad7c69ba61244e72"}}}'
+preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "622dc45b4ed0420ef378a5453f27204bc9df55a8"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/worlds.clj
@@ -40,7 +40,7 @@ clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
 - `dispatch-command` takes a request map with a keyword `:op`. It returns
   a result or error envelope. Command groups include cell reads, semantic
   traces, instance export/import, and client block operations. See the
-  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/src/propagators/runtime/session/commands.clj)
+  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/622dc45b4ed0420ef378a5453f27204bc9df55a8/src/propagators/runtime/session/commands.clj)
   for that lower-level surface.
 
 [runtime-api.clj](../../examples/reference/runtime-api.clj) loads one form
@@ -107,8 +107,8 @@ takes a reader form, `compile-program` takes a sequence of forms, and
 `compile-source` reads one form from a string. Their result contains the
 network, environment, installed propagator IDs, application metadata, result
 cell, and diagnostics. See the
-[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/doc/compiler-environment-api.md)
-and [infrastructure reference](https://github.com/Semi-0/lain-infrastructure/tree/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/doc).
+[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/doc/compiler-environment-api.md)
+and [infrastructure reference](https://github.com/Semi-0/lain-infrastructure/tree/a560530545393aa41887a07f5c3da8e3fa48bdd1/doc).
 
 ## Worlds and situations
 
@@ -152,11 +152,20 @@ inputs, then checks that replay preserves the resulting observation. It prints
           replayed (lain/observe-situation joined 'total)))
 ```
 
-See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/c569beaacd16dcb2eac58f21ad7c69ba61244e72/doc/world-api.md)
+See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/622dc45b4ed0420ef378a5453f27204bc9df55a8/doc/world-api.md)
 for tell types, evidence, replay constraints, and checked join outcomes.
 
 
 ## Extend dependency tracking and cell merge
+
+**Migration for host extensions.** The compiler resolves names through lexical
+frame slots. Remove imports of the retired `scope-source` namespace and read
+`(net/network-cell-strongest network id)` directly. Apply the projection for
+your value type when you need its payload. For example, `dependency/base-value`
+reads the payload and `dependency/sources` reads its justification. A layered
+procedure can carry a set of evidence in its `:provenance` layer or supply a
+procedure that computes that layer. Ordinary user data may contain keys like
+`:scope/source` without participating in lexical selection.
 
 A host extension can publish a dependency-tagged value. Create it with
 `propagators.infra.datastructures.dependency/dependency-value` and supply
@@ -176,7 +185,6 @@ and retraction, use distributed TTMS inputs and their updates.
          '[propagators.infra.cells.merge :as merge]
          '[propagators.infra.cells.value :as value]
          '[propagators.infra.datastructures.dependency :as dependency]
-         '[propagators.infra.datastructures.scope-source :as scope]
          '[propagators.infra.network :as net]
          '[propagators.infra.runner :as runner]
          '[propagators.infra.runner-constructor :as constructor]
@@ -207,7 +215,7 @@ and retraction, use distributed TTMS inputs and their updates.
   (let [result (runtime/extend-source! session {:source "(define total (+ (sensor:reading 42) 1))"})
         {:keys [program/net program/env]} @session
         total (env/resolve-binding-id net env 'total)
-        reading (scope/unwrap (net/network-cell-strongest net total))]
+        reading (net/network-cell-strongest net total)]
     (assert (nil? (:error result)))
     (println (dependency/base-value reading))
     (println (vec (sort (dependency/sources reading))))))
@@ -238,5 +246,5 @@ and a next state. Use `runner/run-network` for the normal driver. A host
 building its own driver can use the constructor to observe transitions
 or supply a task policy. Put dependency meaning in the values and merge
 policy so it is preserved regardless of the driver.
-[Merge implementation](https://github.com/Semi-0/lain-infrastructure/blob/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/src/propagators/infra/cells/merge.clj) ·
-[Runner constructor](https://github.com/Semi-0/lain-infrastructure/blob/acd9720bcf8b7a9a8fd6824027c8b98299b1e070/src/propagators/infra/runner_constructor.clj)
+[Merge implementation](https://github.com/Semi-0/lain-infrastructure/blob/a560530545393aa41887a07f5c3da8e3fa48bdd1/src/propagators/infra/cells/merge.clj) ·
+[Runner constructor](https://github.com/Semi-0/lain-infrastructure/blob/a560530545393aa41887a07f5c3da8e3fa48bdd1/src/propagators/infra/runner_constructor.clj)

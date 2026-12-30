@@ -3,7 +3,6 @@
          '[propagators.infra.cells.merge :as merge]
          '[propagators.infra.cells.value :as value]
          '[propagators.infra.datastructures.dependency :as dependency]
-         '[propagators.infra.datastructures.scope-source :as scope]
          '[propagators.infra.network :as net]
          '[propagators.infra.runner :as runner]
          '[propagators.infra.runner-constructor :as constructor]
@@ -34,7 +33,7 @@
   (let [result (runtime/extend-source! session {:source "(define total (+ (sensor:reading 42) 1))"})
         {:keys [program/net program/env]} @session
         total (env/resolve-binding-id net env 'total)
-        reading (scope/unwrap (net/network-cell-strongest net total))]
+        reading (net/network-cell-strongest net total)]
     (assert (nil? (:error result)))
     (println (dependency/base-value reading))
     (println (vec (sort (dependency/sources reading))))))
