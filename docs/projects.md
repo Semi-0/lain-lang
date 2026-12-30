@@ -8,41 +8,113 @@ file and retain the same interactive prompt, run `lain repl FILE`.
 ## Inspect a running network
 
 Run [`inspection.lain`](../examples/inspection.lain), then enter
-`:topology fast` for the connected graph. `:undefined` lists applications
+`(session:topology 'fast)` for the connected graph. `(session:undefined)` lists applications
 waiting for a usable operator. Run [`composition.lain`](../examples/composition.lain)
-and enter `:calls increment` for its call graph.
+and enter `(session:calls 'increment)` for its call graph.
 
-Core prints graph data as EDN. Enter `:export-topology topology.edn` to save a
+Core prints graph data as EDN. Enter `(session:export-topology "topology.edn")` to save a
 graph to a new file. The optional [Lain Renderer](https://github.com/Semi-0/lain-renderer)
 can render it with `lain-renderer topology.edn`. When that executable is installed
 on `PATH`, the terminal can send inspection graphs to it directly.
 
 The inspection example records three recent graph snapshots in `frames` as
-changes arrive. Enter `:replay frames 0` to view the oldest retained snapshot.
+changes arrive. Enter `(session:replay 'frames 0)` to view the oldest retained snapshot.
 The index starts at zero within the current window. A retained frame shows the
-captured graph independently of the current live topology. Use `:quit` to leave
+captured graph independently of the current live topology. Use `(session:quit)` to leave
 either session.
 
 [`inspection.lain`](../examples/inspection.lain) contains the whole network:
 
-```clojure
+```lain
 (define fast (time:in 1000))
 
 (define frames (|> (trace:downstream-live fast) (history 3)))
 
 (|> fast (event:substitute "let's all love lain") console:out)
+
+(|> (tracer:network fast)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `inspection.lain`.
+
+```text
+   | [:compiler |       |    |
+   | -2/definit |       |    |
+   |    ion     |       |    |
+   | #propagato |       |    v
+   | rs.infra.i |       |+------+
+   | ds.NodeId{ |+······>| fast |
+··>|   :uuid    ||       +------+
+   |   #uuid    |
+   | "5d599c23- |
+   | 34df-3ab9- |
+   | 9c34-bfc27 |
+   | 5585796"}] |
 ```
 
 ## Add a behavior during a session
 
-Start the [live clock](../README.md#open-a-live-session), then paste this
-form at the prompt. It attaches another consumer to the existing heartbeat.
-Subsequent ticks print the greeting and `live session extended`.
+Start `lain` and paste this source before adding a consumer. The label
+`heartbeat` identifies the same clock in both expressions.
 
-```clojure
-(|> heartbeat
-    (event:substitute "live session extended")
+```lain
+(define heartbeat (time:in 1000))
+
+(-> heartbeat (console:echo "heartbeat"))
+
+(|> (tracer:network heartbeat)
+    (visualize)
     console:out)
+```
+
+Rendered CLI excerpt from `main.lain`.
+
+```text
+        +------------+
+              +·
+              |
+              |
+··············+·········++-----------+
+              |+········v| heartbeat |
+              ||        |+-----------+
+              ||        |
+              ||        |
+              ||        |
+              ||        |
+              ||        |
+```
+
+Then paste the consumer below. It attaches another output and trace to that
+clock while the session runs.
+
+```lain
+(define alert
+  (|> heartbeat (event:substitute "live session extended")))
+
+(|> alert console:out)
+
+(|> (tracer:network alert)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `alerts.lain`.
+
+```text
+        |
+        |
+        |
+       <+
+   +-------+
++··| alert |<··+
+|  +-------+   |
+|              |
+|              |
+|              |
+|              |
+|              |
 ```
 
 ## Load another source file during a session
@@ -50,10 +122,14 @@ Subsequent ticks print the greeting and `live session extended`.
 Copy [`examples/live-project`](../examples/live-project) into a fresh project
 directory. From that directory, run `lain run main.lain`. This is `main.lain`:
 
-```clojure
+```lain
 (define heartbeat (time:in 1000))
 
 (-> heartbeat (console:echo "heartbeat"))
+
+(|> (tracer:network heartbeat)
+    (visualize)
+    console:out)
 ```
 
 While the terminal session is running, create `lain.edn` next to `main.lain`:
@@ -64,15 +140,20 @@ While the terminal session is running, create `lain.edn` next to `main.lain`:
 
 The example's `alerts.lain` connects another consumer to the existing clock:
 
-```clojure
-(|> heartbeat
-    (event:substitute "live session extended")
+```lain
+(define alert
+  (|> heartbeat (event:substitute "live session extended")))
+
+(|> alert console:out)
+
+(|> (tracer:network alert)
+    (visualize)
     console:out)
 ```
 
-Enter `:extend` in the running session. After the extension is installed, both
+Enter `(session:extend)` in the running session. After the extension is installed, both
 `heartbeat` and `live session extended` print on subsequent ticks from the same
-source. Enter `:quit` to close the session.
+source. Enter `(session:quit)` to close the session.
 
 ## Extend a project
 
@@ -82,9 +163,9 @@ Lain source files and `:extensions` declares Clojure factories and local JARs.
 Factories return the existing Clojure session extension bundle. Paths resolve
 relative to the project root.
 
-Use `:extend` after adding new manifest entries. It installs additions into
+Use `(session:extend)` after adding new manifest entries. It installs additions into
 the running session. To edit or remove an existing source, script, or JAR, use
-`:restart`. Updates to the global Lain binary keep these project files in place.
+`(session:restart)`. Updates to the global Lain binary keep these project files in place.
 
 Clojure extensions and their libraries run with the permissions of your user
 account. Review the project scripts and JARs before running a project that
@@ -99,12 +180,39 @@ factories and JARs. The [project template](../templates/session-extension/README
 shows both mechanisms.
 
 For an explicit source import, run this example from
-`examples/guide/import`. `load-lain` resolves this relative path against the
-process working directory and loads the file into the live environment.
+`examples/guide/import`. `load-lain` resolves relative paths against the process working directory.
+The entry loads `math.lain` and the reusable graph display stage in
+[`visualizer.lain`](../examples/guide/import/visualizer.lain).
 
 ```lain
+(load-lain "visualizer.lain")
+
 (load-lain "math.lain")
-(|> (triple 14) console:out)
+
+(define tripled (triple 14))
+
+(|> tripled console:out)
+
+(|> (tracer:network tripled)
+    draw-network
+    console:out)
+```
+
+Rendered CLI excerpt from `main.lain`.
+
+```text
+        +------------+
+              +·
+              |
+              |
+··············+·········++-----------+
+              |+········v| heartbeat |
+              ||        |+-----------+
+              ||        |
+              ||        |
+              ||        |
+              ||        |
+              ||        |
 ```
 
 ```lain
@@ -115,26 +223,48 @@ process working directory and loads the file into the live environment.
 
 ```bash
 cd examples/guide/import
-printf ':quit\n' | lain run main.lain
+printf '(session:quit)\n' | lain run main.lain
 ```
 
 It prints `42`. An unconditional import loads during startup. To request
 a file only after a condition selects it, put `load-lain` in a lazy branch.
 In [lazy.lain](../examples/guide/import/lazy.lain), the application of
-`triple` waits for the import to supply its operator. The final wire
-supplies `true` to the branch condition.
+`triple` waits for the import to supply its operator. Defining `enabled`
+as `true` supplies the branch condition.
 
 ```lain
-(define enabled)
+(load-lain "visualizer.lain")
 
 (if enabled
   (load-lain "math.lain")
-  :skipped)
+  'skipped)
 
 (define answer (triple 14))
 
-(-> true enabled)
+(define enabled true)
+
 (|> answer console:out)
+
+(|> (tracer:network answer)
+    draw-network
+    console:out)
+```
+
+Rendered CLI excerpt from `lazy.lain`.
+
+```text
+                                         |
+                                         |
+                                         |
+······························>          |
+      +----+             +--------+      |
+·····^| |> |<············| answer |^     |
+     |+----+             +--------+|     |
+·····+···>                         |     |
+     |   |                         |     |
+     |   |                         |     |
+     |   |                         |     |
+     |   |                         |     |
 ```
 
 From inside `examples/guide/import`, run `lain run lazy.lain`. It also

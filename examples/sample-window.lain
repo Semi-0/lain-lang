@@ -1,4 +1,10 @@
-(|> (time:in 500)
+(define samples (time:in 500))
+
+(|> samples
     (event:substitute "sample")
     (history 3)
+    console:out)
+
+(|> (tracer:network samples)
+    (visualize)
     console:out)

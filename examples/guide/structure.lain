@@ -1,16 +1,25 @@
+(define fill-temperature
+  (network [partial]
+    (let-cell [reading]
+      (p:slot 'temperature reading partial)
+      (-> 12 reading)
+      reading)))
+
 (define reading
   (struct
     'temperature -4
-    'unit :celsius))
-
-(|> reading (slot 'temperature) console:out)
-
-(define value)
+    'unit 'celsius))
 
 (define partial
   (struct
-    'unit :celsius))
+    'unit 'celsius))
 
-(p:slot (quote temperature) value partial)
-(-> 12 value)
-(|> partial (slot 'temperature) console:out)
+(|> reading (slot 'temperature) console:out)
+
+(define measured (fill-temperature partial))
+
+(|> measured console:out)
+
+(|> (tracer:network measured)
+    (visualize)
+    console:out)

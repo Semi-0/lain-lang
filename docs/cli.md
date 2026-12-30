@@ -8,7 +8,7 @@ release still pending, define the source-build command in your shell first.
 | --- | --- |
 | `lain` | An interactive session in the current directory. Paste Lain expressions and enter session commands at the same prompt. |
 | `lain repl FILE` | Load an entry file, then continue typing Lain forms and session commands. |
-| `lain run FILE` | Load an entry file and accept session commands. Use `repl` to enter additional expressions after loading a file. |
+| `lain run FILE` | Load an entry file, then accept Lain forms and show their console effects. Use `repl` to also see each expression’s result. |
 | `lain --help` | Print the CLI usage. |
 | `lain --version` | Print the installed release version. A source build prints `dev`. |
 | `lain update VERSION` | With the installed launcher, select a published release. |
@@ -19,52 +19,59 @@ host extensions before you start typing. [Project extensions](projects.md#extend
 
 ## Paste a clock directly into the session
 
-Run `lain` and paste these two forms at the prompt:
+Run `lain` and paste the complete program at the prompt.
 
-```clojure
-(define heartbeat (time:in 500))
+```lain
+(define pulse (time:forever))
 
-(-> heartbeat
+(-> pulse
     (console:echo "let's all love lain"))
-```
 
-`lain>` awaits a new form. `...>` means the form spans more than one line.
-The clock keeps ticking while the session waits for input. Its output
-includes the source and premise:
-
-```text
-let's all love lain
- [source: clock-1, premises: clock-1-enabled]
-```
-
-Paste another expression to attach a second consumer to the same clock:
-
-```clojure
-(|> heartbeat
-    (event:substitute "live session extended")
+(|> (tracer:network pulse)
+    (visualize)
     console:out)
 ```
 
-Both consumers now receive ticks. Enter `:retract clock-1-enabled` to
-withdraw that clock's premise, then `:assert clock-1-enabled` to restore
-it. Lain forms entered in the REPL live for the duration of the session.
+`lain>` awaits a new form. `...>` means the form spans more than one line.
+The clock keeps ticking while the session waits for input. The tracer
+observes the same pulse cell through a separate connection. With the
+renderer on `PATH`, the CLI draws the trace alongside the greeting.
 
-## Commands at the prompt
+```text
++------------+                    +------------+   +------------+
+| time:forev |                    | :cell/anon |   | console:ec |
+|     er     |··+                 |   ymous    |^·+|     ho     |
++------------+  |                 +------------+| |+------------+
+                |                               | |       |
+                |                               | |       |
+                |                               | |       |
+                |                               | |       |
+                |                               | |       v
+```
 
-| Command | What it does |
+Enter `(session:retract 'clock-1-enabled)` to withdraw that clock's premise,
+then `(session:assert 'clock-1-enabled)` to restore it. Forms entered at the
+prompt live for the duration of the session.
+
+## Session expressions
+
+These are ordinary Lain calls. Quote a name passed as data, and use a string
+for a file path.
+
+| Expression | Effect |
 | --- | --- |
-| `:help` | List the session commands. |
-| `:pause`, `:resume` | Pause or resume delivery from the session's clocks. |
-| `:status` | Show the paused flag and current clock premises. |
-| `:assert NAME`, `:retract NAME` | Set a known clock premise active or inactive. Type its name without the colon. |
-| `:topology`, `:topology LABEL` | Show the full network or the graph connected to a named root. Try `:topology heartbeat`. |
-| `:calls NAME` | Show the call graph for a named callable. |
-| `:undefined` | List unresolved operator applications. |
-| `:replay NAME INDEX` | Display a stored trace frame. Index zero is the first frame in that history window. |
-| `:export-topology FILE` | Write the topology as EDN to a new file. |
-| `:extend` | Install newly added source or extension entries from `lain.edn`. |
-| `:restart` | Reload the entry file and manifest in a fresh session through the installed launcher. With the source-build function, run the command again when it exits. |
-| `:quit` | End the session. |
+| `(session:help)` | List the terminal control calls. |
+| `(session:pause)`, `(session:resume)` | Pause or resume delivery from the session's clocks. |
+| `(session:status)` | Show the paused flag and current clock premises. |
+| `(session:assert 'name)`, `(session:retract 'name)` | Set a known clock premise active or inactive. |
+| `(session:topology)`, `(session:topology 'pulse)` | Show the full network or the graph connected to a named root. |
+| `(session:calls 'name)` | Show the call graph for a named callable. |
+| `(session:undefined)` | List unresolved operator applications. |
+| `(session:replay 'history 0)` | Display a stored trace frame. Index zero is the first frame in that history window. |
+| `(session:export-topology "topology.edn")` | Write the topology as EDN to a new file. |
+| `(session:extend)` | Install newly added source or extension entries from `lain.edn`. |
+| `(session:restart)` | Reload the entry file and manifest in a fresh session through the installed launcher. With the source-build function, run the command again when it exits. |
+| `(session:quit)` | End the session. |
 
 With the optional renderer on `PATH`, the terminal can draw inspection
 graphs directly. It can also export the topology to a separate renderer
@@ -75,7 +82,7 @@ process. [Trace and call-graph examples](reference/inspection.md)
 A non-interactive input stream can submit forms to bare `lain` as well:
 
 ```bash
-printf '%s\n' '(define answer 41)' '(+ answer 1)' ':quit' | lain
+printf '%s\n' '(define answer 41)' '(+ answer 1)' '(session:quit)' | lain
 ```
 
 ```text

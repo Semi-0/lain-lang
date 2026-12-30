@@ -1,1 +1,7 @@
-(|> (project:greet project-label) console:out)
+(define greeting (project:greet project-label))
+
+(|> greeting console:out)
+
+(|> (tracer:network greeting)
+    (visualize)
+    console:out)

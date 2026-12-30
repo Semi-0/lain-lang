@@ -9,3 +9,7 @@
 (define answer (compose double increment))
 
 (|> 20 answer console:out)
+
+(|> (tracer:network answer)
+    (visualize)
+    console:out)

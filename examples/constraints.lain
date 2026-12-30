@@ -1,9 +1,13 @@
-(define a 2)
+(define missing-addend
+  (network [known total]
+    (let-cell [other]
+      (constraint:+ known other total)
+      other)))
 
-(define b)
+(define answer (missing-addend 2 5))
 
-(define total 5)
+(|> answer console:out)
 
-(constraint:+ a b total)
-
-(|> b console:out)
+(|> (tracer:network answer)
+    (visualize)
+    console:out)

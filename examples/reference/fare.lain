@@ -4,5 +4,11 @@
       (cond [(< base 10) 10
              else base]))))
 
-(|> (fare 3) console:out)
+(define standard-fare (fare 3))
+
+(|> standard-fare console:out)
 (|> (apply fare (list 8 3)) console:out)
+
+(|> (tracer:network standard-fare)
+    (visualize)
+    console:out)

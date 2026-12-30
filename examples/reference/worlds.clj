@@ -3,7 +3,11 @@
 
 (def session (lain/create-session {}))
 (runtime/extend-source!
- session {:source "(define base) (define fee) (define total (+ base fee))"})
+ session {:source "(define base (let-cell [port] port))
+
+           (define fee (let-cell [port] port))
+
+           (define total (+ base fee))"})
 
 (def world (lain/capture-world session))
 (def start (lain/initial-situation world))

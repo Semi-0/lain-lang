@@ -14,10 +14,10 @@ run. [How to Think in Lain](https://github.com/Semi-0/heuristic/blob/main/docs/h
 
 | Expression | What it connects or returns |
 | --- | --- |
-| `42`, `"sample"`, `:ready`, `true`, `false`, `nil` | A cell containing a literal. `nil` and `false` are concrete values. |
+| `42`, `"sample"`, `'ready`, `true`, `false`, `nil` | A cell containing a literal. `nil` and `false` are concrete values. |
 | `'field`, `(quote field)` | A cell containing the symbol `field`, independent of any lexical binding with that name. |
 | `x` | The cell for the lexical binding. A binding can exist before any value arrives. |
-| `(define x)`, `(define x expression)` | Reserve a named cell or connect a result to it. Inspect `x` for its value. |
+| `(define x expression)` | Bind a name to an expression. Inspect `x` to see the cell's value. |
 | `(let [x expression] body…)`, `(let-cell [x y] body…)` | Introduce local bindings or open cells. Their bodies return the final expression. |
 | `(network [x y] body…)`, `(network [head & tail] body…)` | Declare a callable network. A rest parameter receives a linked list. |
 | `(operator x y)`, `(apply operator (list x y))` | Apply an operator directly or through a linked argument list. |
@@ -45,19 +45,42 @@ local `let` to introduce a separate binding.
 
 (define classify
   (network [x]
-    (cond [(< x 0) :cold
-           (= x 0) :freezing
-           else :warm])))
+    (cond [(< x 0) 'cold
+           (= x 0) 'freezing
+           else 'warm])))
 
-(|> (apply add (list 2 3)) console:out)
+(define sum (apply add (list 2 3)))
+
+(|> sum console:out)
 (|> (first-of 8 9 10) console:out)
 (|> (let [x 6] (add x 1)) console:out)
-(|> (classify 0) console:out)
+(|> (str ":" (classify 0)) console:out)
 (|> (when false "available") console:out)
+
+(|> (tracer:network sum)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `expressions.lain`.
+
+```text
+ |                   |      |                                      |    |
+ |                   |      |                                      |    |
+ |                   |      |                                      |    |
+ <···················+······v·······················+              |    |
+----++···············+   +-----+                    |              |    |
+add |^··············++··>| sum |····+               |              |    |
+----+|              ||   +-----+    |               |              |    |
+ <···+··············++··············+···············+··············+····+·····
+ |   +··············++··············+···············+··············+····+·····
+ |   |              ||              |               |              |    |
+ |   |              ||              |               |              |    |
+ |   |              ||              |               |              |    |
 ```
 
 Run `lain run examples/guide/expressions.lain`. The console emits values
-`5`, `8`, `7`, `:freezing`, and `available`. Enter `:quit` to finish.
+`5`, `8`, `7`, `:freezing`, and `available`. Enter `(session:quit)` to finish.
 
 ## Compose directional and multidirectional relationships
 
@@ -80,28 +103,57 @@ exposes the ports to callers that need them. [Relations example](../examples/gui
     (-> (- total a) b)
     (list a b total)))
 
-(define missing-addend)
+(define infer-right
+  (network [left total]
+    (let-cell [right]
+      (relate-sum left right total)
+      right)))
 
-(relate-sum 2 missing-addend 5)
-(|> missing-addend console:out)
+(define infer-total
+  (network [left right]
+    (let-cell [total]
+      (relate-sum left right total)
+      total)))
 
-(define inferred-total)
+(define infer-left
+  (network [right total]
+    (let-cell [left]
+      (relate-sum left right total)
+      left)))
 
-(relate-sum 2 3 inferred-total)
-(|> inferred-total console:out)
+(define mirror
+  (network [right]
+    (let-cell [left]
+      (<-> left right)
+      left)))
 
-(define other-addend)
+(define answer (infer-right 2 5))
 
-(relate-sum other-addend 3 5)
-(|> other-addend console:out)
+(|> answer console:out)
+(|> (infer-total 2 3) console:out)
+(|> (infer-left 3 5) console:out)
+(|> (mirror 9) console:out)
 
-(define left)
+(|> (tracer:network answer)
+    (visualize)
+    console:out)
+```
 
-(define right)
+Rendered CLI excerpt from `relations.lain`.
 
-(<-> left right)
-(-> 9 right)
-(|> left console:out)
+```text
+ |       |  |                 |  | |             |
+ |       |  |                 |  | |             |
+ |       v··+                 |  | |             |
+ |+------------+              v··+ |             |+------------+
+ || propagator |         +--------+|             || propagator |
+ || s.infra.id |        ^| answer ||             || s.infra.id |
+·+| s.NodeId@1 |        |+--------++·············v| s.NodeId@3 |
+  |  a719ec4   |        |                         |  d5edf2a   |
+  +------------+        |                         +------------+
+                        |
+                        |
+                        |
 ```
 
 Run `lain run examples/guide/relations.lain`. The three instances infer
@@ -120,29 +172,55 @@ directions. `(quote key)` spells out the same literal as `'key`. A structure can
 downstream operation needs several fields, make those fields its inputs.
 
 ```lain
+(define fill-temperature
+  (network [partial]
+    (let-cell [reading]
+      (p:slot 'temperature reading partial)
+      (-> 12 reading)
+      reading)))
+
 (define reading
   (struct
     'temperature -4
-    'unit :celsius))
-
-(|> reading (slot 'temperature) console:out)
-
-(define value)
+    'unit 'celsius))
 
 (define partial
   (struct
-    'unit :celsius))
+    'unit 'celsius))
 
-(p:slot (quote temperature) value partial)
-(-> 12 value)
-(|> partial (slot 'temperature) console:out)
+(|> reading (slot 'temperature) console:out)
+
+(define measured (fill-temperature partial))
+
+(|> measured console:out)
+
+(|> (tracer:network measured)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `structure.lain`.
+
+```text
+                 |
+                 |
+                 |
+                 |
++----------+     |
+| measured |<····+
++----------++········································
+            |
+            |
+            |
+            |
+            |
 ```
 
 Run `lain run examples/guide/structure.lain`. It emits `-4` and `12`.
 Lists also carry partial information. `(list)` supplies a known end.
 `(cons head tail)` can expose the head while the tail is still pending.
-`car` and `cdr` observe those ports, and `empty-list?` recognizes a known
-empty list.
+`car` and `cdr` observe those ports. Use `(list)` when constructing
+a known empty tail.
 
 ## Lazy branches, delayed calls, and tail recursion
 
@@ -159,16 +237,34 @@ between already constructed input cells.
       total
       (sum-to (- n 1) (+ total n)))))
 
-(define start)
+(define answer (sum-to 5 0))
 
-(define answer (sum-to start 0))
-
-(-> 5 start)
 (|> answer console:out)
+
+(|> (tracer:network answer)
+    (visualize)
+    console:out)
 ```
 
-Run `lain run examples/guide/recursion.lain`. The answer stays pending until
-`start` receives `5`, then the console emits `15`. The recursive call is the
+Rendered CLI excerpt from `recursion.lain`.
+
+```text
+     |  ||      || propagator |    |
+     |  ||      || s.infra.id |    |
+     |  |+······v| s.NodeId@1 |    |
+     |  |        |  2c85887   |    |
+     |  |        +------------+    |
+     |  |                          |
+     |  |                          |
+     v··+                          |
++--------+                         |+------------+
+| answer |<························+| :cell/anon |
++--------+                          |   ymous    |···
+                                    +------------+
+```
+
+Run `lain run examples/guide/recursion.lain`. The console emits `15` for the supplied `5`. Each recursive call waits
+inside the nonterminal branch. The recursive call is the
 final expression of its branch, so it is in tail position. Each invocation can
 still contribute retained graph structure. Tail position gives no constant
 space guarantee. A branch that has already been declared can remain in the
@@ -194,19 +290,41 @@ premises can leave the other as the supported answer. Pending information can
 become usable after the first supported contribution arrives.
 
 ```lain
-(define estimate)
-
-(premise-input 10 :early-reading 0 estimate)
-(premise-input 20 :revised-reading 0 estimate)
-(premise-retract :early-reading 1 estimate)
+(define estimate
+  (let-cell [reading]
+    (premise-input 10 'early-reading 0 reading)
+    (premise-input 20 'revised-reading 0 reading)
+    (premise-retract 'early-reading 1 reading)
+    reading))
 
 (when (= estimate 20)
   (|> "revised estimate accepted" console:out))
+
+(|> (tracer:network estimate)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `alternatives.lain`.
+
+```text
+r |                 |                         |
+t |                 |                         |
+  |                 |                         |
+o |                 +························+|
+i |                      +----------+        ||
+{ |+····················>| estimate |<·····+ ||
+  ||                     +----------+|     | ||
+  |                                  |     | ||
+- |                                  |     | ||
+- |                                  |     | ||
+7 |                                  |     | ||
+] |                                  |     | ||
 ```
 
 Run `lain run examples/reference/alternatives.lain`. It emits
 `revised estimate accepted`. In a running clock project, use
-`:retract clock-1-enabled` and `:assert clock-1-enabled` to change the activity of
+`(session:retract 'clock-1-enabled)` and `(session:assert 'clock-1-enabled)` to change the activity of
 a premise while the program stays open. For operators that preserve input
 content or attach support across a callable, see the
 [premise reference](reference/language.md#premises-and-retraction).

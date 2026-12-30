@@ -1,8 +1,13 @@
-(define estimate)
-
-(premise-input 10 :early-reading 0 estimate)
-(premise-input 20 :revised-reading 0 estimate)
-(premise-retract :early-reading 1 estimate)
+(define estimate
+  (let-cell [reading]
+    (premise-input 10 'early-reading 0 reading)
+    (premise-input 20 'revised-reading 0 reading)
+    (premise-retract 'early-reading 1 reading)
+    reading))
 
 (when (= estimate 20)
   (|> "revised estimate accepted" console:out))
+
+(|> (tracer:network estimate)
+    (visualize)
+    console:out)

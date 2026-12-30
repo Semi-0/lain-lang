@@ -2,5 +2,11 @@
   (network [temperature]
     (< temperature 0)))
 
-(|> -4 (switch freezing?) console:out)
+(define cold (|> -4 (switch freezing?)))
+
+(|> cold console:out)
 (|> 12 (switch freezing?) console:out)
+
+(|> (tracer:network cold)
+    (visualize)
+    console:out)

@@ -10,7 +10,7 @@ slots. Source maps written with braces are outside this preview's grammar.
 | Form | Meaning |
 | --- | --- |
 | `'name`, `(quote name)` | Supply a literal symbol. |
-| `(define name)`, `(define name expression)` | Reserve an open cell, or connect a name to an expression. |
+| `(define name expression)` | Bind a name to the result of an expression. |
 | `(let [name expression …] …)` | Introduce derived bindings within a body. |
 | `(let-cell [name …] …)` | Allocate local open cells before connecting constraints in the body. |
 | `(network [argument …] …)` | Make a callable network. Its last body expression supplies the main result. Use `& rest` for a linked list of extra arguments. |
@@ -18,25 +18,66 @@ slots. Source maps written with braces are outside this preview's grammar.
 | `(if condition then else)`, `(when condition …)` | Install the selected topology when the condition is usable. |
 | `(cond [condition expression … else expression])` | Install a branch selected by conditions in order. The optional `else` comes last. |
 
+## Quoted names and source migration
+
+Write `'field` or `(quote field)` to pass a symbol as data. The reader
+rejects a bare token such as `:field`. A source definition takes both a
+name and a value expression. Use `let-cell` inside a network when an open
+port is part of the network's interface.
+
+From the matching compiler checkout, the migration tool scans `.lain`
+files and Markdown code fences tagged `lain`. It ignores strings, comments,
+prose, and fenced host code or output.
+
+```bash
+clojure -M:quote-literals --check path/to/project
+clojure -M:quote-literals --write path/to/project
+```
+
+[Compiler migration tool](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/dev/propagators/compiler/dev/quote_literals.clj)
+
 ## Calculate a fare from partial inputs
 
 [fare.lain](../../examples/reference/fare.lain) collects surcharges as a
 linked list, applies addition to the resulting inputs, and enforces a minimum
 fare. The two calls supply different numbers of inputs.
 
-```clojure
+```lain
 (define fare
   (network [distance & surcharge]
     (let [base (apply + (cons (* 2 distance) surcharge))]
       (cond [(< base 10) 10
              else base]))))
 
-(|> (fare 3) console:out)
+(define standard-fare (fare 3))
+
+(|> standard-fare console:out)
 (|> (apply fare (list 8 3)) console:out)
+
+(|> (tracer:network standard-fare)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `fare.lain`.
+
+```text
+||                 |      ||                         |       |
+||                 |      ||                         |       |
+||                 |      ||                         |       |
+||                 |      +v                         |       |
+||                 |   +------+                      |       |
+||                 +··>| fare |<··+                  |       |
+||        +···········++------+   |                  |       |
+||        |      +····+····>      |                  |       |
+|+········+······+····+···········+···············+  |       |
+|         |      |    |           |               |  |       |
+|         |      |    |           |               |  |       |
+|         |      |    |           |               |  |       |
 ```
 
 ```bash
-printf ':quit\n' | lain run examples/reference/fare.lain
+printf '(session:quit)\n' | lain run examples/reference/fare.lain
 ```
 
 The value lines are `10` and `19`, each followed by console metadata.
@@ -72,22 +113,44 @@ input state across a callable. `premise-closure` and
 two readings to the same cell. The higher epoch retracts the early reading and
 the guard can use the surviving estimate.
 
-```clojure
-(define estimate)
-
-(premise-input 10 :early-reading 0 estimate)
-(premise-input 20 :revised-reading 0 estimate)
-(premise-retract :early-reading 1 estimate)
+```lain
+(define estimate
+  (let-cell [reading]
+    (premise-input 10 'early-reading 0 reading)
+    (premise-input 20 'revised-reading 0 reading)
+    (premise-retract 'early-reading 1 reading)
+    reading))
 
 (when (= estimate 20)
   (|> "revised estimate accepted" console:out))
+
+(|> (tracer:network estimate)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `alternatives.lain`.
+
+```text
+r |                 |                         |
+t |                 |                         |
+  |                 |                         |
+o |                 +························+|
+i |                      +----------+        ||
+{ |+····················>| estimate |<·····+ ||
+  ||                     +----------+|     | ||
+  |                                  |     | ||
+- |                                  |     | ||
+- |                                  |     | ||
+7 |                                  |     | ||
+] |                                  |     | ||
 ```
 
 ```bash
-printf ':quit\n' | lain run examples/reference/alternatives.lain
+printf '(session:quit)\n' | lain run examples/reference/alternatives.lain
 ```
 
 The value line is `revised estimate accepted`. See the pinned
-[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/doc/syntax-design.md)
-and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/src/propagators/compiler/compiler/basis.clj)
+[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/doc/syntax-design.md)
+and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/src/propagators/compiler/compiler/basis.clj)
 for the detailed implementation.

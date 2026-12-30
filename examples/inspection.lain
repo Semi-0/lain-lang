@@ -3,3 +3,7 @@
 (define frames (|> (trace:downstream-live fast) (history 3)))
 
 (|> fast (event:substitute "let's all love lain") console:out)
+
+(|> (tracer:network fast)
+    (visualize)
+    console:out)

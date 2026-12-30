@@ -1,3 +1,7 @@
 (define heartbeat (time:in 1000))
 
 (-> heartbeat (console:echo "heartbeat"))
+
+(|> (tracer:network heartbeat)
+    (visualize)
+    console:out)

@@ -1,8 +1,7 @@
 # Terminal project libraries
 
 `lain`, `lain repl FILE`, and `lain run FILE` open sessions with these libraries
-available. The
-session also loads the [language primitives](language.md) and
+available. The session also loads the [language primitives](language.md) and
 [trace operators](inspection.md). Host applications can open the same kind of
 session with `propagators.runtime.api/open-project`.
 
@@ -12,7 +11,7 @@ session with `propagators.runtime.api/open-project`.
 | --- | --- |
 | `(time:in)`, `(time:forever)` | The same periodic source. The default interval is 1,000 milliseconds. |
 | `(time:in milliseconds)` | Set a positive integer interval. |
-| `(time:in milliseconds options)` | Pass a `struct` with a keyword under `'source` and a Lain `list` of keywords under `'premises`. The terminal includes that provenance with each tick's output. `time:forever` accepts the same arguments. |
+| `(time:in milliseconds options)` | Pass a `struct` with a quoted symbol under `'source` and a Lain `list` of quoted symbols under `'premises`. The terminal includes that provenance with each tick's output. `time:forever` accepts the same arguments. |
 | `(event:substitute value)` | A stage that changes each event's value while preserving its source, state, and evidence. |
 | `console:out` | A stage that prints its incoming value or event. |
 | `(console:echo message)` | Connect an incoming cell to a console sink that prints the given message on each arrival. |
@@ -36,7 +35,7 @@ to see independent sources and retract one clock's premise in the terminal.
 record, calculates usage, and lets readings of at least 25 litres reach the
 console.
 
-```clojure
+```lain
 (define tank
   (struct
     'capacity 120
@@ -46,18 +45,40 @@ console.
   (network [reading]
     (- ((slot 'capacity) reading) ((slot 'available) reading))))
 
-(|> tank
-    litres-used
+(define usage (litres-used tank))
+
+(|> usage
     (switch
      (network [used]
        (>= used 25)))
     (network [used]
       (str used " litres used"))
     console:out)
+
+(|> (tracer:network usage)
+    (visualize)
+    console:out)
+```
+
+Rendered CLI excerpt from `water-tank.lain`.
+
+```text
+    | [:compiler |                                                           |
+    | -2/definit |                                                           |
+    |    ion     |                                                           |
+    | #propagato |                                                           |
+    | rs.infra.i |       +-------+                                           |
+    | ds.NodeId{ |      ^| usage |                                           +
+···>|   :uuid    |······++-------+
+    |   #uuid    |           ^+
+    | "083a28e7- |           ||
+    | 13d4-3a84- |           ||
+    | 92c3-7b094 |           ||
+    | 9536c36"}] |           ||
 ```
 
 ```bash
-printf ':quit\n' | lain run examples/reference/water-tank.lain
+printf '(session:quit)\n' | lain run examples/reference/water-tank.lain
 ```
 
 The value line is `30 litres used`.
@@ -66,13 +87,13 @@ The value line is `30 litres used`.
 
 | Command | Behavior |
 | --- | --- |
-| `:pause`, `:resume` | Pause or resume delivery from the session's clocks. |
-| `:retract NAME`, `:assert NAME` | Change a named terminal clock premise. Use the name without its leading colon. |
-| `:status` | Show the paused flag and current clock premises. |
-| `:extend` | Load additional entries from the project's `lain.edn`. |
-| `:restart` | Start a new session and reread the entry file and manifest. |
-| `:quit` | End the session. |
-| `:topology`, `:export-topology`, `:calls`, `:undefined`, `:replay` | [Inspect or export the program](inspection.md#terminal-inspection). |
+| `(session:pause)`, `(session:resume)` | Pause or resume delivery from the session's clocks. |
+| `(session:retract 'name)`, `(session:assert 'name)` | Change a named terminal clock premise. Pass the premise name as a quoted symbol. |
+| `(session:status)` | Show the paused flag and current clock premises. |
+| `(session:extend)` | Load additional entries from the project's `lain.edn`. |
+| `(session:restart)` | Start a new session and reread the entry file and manifest. |
+| `(session:quit)` | End the session. |
+| `(session:topology)`, `(session:export-topology)`, `(session:calls)`, `(session:undefined)`, `(session:replay)` | [Inspect or export the program](inspection.md#terminal-inspection). |
 
 The [project manifest](host.md#project-extensions) loads project-specific
 sources and Clojure extensions. The runtime environment also registers the

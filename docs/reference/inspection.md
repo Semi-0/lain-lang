@@ -1,66 +1,105 @@
 # Inspection and rendering
 
-## Trace operators
+## Trace a connected network
 
-| Surface | Operator and behavior |
-| --- | --- |
-| Explicit output | `(trace source output)` requests an upstream graph. `(trace source direction output)` can request `:upstream`, `:downstream`, or `:both`. |
-| Retained direction | `(trace:upstream source)`, `(trace:downstream source)`, `(trace:downstream-retained source)`, and `(trace:observe-retained source direction)` publish a retained result for that subscription. |
-| Live direction | `(trace:downstream-live source)` and `(trace:observe-live source direction)` can publish new graphs as the committed program changes. |
-| Composable snapshots | Call `tracer:roots`, `tracer:semantic`, or `tracer:children` with zero or more modifiers, then apply the returned operator to a cell. Roots shows connected top-level topology, semantic shows the reachable logical graph, and children shows the nearest producing call's children when the producer resolves uniquely. |
-| Dataflow projection | Apply `(tracer:dataflow …)` to a structural graph such as the result from `tracer:roots`. |
-| Presentation | `(visualize)` marks a graph for console presentation. `(visualize options)` takes a `struct` of renderer options. The terminal's `(observe root)` combines trace and console presentation. |
-
-Pass `modifier:with-values` to capture available labels and values.
-`modifier:caller` filters observation machinery from a rooted graph.
-`(modifier:select (list "label" …))` retains boundaries with uniquely
-matching labels. Use `modifier:high-level` with a selection to connect the
-retained boundaries through omitted paths.
+Call `(tracer:network cell)` to capture a rooted graph with observation
+plumbing filtered out. Send the resulting graph to `visualize` and
+`console:out`. The examples use this preset to keep graph inspection
+separate from the calculation or clock being inspected.
+[All tracer primitives and configurable views](libraries.md#tracer)
 
 ## Retain a graph and replay it
 
 [trace-snapshot.lain](../../examples/reference/trace-snapshot.lain) stores a
-rooted trace with values in a window of three snapshots:
+rooted trace in a window of three snapshots:
 
-```clojure
+```lain
 (define unit-price 7)
 
 (define quantity 6)
 
 (define subtotal (* unit-price quantity))
 
-(define focused ((tracer:roots modifier:with-values) subtotal))
+(define focused (tracer:network subtotal))
 
 (define frames (|> focused (history 3)))
 
 (|> subtotal console:out)
+
+(|> focused
+    (visualize)
+    console:out)
 ```
 
 ```bash
-printf ':replay frames 0\n:quit\n' | lain run examples/reference/trace-snapshot.lain
+printf '(session:replay (quote frames) 0)\n(session:quit)\n' | lain run examples/reference/trace-snapshot.lain
 ```
 
-The program prints `42` and the retained frame. The terminal prints the
-frame as EDN when the renderer is absent.
+The program prints `42` and draws the captured frame. The replay call draws
+that saved frame again. The terminal prints graph EDN when it has no
+renderer on its search path.
+
+```text
+                                     |     +------------+
+                                     |
+                                     |
+                                     |
+                         +----------+|
+························>| subtotal |v
+                        |+----------+
+                        |
+                        |
+                        |
+                        |
+                        |
+```
 
 ## Terminal inspection
 
 | Command | Behavior |
 | --- | --- |
-| `:topology` | Print the current program graph. |
-| `:topology LABEL` | Print the graph connected to a named root. |
-| `:calls NAME` | Inspect calls from a named closure. |
-| `:undefined` | List applications waiting for a usable operator. |
-| `:replay NAME INDEX` | View a retained trace frame from a history cell. The oldest current frame has index zero. |
-| `:export-topology FILE` | Write the current graph as plain EDN to a new file. |
+| `(session:topology)` | Print the current program graph. |
+| `(session:topology 'label)` | Print the graph connected to a named root. |
+| `(session:calls 'name)` | Inspect calls from a named closure. |
+| `(session:undefined)` | List applications waiting for a usable operator. |
+| `(session:replay 'history index)` | View a retained trace frame from a history cell. The oldest current frame has index zero. |
+| `(session:export-topology "file.edn")` | Write the current graph as plain EDN to a new file. |
 
-## Optional renderer and editor
+## Load a visualization helper
 
-The [Lain Renderer](https://github.com/Semi-0/lain-renderer) is a standalone
-source package. Put its `bin` directory on `PATH` after following its Java
-and Clojure setup. The terminal then passes graph EDN to `lain-renderer`.
-Without it, the terminal prints graph data as EDN.
-[Renderer setup and graph format](https://github.com/Semi-0/lain-renderer#readme)
+Terminal sessions load the Lain `visualize` operator at startup. To draw
+its output, install the standalone renderer from source. With Java and
+Clojure CLI installed, run the following from the directory where you want
+the renderer checkout:
+
+```bash
+git clone https://github.com/Semi-0/lain-renderer.git
+git -C lain-renderer checkout 2bbe109bb467aabfd80c9d028f636b060613b595
+export PATH="$PWD/lain-renderer/bin:$PATH"
+```
+
+You can then call `visualize` directly or define a reusable stage in a
+Lain file. The import example loads this stage from
+[`visualizer.lain`](../../examples/guide/import/visualizer.lain):
+
+```lain
+(define draw-network (visualize))
+```
+
+From `examples/guide/import` in the public checkout, run `lain run main.lain`.
+The entry file loads the helper with `(load-lain "visualizer.lain")`, calls
+`tracer:network` on its result cell, and sends that graph through
+`draw-network` to the console.
+
+```text
+                     |  |
+                     |  |
+                     |  |
+                     |  |
+                     |  |+---------+
+                     +··^| tripled |
+························++---------+
+```
 
 ## Draw a live trace and inspect a call
 
@@ -73,42 +112,37 @@ Without it, the terminal prints graph data as EDN.
 
 (define total (subtotal 7 6))
 
-(define graph ((tracer:roots modifier:with-values) total))
+(define graph (tracer:network total))
 
 (|> graph (visualize) console:out)
 ```
 
 ```bash
 graph_dir=$(mktemp -d)
-printf ':calls subtotal\n:export-topology %s/topology.edn\n:quit\n' "$graph_dir" |
+printf '(session:calls (quote subtotal))\n(session:export-topology "%s/topology.edn")\n(session:quit)\n' "$graph_dir" |
     lain run examples/guide/inspection.lain
 lain-renderer "$graph_dir/topology.edn"
 ```
 
 The program sends the rooted graph through `visualize` to `console:out`.
-The drawing below is an excerpt of actual stdout with the separate
-renderer on `PATH`. It shows the observed `total` cell and its definition
-boundary. The transcript uses the quoted-field development build and renderer
-`2bbe109`. Node IDs and spacing can vary between runs.
+This is an excerpt from the renderer's actual terminal output.
 
 ```text
-                 +------------+
-                 | [:compiler |
-                 | -2/definit |
-                 |    ion     |
-                 | #propagato |
-+------------+   | rs.infra.i |
-| total = 42 |^  | ds.NodeId{ |
-+------------++··|   :uuid    |
-                 |   #uuid    |
-                 | "7dcfae05- |
-                 | 3654-3d30- |
-                 | b182-df2e1 |
-                 | 281f771"}] |
-                 +------------+
+ler |
+nit |
+    |
+ato |
+a.i |                    +-------+
+Id{ |                   ^| total |
+    |···················++-------+
+    |
+05- |
+30- |
+2e1 |
+"}] |
 ```
 
-`:calls subtotal` asks the compiler for the callable's graph. This excerpt
+`(session:calls 'subtotal)` asks the compiler for the callable's graph. This excerpt
 shows a call to multiplication and its primitive target. A call graph can
 include potential calls from a declared body even before they activate.
 
@@ -129,11 +163,11 @@ include potential calls from a declared body even before they activate.
 ```
 
 The export command writes the full program graph to a new file.
-`lain-renderer` can read that EDN independently. Use `:topology LABEL` for
-a connected runtime view, `:replay NAME INDEX` for a stored view, and
-`:undefined` to check for applications with unresolved operators.
+`lain-renderer` can read that EDN independently. Use `(session:topology 'label)` for
+a connected runtime view, `(session:replay 'history index)` for a stored view, and
+`(session:undefined)` to check for applications with unresolved operators.
 
-Available layouts are `:stress`, `:force`, and `:sugiyama`. A `visualize`
+Available layouts are `'stress`, `'force`, and `'sugiyama`. A `visualize`
 options struct can also set `'routing`, `'arrow-position`,
 `'stress-node-spacing`, `'stress-iterations`, and `'stress-refine-iterations`.
 
@@ -144,5 +178,5 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `block`, `be:block`, and `%`, and low-level integration operators such as
 `block-at`, `be:block-at`, `be:event-block-at`, `instance`, `trace-target`,
 `runtime:list-text-events`, and `translate` belong to the
-[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/doc/live-runtime-surface.md).
+[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/e36ca433d2a4c368c6a4304ec7b082e66132f9bc/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.

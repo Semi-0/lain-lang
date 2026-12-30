@@ -8,12 +8,18 @@
 
 (define classify
   (network [x]
-    (cond [(< x 0) :cold
-           (= x 0) :freezing
-           else :warm])))
+    (cond [(< x 0) 'cold
+           (= x 0) 'freezing
+           else 'warm])))
 
-(|> (apply add (list 2 3)) console:out)
+(define sum (apply add (list 2 3)))
+
+(|> sum console:out)
 (|> (first-of 8 9 10) console:out)
 (|> (let [x 6] (add x 1)) console:out)
-(|> (classify 0) console:out)
+(|> (str ":" (classify 0)) console:out)
 (|> (when false "available") console:out)
+
+(|> (tracer:network sum)
+    (visualize)
+    console:out)

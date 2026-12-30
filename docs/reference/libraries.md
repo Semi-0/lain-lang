@@ -1,0 +1,227 @@
+# Lain libraries and primitives
+
+The terminal loads the compiler basis, truth maintenance, the time and
+console libraries, combinators, and the tracer when it opens a session.
+`visualize` ships with the terminal. The optional renderer executable
+draws the graph that `visualize` sends to the console. The World library
+uses a project manifest. The dependency-directed backtracking library
+runs in the companion research checkout.
+
+| Library | What it provides |
+| --- | --- |
+| [Compiler basis](#compiler-basis) | Arithmetic, comparisons, cells, lists, routing, and predicates |
+| [Combinators](#combinators) | Pipelines, composition, field access, filters, and event history |
+| [Time](#time) | Wall-clock input with premise support |
+| [Console I/O and events](#console-io-and-events) | Print values, echo on input, and replace event payloads |
+| [Tracer](#tracer) | Capture graph views and choose their detail |
+| [Visualizer and renderer](#visualizer-and-renderer) | Draw observed topology and render exported EDN |
+| [Truth maintenance](#truth-maintenance) | Attach, believe, and retract the premises supporting values |
+| [World API](../world-api.md#world-operations) | Branch, observe, rewrite, and replay isolated programs |
+| [Dependency-directed backtracking](#dependency-directed-backtracking) | Experimental choice, learning, and repair |
+
+[Run the pinned preview](../../examples/README.md#run-from-source) · [Terminal CLI](../cli.md) · [Language forms](language.md)
+
+## Compiler basis
+
+In signatures below, brackets around an argument mark it as optional.
+Use plain arguments when you write the call. A name such as `'temperature`
+is a quoted symbol. An unquoted name resolves to a cell.
+
+| Primitive | Meaning |
+| --- | --- |
+| `+`, `-`, `*`, `/` | Add, subtract, multiply, and divide input values. |
+| `<`, `<=`, `>`, `>=`, `=` | Compare ready values. |
+| `not`, `str` | Negate truthiness or concatenate string representations. |
+| `(-> a b …)` | Forward content through adjacent cells from left to right. |
+| `(<-> a b …)` | Connect adjacent cells in both directions. Each connection propagates information to the other cell. |
+| `(switch value condition [out])` | Forward `value` when `condition` permits it. The terminal also provides a one-argument stage constructor. |
+| `(select condition then else [out])` | Forward the chosen cell to one output. Use the `if` form when the branch topology itself should be built lazily. |
+| `(branch condition then-in then-out else-in else-out)` | Route the selected input to its corresponding output cell. |
+| `(list values …)`, `(cons head tail)` | Build a linked list or prepend one element. `(list)` creates the empty-list value. |
+| `(car list)`, `(cdr list)` | Read the head and tail of a linked list. |
+| `p:cons`, `p:car`, `p:cdr` | List construction and access with explicit cell wiring forms. |
+| `(apply operator arguments)` | Apply an operator to arguments supplied as a linked list. |
+| `(p:slot key collection)` | Read the field at `key`. For a field of a `struct`, use a key such as `'temperature`. |
+| `(p:slot key cell collection)` | Connect `cell` and the field in both directions. The collection's field protocol determines which keys it accepts. |
+| `nothing?`, `contradiction?`, `value?` | Inspect the strongest information in a cell. On a pending input these predicates wait. On a contradiction only `contradiction?` emits true. |
+| `symbol?`, `string?`, `number?`, `boolean?` | Classify a ready value by its type. |
+| `cell?`, `network?`, `closure?` | Detect a cell identifier, a network value, or a compiler closure. |
+| `behavior?`, `tms?` | Inspect behavior values or distributed truth-maintenance values. |
+| `(call-graph closure [out])`, `(p:call-graph closure [out])` | Produce the graph for a callable, with potential and observed calls where available. |
+| `(execute-sub-env expression parent-env …)` | Evaluate a source datum inside a child of a supplied compiler environment. This is a host-oriented primitive. |
+
+Predicate operators accept an optional explicit output cell. For
+definitions, lexical cells, and lazy branches, see the [language guide](../language-guide.md).
+[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/abf151df6a5e87e8abf6503495c33f1005ec5f15/src/propagators/compiler/compiler/basis.clj)
+
+## Combinators
+
+| Primitive | Meaning |
+| --- | --- |
+| `(\|> input stage …)` | Wire an input through unary stages in the order written. With no stages, the input and result are connected directly. |
+| `(compose outer … inner)` | Build a unary stage that applies the supplied stages from right to left. With no stages it connects its input to the result. |
+| `(switch predicate)` | Build a unary stage that forwards its input when the predicate network yields a truthy value. |
+| `(struct key value …)` | Build a collection of live fields. Use distinct quoted symbols for the keys. Each value expression supplies the corresponding cell. |
+| `(slot key)` | Build a unary stage that reads a symbol-keyed field. Use it in a pipe or call it directly with a collection. |
+| `(history capacity)` | Build a stage retaining at most the last `capacity` arrivals in a vector. Capacity is a positive integer. An active event is counted by source and stamp; a scalar is added when it differs from the previously recorded scalar. |
+| `(constraint:+ a b total)` | Wire addition and both inverse subtraction directions. Any two known ports can supply the third. |
+
+See the [composition example](../../examples/composition.lain),
+[water-tank fields](../../examples/reference/water-tank.lain), and
+[bounded event history](../../examples/sample-window.lain).
+
+## Time
+
+| Primitive | Meaning |
+| --- | --- |
+| `(time:in)`, `(time:forever)` | Open a periodic wall-clock input with a default interval of 1,000 milliseconds. |
+| `(time:in milliseconds)` | Choose a positive integer interval. |
+| `(time:in milliseconds options)` | Set a source name with the `'source` field and extra premise names with the `'premises` field, using a Lain `list` of quoted symbols for the premises. |
+| `time:forever` | Shares the same zero-, one-, and two-argument forms as `time:in`. |
+
+A clock emits the current wall-clock time in milliseconds as an event.
+The terminal assigns names such as `clock-1` when you leave them unspecified
+and attaches an enabled premise such as `clock-1-enabled`. Each clock has
+its own enabled premise even when clocks share extra premises. Use the
+[session controls](../cli.md#session-expressions) to pause delivery or
+change premise activity. See [two independent clocks](../../examples/clocks.lain).
+
+## Console I/O and events
+
+| Primitive | Meaning |
+| --- | --- |
+| `console:out` | A unary sink. It prints a ready scalar or the payload of an active event. The following metadata line identifies the source and contributing clock premises when available. It also displays a graph prepared by `visualize`. |
+| `(console:echo message)` | Create a sink endpoint that prints the given message on each arrival. Connect a source to that endpoint with `->`. Clock events carry their source and premise metadata into the printed line. |
+| `(event:substitute replacement)` | Build a stage that substitutes a new payload for each event while carrying its source, stamp, state, and evidence. Connect it to `console:out` if you want to print the new payload. |
+
+The terminal reads input as Lain source expressions. For entering forms and
+controlling a session, see the [terminal CLI](../cli.md). See
+[the live clock example](../../examples/hello.lain) for clock-to-console wiring.
+
+## Tracer
+
+Use the directional operators to observe a cell or the factories to build a
+configured graph view. Directions as Lain values are `'upstream`,
+`'downstream`, and `'both`.
+
+| Primitive | Meaning |
+| --- | --- |
+| `(trace source out)`, `(trace source direction out)` | Write the semantic graph into an explicit output cell. The two-argument form selects the upstream graph. |
+| `(trace:upstream source)` | Retain a graph of the connections feeding the source. |
+| `(trace:downstream source)`, `(trace:downstream-retained source)` | Retain a graph of the connections receiving from the source. |
+| `(trace:downstream-live source)` | Observe downstream topology and publish changed graphs as the program evolves. |
+| `(trace:observe-retained source direction)` | Select a direction and retain the result. |
+| `(trace:observe-live source direction)` | Select a direction and observe changes. |
+| `(tracer:network source)` | Capture the connected top-level network at a cell, with graph-observation machinery filtered out. |
+| `(tracer:roots modifier …)` | Create a unary stage for the connected top-level structural graph at a cell. |
+| `(tracer:semantic modifier …)` | Create a unary stage for the reachable semantic graph at a cell. |
+| `(tracer:children modifier …)` | Create a unary stage for the child topology of the nearest uniquely producing application. |
+| `(tracer:dataflow modifier …)` | Create a unary stage that projects a path-qualified structural graph, such as a roots or children trace, into dataflow. |
+| `modifier:with-values` | Capture available values along with node labels. |
+| `modifier:caller` | Filter trace and visualization plumbing out of a rooted graph. |
+| `(modifier:select labels)` | Retain the boundaries named by a complete Lain list of labels or node IDs. Names in a selection must resolve uniquely within the graph. |
+| `modifier:high-level` | With selected boundaries, connect retained nodes through the paths removed by the selection. |
+| `(observe root)` | In a standard terminal session, send a two-direction trace through the visualizer and console. In World projects, `observe` serves the situation API. |
+
+The factories take zero or more modifiers and return a callable tracer.
+Use the configured `tracer:network` in ordinary examples and render its
+result in a separate step. For recorded graphs and call graphs, see
+[inspection and rendering](inspection.md). See the [rendered examples](../../examples/rendered.md) for captured output.
+
+## Visualizer and renderer
+
+| Interface | Meaning |
+| --- | --- |
+| `(visualize)` | Create a unary stage that marks a graph for the terminal console to draw. Pipe it to `console:out`. |
+| `(visualize options)` | Supply a `struct` of renderer options. Field names are quoted symbols. |
+| `lain-renderer [FILE|-]` | Draw a plain EDN graph from a file or standard input. Add the renderer's `bin` directory to `PATH` for direct use and for terminal visualization. |
+
+| Lain option field | Meaning |
+| --- | --- |
+| `'layout` | Choose `'stress`, `'force`, or `'sugiyama`. The default is stress. |
+| `'stress-node-spacing` | Set target spacing for the stress layout. |
+| `'stress-iterations` | Set the stress solver's iteration budget. |
+| `'stress-refine-iterations` | Set its refinement budget. |
+| `'routing` | Choose edge routing. The renderer defaults to shortest-path routing. |
+| `'arrow-position` | Set arrow placement. The renderer defaults to arrows at the end of directed edges. |
+
+The standalone renderer accepts one UTF-8 EDN map of up to 1 MiB. Its
+`:nodes` entries have string `:id` and `:label` fields, and its `:edges` pairs
+refer to declared IDs. The optional `:options` map uses EDN keywords. Run
+this from the renderer checkout:
+
+```bash
+printf '%s\n' '{:nodes [{:id "a" :label "start"} {:id "b" :label "done"}] :edges [["a" "b"]]}' |
+    bin/lain-renderer
+```
+
+Actual renderer output:
+
+```text
+   +-------+
+   | start |
+   +-------+
+       |
+       |
+       v
+   +------+
+   | done |
+   +------+
+```
+
+[Renderer checkout and protocol](https://github.com/Semi-0/lain-renderer/tree/2bbe109bb467aabfd80c9d028f636b060613b595) · [Lain tracer and call graph output](inspection.md)
+
+## Truth maintenance
+
+Premise updates carry epochs, so a newer update can change which conclusions
+are currently supported. The operators in this table ship with the
+compiler basis and work in a normal terminal project.
+
+| Primitive | Meaning |
+| --- | --- |
+| `(premise-input value premise epoch [out])` | Put a supported value in a cell under the named premise. |
+| `(premise-content-input value premise epoch [out])` | Contribute full upstream cell content under a named premise, preserving information beyond the strongest value. |
+| `(premise-believe premise epoch out)` | Update the given cell with an active premise. |
+| `(premise-retract premise epoch out)` | Update the given cell with an inactive premise so conclusions supported only by it can withdraw. |
+| `(tms-closure closure)` | Wrap a compiled network so applications carry distributed truth-maintenance information. |
+| `(premise-closure closure premise epoch)`, `(distributed-premise-closure closure premise epoch)` | Attach definition support to a callable. Both names use the same implementation. |
+
+See [alternative readings and retraction](language.md#premises-and-retraction)
+for an executable example. File-scoped truth-maintenance policies and
+provenance-aware search have a separate research environment.
+
+## Dependency-directed backtracking
+
+DDB is an experimental library in the companion research checkout. The
+terminal preview supplies truth maintenance and World branches. The
+research environment adds operators for choices, failure evidence, and
+repair.
+
+| Research primitive | Meaning |
+| --- | --- |
+| `(amb domain repairs decision)` | Choose from a finite domain, expose the decision record and its support, and respond to repairs. |
+| `(require predicate)` | Turn a supported failure into a certificate. A pending predicate waits. |
+| `(learn failure decisions)` | Construct learned exclusions from failure support and participating decision records. |
+| `(backtrack decisions knowledge)` | Choose a repair that changes a participating decision or identify an exhausted search. |
+
+In [datalog-research at the example revision](https://github.com/Semi-0/datalog-research/tree/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa),
+run from the research checkout root:
+
+```bash
+clojure -M -m examples.lain.amb.file-premise-selection
+clojure -M -m examples.lain.amb.file-premise-session
+```
+
+The first entry point prints a decision and its support. The second runs
+the same selection through a research session extension and returns a
+boundary receipt. Both choose candidate `2` when the required result is `15`.
+[Research operator wiring and example source](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/propagators/doc/dependency-directed-backtracking.md)
+
+## Project and host libraries
+
+Project manifests load Lain source and host extension bundles. Lain code
+can also request a source load directly with `(load-lain file [revision])`.
+`load-primitive-environment` loads a host environment from a file and named
+entry point. `save-environment` writes a selected environment checkpoint.
+For embedded projects, the [host packages reference](host.md) covers the
+extension API and cell merge. [Project setup and source imports](../projects.md)

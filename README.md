@@ -54,27 +54,45 @@ In a terminal, run:
 lain
 ```
 
-At the `lain>` prompt, paste these forms. The second form continues at the
-`...>` prompt until you close it.
+Paste the [clock example](examples/hello.lain) at the `lain>` prompt.
+The same input cell feeds the greeting and a separate trace:
 
-```clojure
-(define heartbeat (time:in 500))
+```lain
+(define pulse (time:forever))
 
-(-> heartbeat
+(-> pulse
     (console:echo "let's all love lain"))
+
+(|> (tracer:network pulse)
+    (visualize)
+    console:out)
 ```
 
-The live session prints each tick with its source and supporting premise:
+The clock prints the greeting and its premise:
 
 ```text
 let's all love lain
  [source: clock-1, premises: clock-1-enabled]
 ```
 
-Enter `:pause` and `:resume` in the same terminal. Use `:help` to see the
-session commands, `:status` to see the current premises, and `:quit` to
-leave. You can paste another form while the clock is running.
-[Terminal CLI guide](docs/cli.md)
+With `lain-renderer` on `PATH`, the trace also draws the network in the terminal.
+[Install the renderer and load a visualization helper](docs/reference/inspection.md#load-a-visualization-helper)
+
+```text
++------------+                    +------------+   +------------+
+| time:forev |                    | :cell/anon |   | console:ec |
+|     er     |··+                 |   ymous    |^·+|     ho     |
++------------+  |                 +------------+| |+------------+
+                |                               | |       |
+                |                               | |       |
+                |                               | |       |
+                |                               | |       |
+                |                               | |       v
+```
+
+Enter `(session:pause)` or `(session:resume)` at the same prompt.
+`(session:help)` lists the other calls, and `(session:quit)` ends the session.
+[Terminal CLI guide](docs/cli.md) · [Language and library API](docs/reference/libraries.md) · [Rendered examples](examples/rendered.md)
 
 - [Install and update](docs/install.md)
 - [Language and runtime tutorial](docs/tutorial.md)

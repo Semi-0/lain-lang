@@ -4,8 +4,12 @@
 
 (define subtotal (* unit-price quantity))
 
-(define focused ((tracer:roots modifier:with-values) subtotal))
+(define focused (tracer:network subtotal))
 
 (define frames (|> focused (history 3)))
 
 (|> subtotal console:out)
+
+(|> focused
+    (visualize)
+    console:out)

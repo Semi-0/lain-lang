@@ -4,9 +4,10 @@
       total
       (sum-to (- n 1) (+ total n)))))
 
-(define start)
+(define answer (sum-to 5 0))
 
-(define answer (sum-to start 0))
-
-(-> 5 start)
 (|> answer console:out)
+
+(|> (tracer:network answer)
+    (visualize)
+    console:out)

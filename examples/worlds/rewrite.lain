@@ -8,7 +8,13 @@
 (define alternate
   (world:rewrite parent-world "candidate" "(- baseline 2)"))
 
-(|> (data:vector (world:evaluate parent-world "candidate")
-                 (world:evaluate alternate "candidate")
-                 (world:evaluate root "baseline"))
+(define summary
+  (data:vector (world:evaluate parent-world "candidate")
+               (world:evaluate alternate "candidate")
+               (world:evaluate root "baseline")))
+
+(|> summary console:out)
+
+(|> (tracer:network summary)
+    (visualize)
     console:out)

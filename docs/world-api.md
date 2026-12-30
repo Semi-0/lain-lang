@@ -20,41 +20,47 @@ The Heuristic-derived Lain library is included in the pinned preview source
 build. Put `{:world true}` in `lain.edn` beside the entry file. The runtime
 samples `(world:current)` once after the project's initial declarations settle.
 Later forms can use that snapshot. Restart to capture a new one.
-[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/d7b5e9412b3f828d382654cef7e655e09daae6e1/src/propagators/runtime/world)
+[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/e36ca433d2a4c368c6a4304ec7b082e66132f9bc/src/propagators/runtime/world)
 
 [Branch example](../examples/worlds/branch.lain)
 
 ```lain
-(define baseline)
+(define branch-scores
+  (network []
+    (let-cell [baseline delta]
+      (define score (+ baseline delta))
 
-(define delta)
+      (define root (world:current))
 
-(define score (+ baseline delta))
+      (define initial
+        (extend (initial-situation root)
+          (tell baseline 10)))
 
-(define root (world:current))
+      (define left (extend initial (tell delta 1)))
 
-(define initial
-  (extend (initial-situation root)
-    (tell baseline 10)))
+      (define right (extend initial (tell delta -2)))
 
-(define left (extend initial (tell delta 1)))
+      (define replayed
+        (replay (parent left)
+                (data:vector (action left))))
 
-(define right (extend initial (tell delta -2)))
+      (data:vector (data:get (observe left (cell:reference score)) 'value)
+                   (data:get (observe right (cell:reference score)) 'value)
+                   (data:get (observe replayed (cell:reference score)) 'value)
+                   (data:get (world:observe root (cell:reference delta)) 'status)
+                   (data:count (actions left))))))
 
-(define replayed
-  (replay (parent left)
-          (data:vector (action left))))
+(define summary (branch-scores))
 
-(|> (data:vector (data:get (observe left (cell:reference score)) :value)
-                 (data:get (observe right (cell:reference score)) :value)
-                 (data:get (observe replayed (cell:reference score)) :value)
-                 (data:get (world:observe root (cell:reference delta)) :status)
-                 (data:count (actions left)))
+(|> summary console:out)
+
+(|> (tracer:network summary)
+    (visualize)
     console:out)
 ```
 
 ```bash
-printf ':quit\n' | lain run examples/worlds/branch.lain
+printf '(session:quit)\n' | lain run examples/worlds/branch.lain
 ```
 
 ```text
@@ -62,18 +68,26 @@ printf ':quit\n' | lain run examples/worlds/branch.lain
  [source: -, premises: -]
 ```
 
+Rendered CLI excerpt from `branch.lain`. The graph follows the
+live observations and their result.
+
+```text
+|                             |      +------------+
+|                             |
+|                             |
+|                             |
+|        +----+    +---------+|
++········| |> |+··>| summary |v
+         +----+|  |+---------+
+            |  |  |
+            |  |  |
+            |  |  |
+            |  |  |
+            +··+··+
+```
+
 The first two values are sibling answers. The third is the replayed answer.
 The origin's sum is still pending and the successful history has two actions.
-
-| Task | Use |
-| --- | --- |
-| Capture a starting point or create an independent child | `world:current`, `world:spawn` |
-| Build an action for a live cell | `(tell cell value)` or `(world:tell (cell:reference cell) value)` |
-| Test and apply an action | `(possible? situation action)`, `(extend situation action)` |
-| Observe a result and inspect support | `(observe situation (cell:reference cell))`, `world:observe`, `world:inspect` |
-| Read and replay history | `parent`, `action`, `actions`, `world-of`, `replay` |
-| Join independent histories | `world:join`, `situation:join` |
-| Try a source definition or rewrite in isolation | `world:define`, `world:rewrite`, `world:evaluate` |
 
 ## Evaluate a candidate definition
 
@@ -91,14 +105,20 @@ a revised candidate, and the original baseline.
 (define alternate
   (world:rewrite parent-world "candidate" "(- baseline 2)"))
 
-(|> (data:vector (world:evaluate parent-world "candidate")
-                 (world:evaluate alternate "candidate")
-                 (world:evaluate root "baseline"))
+(define summary
+  (data:vector (world:evaluate parent-world "candidate")
+               (world:evaluate alternate "candidate")
+               (world:evaluate root "baseline")))
+
+(|> summary console:out)
+
+(|> (tracer:network summary)
+    (visualize)
     console:out)
 ```
 
 ```bash
-printf ':quit\n' | lain run examples/worlds/rewrite.lain
+printf '(session:quit)\n' | lain run examples/worlds/rewrite.lain
 ```
 
 ```text
@@ -106,8 +126,168 @@ printf ':quit\n' | lain run examples/worlds/rewrite.lain
  [source: -, premises: -]
 ```
 
-The Lain library gives `observe` its situation-calculus meaning in
-opted-in projects. Use `:topology` for terminal network inspection.
+Rendered CLI excerpt from `rewrite.lain`. The graph follows the
+live observations and their result.
+
+```text
+       |          |  |        |
+       |          |  |        |
+       |          |  |        |
+       |          |  +···     |                           +------------+
+ +----+|          |+---------+|                           | propagator |
+^| |> |v·········+v| summary |v                           | s.infra.id |
+|+----+|         | +---------+                           ^| s.NodeId@4 |
+|  +^··+·········+·······································+|  8cc5b4d   |
+|  ||  +·········+·······································++------------+
+|  |+············+······················+
+|  |+······+     |                      |
+|  ||      |     |                      |
+```
+
+## World operations
+
+A World holds a network and lexical environment at a point in the program.
+The initial snapshot includes the program declared when the project starts.
+Each action can produce a fresh child World. This lets two children draw
+different conclusions from the same starting point.
+
+### Capture and branch
+
+| Lain operation | Meaning |
+| --- | --- |
+| `(world:current)` | Read the initial project snapshot. |
+| `world:root` | Read the cell the host uses to publish that snapshot. `world:current` is the accessor for this cell. |
+| `(world:spawn world)` | Create a child with the parent's network and a new lineage entry for a spawn. |
+| `(world:extend world action)` | Apply an action in a child, settle its network, and return the child. |
+| `(world:alternatives world actions)` | Apply each action independently to the same parent and return the children in input order. |
+| `(world:branches world actions children)` | The accumulator form of `world:alternatives`. Append the children of the remaining actions to the supplied vector. |
+| `(world:join base left right)` | Replay the two descendant histories from `base` and return a combined World if compatible. |
+| `(world:run world)` | Return the world already produced by its action. Applying the action is what settled it. |
+
+### Tell, define, and edit
+
+| Lain operation | Meaning |
+| --- | --- |
+| `(tell cell value)` | Build a tell action using the identity of the input cell. It can name a cell declared without a value. |
+| `(cell:reference cell)` | Get a cell's identity so another operator can address it in a snapshot. |
+| `(world:tell target value)` | Build a tell action from an explicit reference or a binding name. The tell target must be open when the action is applied. |
+| `(world:once world tell-action target)` | Settle a temporary child for a tell and return the supported scalar at `target`. This operation returns a value for further propagation. |
+| `(world:action? world action)` | Check whether the runtime can resolve the action's shape and target in that World. Use `possible?` to also test the open-cell precondition for a tell in a situation. |
+| `(define-action name expression)` | Build a definition action. `expression` is a string containing one Lain expression. |
+| `(rewrite-action name expression)` | Build an action to replace a visible definition in a child. |
+| `(load-action source)` | Build an action from a string of Lain source forms. |
+| `(world:define world name expression)` | Add a new binding in a child lexical frame. |
+| `(world:rewrite world name expression)` | Create a child frame that gives an existing name a replacement expression. |
+| `(world:forget world name)` | Shadow a visible binding with an open cell in a child frame. Previously compiled connections in the snapshot still refer to their original cells. |
+| `(world:load world source)` | Load source forms into a child frame. The path uses source text and requires fresh names for any top-level definitions it introduces. |
+| `(world:evaluate world source)` | Evaluate source in a disposable child frame and return its final settled scalar. |
+
+Use quoted names or strings to look up bindings. Use `cell:reference` when you
+need the exact identity of a particular cell, such as a local cell you want to
+observe in multiple children. Source actions can use the libraries already
+loaded by the host. File imports are session effects and belong in project
+setup.
+
+### Observe and inspect
+
+| Lain operation | Meaning |
+| --- | --- |
+| `(world:observe world target)` | Read the strongest information for a named cell or cell reference, along with its state and evidence. |
+| `(world:inspect world target)` | Read the same observation and include neighboring input and output propagator IDs. |
+
+Use `data:get` with quoted field names to read the observation. The equivalent
+Clojure API returns an EDN map with keyword fields. Here is what each field
+means:
+
+| Lain field | Meaning |
+| --- | --- |
+| `'cell` | The cell identifier. |
+| `'value` | The strongest scalar or data value, or a marker for pending or contradictory information. |
+| `'status` | Whether the cell is ready, pending, stale, or contradictory. Stale means the available claims lost their support. |
+| `'open?` | Whether the cell can accept a tell. |
+| `'evidence` | The cell's support records. |
+| `'versions` | Recorded premise states and epochs. |
+| `'node/inputs`, `'node/outputs` | Neighboring propagator IDs returned by `world:inspect`. |
+
+### Lineage and source history
+
+| Lain operation | Meaning |
+| --- | --- |
+| `(world:lineage world)` | Read the world ID, creating action, and parent lineage. The lineage contains history metadata without the captured networks. |
+| `(world:release world)` | Project a World to its lineage data. |
+| `(world:parent world)` | Read the parent lineage record, or the absence marker at the root. |
+| `(world:action world)` | Read the action recorded for the World, or the initial marker at the root. |
+| `(world:ancestors world)` | Collect parent lineage records, nearest first. |
+| `(world:walk parent-lineage path)` | Accumulate ancestor lineage into the supplied path, starting at `parent-lineage`. |
+| `(world:neighbors world)` | Return a record with the parent lineage and creating action. |
+| `(world:diff ancestor descendant)` | Return the ordered action suffix from the ancestor to the descendant. An unrelated World has no such suffix. |
+| `(world:source world)` | List source-action texts in history order. |
+| `(world:bindings world)` | List distinct top-level definition names recorded by the World's source actions as strings. |
+
+### Situations and replay
+
+A Situation tracks a World and an action history rooted at an explicit
+starting point. Use it when you want to replay or join histories, rather than
+just inspect the lineage metadata of a World.
+
+| Lain operation | Meaning |
+| --- | --- |
+| `(initial-situation world)`, `(situation:initial world)` | Begin a new history at a World. |
+| `(world-of situation)`, `(situation:world situation)` | Read the current World. |
+| `(parent situation)`, `(situation:parent situation)` | Read the previous Situation, or the absence marker for the starting point. |
+| `(action situation)`, `(situation:action situation)` | Read the creating action, or the initial marker at the starting point. |
+| `(extend situation action)`, `(situation:child situation action)` | Settle an action in a descendant Situation. |
+| `(observe situation target)` | Observe a cell in the Situation's World. This is the `observe` binding used by World projects. |
+| `(possible? situation action)`, `(situation:possible? situation action)` | Check the action and current input preconditions without applying it. |
+| `(actions situation)`, `(situation:actions situation)` | Read actions from the starting point to the current Situation in execution order. |
+| `(replay situation path)`, `(situation:replay situation path)` | Apply an ordered action sequence from the supplied Situation and return its final descendant. |
+| `(situation:root-id situation)` | Read the World ID of the starting Situation. |
+| `(situation:failure? situation observation)` | Check that an observation of false or a contradiction still agrees with the current value and evidence. |
+| `(situation:join base left right [observations])` | Join two descendants of one Situation, replaying their action suffixes. Optional observations must remain current. |
+
+Joins reject incompatible actions or new contradictions. Equal tells to
+the same cell can coalesce. A checked observation must still agree with
+its value, evidence, and premise versions after the join. The result is
+the joined World or Situation on success, or the incompatibility marker.
+
+### Data helpers
+
+These helpers are installed with the World library. Use quoted field names
+for records. Use vectors for histories and collections of alternatives.
+
+| Lain operation | Meaning |
+| --- | --- |
+| `(data:record key value …)` | Build a World data record from field/value pairs. |
+| `(data:get record key)` | Read a field, or return the absence marker if the field is missing. |
+| `(data:vector values …)` | Collect values into a vector. |
+| `(data:add vector value)` | Append one value to a vector. |
+| `(data:count collection)` | Count elements or entries. |
+| `(data:empty? collection)` | Check whether a collection has any entries. |
+| `(data:first sequence)` | Read the first element. |
+| `(data:rest sequence)` | Return the remaining elements as a vector. |
+| `(data:reverse sequence)` | Return the elements in reverse order as a vector. |
+| `(data:equal? values …)` | Check whether the supplied values are equal. |
+
+### Clojure counterparts
+
+The following names are exported by `propagators.runtime.api`. The two
+interfaces use the same World and Situation data. Clojure action records
+and observation maps use EDN keyword fields.
+
+| Task | Clojure entry points |
+| --- | --- |
+| Snapshot and type checks | `(capture-world session)`, `world?`, `situation?` |
+| Build and test actions | `world-tell` builds a tell, `world-definition-action` builds a definition or rewrite, and `world-possible?` checks action preconditions |
+| Branch and inspect | `spawn-world`, `extend-world`, `observe-world`, `inspect-world` |
+| Evaluate and read history | `evaluate-world`, `world-lineage`, `world-diff`, `world-sources`, `world-bindings` |
+| Start, step, and replay a Situation | `initial-situation`, `extend-situation`, `replay-situation` |
+| Read Situation metadata | `situation-world`, `situation-parent`, `situation-action`, `situation-actions` |
+| Inspect or check a Situation | `observe-situation`, `situation-possible?`, `current-situation-observation?` |
+| Join descendants | `join-worlds`, `join-situations` |
+
+For graph inspection in a terminal project that enables World, use the
+[tracer library](reference/libraries.md#tracer) or the
+[terminal session controls](cli.md#session-expressions).
 
 Speculative propagation rejects new runtime boundary requests. Trusted host
 extensions can still execute host code. World snapshots support experiments

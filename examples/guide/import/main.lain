@@ -1,2 +1,11 @@
+(load-lain "visualizer.lain")
+
 (load-lain "math.lain")
-(|> (triple 14) console:out)
+
+(define tripled (triple 14))
+
+(|> tripled console:out)
+
+(|> (tracer:network tripled)
+    draw-network
+    console:out)

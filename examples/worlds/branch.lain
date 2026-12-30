@@ -1,26 +1,32 @@
-(define baseline)
+(define branch-scores
+  (network []
+    (let-cell [baseline delta]
+      (define score (+ baseline delta))
 
-(define delta)
+      (define root (world:current))
 
-(define score (+ baseline delta))
+      (define initial
+        (extend (initial-situation root)
+          (tell baseline 10)))
 
-(define root (world:current))
+      (define left (extend initial (tell delta 1)))
 
-(define initial
-  (extend (initial-situation root)
-    (tell baseline 10)))
+      (define right (extend initial (tell delta -2)))
 
-(define left (extend initial (tell delta 1)))
+      (define replayed
+        (replay (parent left)
+                (data:vector (action left))))
 
-(define right (extend initial (tell delta -2)))
+      (data:vector (data:get (observe left (cell:reference score)) 'value)
+                   (data:get (observe right (cell:reference score)) 'value)
+                   (data:get (observe replayed (cell:reference score)) 'value)
+                   (data:get (world:observe root (cell:reference delta)) 'status)
+                   (data:count (actions left))))))
 
-(define replayed
-  (replay (parent left)
-          (data:vector (action left))))
+(define summary (branch-scores))
 
-(|> (data:vector (data:get (observe left (cell:reference score)) :value)
-                 (data:get (observe right (cell:reference score)) :value)
-                 (data:get (observe replayed (cell:reference score)) :value)
-                 (data:get (world:observe root (cell:reference delta)) :status)
-                 (data:count (actions left)))
+(|> summary console:out)
+
+(|> (tracer:network summary)
+    (visualize)
     console:out)

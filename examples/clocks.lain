@@ -4,3 +4,9 @@
 
 (|> fast (event:substitute "let's all love lain") console:out)
 (|> slow (event:substitute "let's all love lain") console:out)
+
+(define clocks (list fast slow))
+
+(|> (tracer:network clocks)
+    (visualize)
+    console:out)

@@ -7,11 +7,16 @@
   (network [reading]
     (- ((slot 'capacity) reading) ((slot 'available) reading))))
 
-(|> tank
-    litres-used
+(define usage (litres-used tank))
+
+(|> usage
     (switch
      (network [used]
        (>= used 25)))
     (network [used]
       (str used " litres used"))
+    console:out)
+
+(|> (tracer:network usage)
+    (visualize)
     console:out)

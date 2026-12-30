@@ -5,25 +5,37 @@
     (-> (- total a) b)
     (list a b total)))
 
-(define missing-addend)
+(define infer-right
+  (network [left total]
+    (let-cell [right]
+      (relate-sum left right total)
+      right)))
 
-(relate-sum 2 missing-addend 5)
-(|> missing-addend console:out)
+(define infer-total
+  (network [left right]
+    (let-cell [total]
+      (relate-sum left right total)
+      total)))
 
-(define inferred-total)
+(define infer-left
+  (network [right total]
+    (let-cell [left]
+      (relate-sum left right total)
+      left)))
 
-(relate-sum 2 3 inferred-total)
-(|> inferred-total console:out)
+(define mirror
+  (network [right]
+    (let-cell [left]
+      (<-> left right)
+      left)))
 
-(define other-addend)
+(define answer (infer-right 2 5))
 
-(relate-sum other-addend 3 5)
-(|> other-addend console:out)
+(|> answer console:out)
+(|> (infer-total 2 3) console:out)
+(|> (infer-left 3 5) console:out)
+(|> (mirror 9) console:out)
 
-(define left)
-
-(define right)
-
-(<-> left right)
-(-> 9 right)
-(|> left console:out)
+(|> (tracer:network answer)
+    (visualize)
+    console:out)

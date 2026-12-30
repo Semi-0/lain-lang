@@ -4,6 +4,6 @@
 
 (define total (subtotal 7 6))
 
-(define graph ((tracer:roots modifier:with-values) total))
+(define graph (tracer:network total))
 
 (|> graph (visualize) console:out)

@@ -1,3 +1,8 @@
-(|> heartbeat
-    (event:substitute "live session extended")
+(define alert
+  (|> heartbeat (event:substitute "live session extended")))
+
+(|> alert console:out)
+
+(|> (tracer:network alert)
+    (visualize)
     console:out)

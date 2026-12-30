@@ -1,10 +1,15 @@
-(define enabled)
+(load-lain "visualizer.lain")
 
 (if enabled
   (load-lain "math.lain")
-  :skipped)
+  'skipped)
 
 (define answer (triple 14))
 
-(-> true enabled)
+(define enabled true)
+
 (|> answer console:out)
+
+(|> (tracer:network answer)
+    draw-network
+    console:out)
