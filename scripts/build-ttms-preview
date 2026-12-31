@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Package the committed TTMS sources, then run the extracted project.
 set -euo pipefail
+# Keep file modes stable across developer shells and clean VM builds.
+umask 022
 version=${1:?pass a preview version}
 [[ $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]] || exit 2
 out=$(realpath -m "${2:-dist}")

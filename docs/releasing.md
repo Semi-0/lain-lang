@@ -27,6 +27,12 @@ implementation changes and tests in their component repositories.
    repo commit, component pins, artifact hashes, and verification runs in the
    release notes.
 
+When building inside NixOS, unpack Temurin into a writable directory as
+the runtime workflow does. Passing a read-only Nix store directory directly
+to `release/build.sh` preserves its directory permissions in the staging
+area and prevents cleanup. The guest needs `programs.nix-ld.enable = true`
+to run the bundled Java executable.
+
 ## Distribution terms
 
 The independently implemented Lain code is MIT. The core archive should contain
