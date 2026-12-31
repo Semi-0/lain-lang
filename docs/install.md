@@ -40,22 +40,31 @@ The updater downloads and verifies the selected version before switching the
 executable link. Your project sources, `lain.edn`, and extension files stay in
 your project directory.
 
+If you saved the alpha.1 World example, update your copy too. Remove
+`:world true` from `lain.edn` and start the Lain file with
+`(load-lain "lain:world")`. The [updated file](../examples/worlds/rewrite.lain)
+can run on its own.
+
 Continue with [the first program](tutorial.md).
 
 ## Run a bundled example
 
-The installed archive includes a small example of choosing a definition and
-a TTMS counter. These commands work from any directory.
+The installed archive includes a hypothetical network, a TTMS counter
+and a World rewrite. These commands work from any directory.
 
 ```bash
 examples="$(dirname "$(readlink -f "$(command -v lain)")")/examples"
 lain run "$examples/choose.lain" </dev/null
 lain run "$examples/counter.lain" </dev/null
+lain run "$examples/worlds/rewrite.lain" </dev/null
 ```
 
 The first prints `15` and `[[shift ten 1]]`, in either order. The second prints
-`1`, `2` and `3` with revisions `0`, `1` and `2`. Omit `</dev/null` to
-continue in the live session. [Explore the source imports](../examples/README.md).
+`1`, `2` and `3` with revisions `0`, `1` and `2`. The last prints `[11 8 10]`.
+It [changes a rule in a child world](world-api.md#evaluate-a-candidate-definition)
+and checks that the original answer and baseline survive.
+Omit `</dev/null` to continue in the live session.
+[Explore the source imports](../examples/README.md).
 
 The separate TTMS source archive belongs to [alpha.1](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.1).
 In this version the counter imports `lain:ttms` directly.

@@ -1,7 +1,9 @@
 # Lain API reference
 
-Start with the [tutorial](../tutorial.md) for a first project. The terminal
-and Clojure host examples use the same [pinned preview source build](../../examples/README.md#run-from-source).
+Start with the [tutorial](../tutorial.md) for a first project. The
+[installed preview](../install.md) runs the Lain examples, including
+World rewrites and hypothesis search. The [Clojure examples](host.md#run-the-host-examples)
+use the same component revisions through the Clojure CLI.
 
 | Surface | Where it runs | Reference |
 | --- | --- | --- |

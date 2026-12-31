@@ -4,7 +4,7 @@ Run `lain help` in your terminal to see all commands without loading a
 project. Run `lain` to open a live session, then enter `(session:help)`
 to see the available controls.
 
-[Run from the pinned source build](../examples/README.md#run-from-source) · [Install and update](install.md)
+[Install and update](install.md) · [Run a bundled example](install.md#run-a-bundled-example) · [Optional source build](../examples/README.md#run-from-source)
 
 | Command | What it opens |
 | --- | --- |

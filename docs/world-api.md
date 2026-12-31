@@ -6,9 +6,12 @@ report a value, a pending or contradictory cell, and evidence supporting the
 result. A situation pairs a world with the action and parent that produced it.
 
 With the installed preview, use `(load-lain "lain:world")` in your file
-or at the `lain` prompt. The [rewrite example](#evaluate-a-candidate-definition)
-runs on its own with `lain run examples/worlds/rewrite.lain </dev/null`.
-Leave off the redirection to keep the session open after it prints.
+or at the `lain` prompt. The [bundled rewrite](install.md#run-a-bundled-example)
+prints `[11 8 10]` from any directory. From a checkout of this repository,
+run `lain run examples/worlds/rewrite.lain </dev/null` for the
+[version with a graph](#evaluate-a-candidate-definition). The graph and
+the answer can arrive in either order. Leave off the redirection to keep
+the session open after it prints.
 
 ## Clojure host API
 
