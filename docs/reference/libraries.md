@@ -204,6 +204,102 @@ Actual renderer output:
 
 [Renderer checkout and protocol](https://github.com/Semi-0/lain-renderer/tree/2bbe109bb467aabfd80c9d028f636b060613b595) · [Lain tracer and call graph output](inspection.md)
 
+### Compose views and share a selection
+
+The experimental visualizer in `datalog-research` composes declarations
+carried by Lain cells. A juxtaposed group is itself a declaration, so you can
+nest groups and publish the resulting view once. The equivalent painter
+composition pattern appears in section 2.2.4 of SICP. [SICP HTML edition](https://github.com/sarabander/sicp)
+
+| Operator | Result |
+| --- | --- |
+| `(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")` | Import the composition operators from a `.lain` file in the experimental compiler-2 session. Put this form before calls to those operators. [Import instructions](#import-the-composition-api) |
+| `(load-lain "../lain/examples/reference/compose-views.lain")` | Load a Lain program that uses the imported operators. The example publishes a selectable list and a linked detail view. |
+| `(juxtapose view-a view-b …)` | Group two or more views in argument order. A group can be passed as a child of another group. |
+| `(transpose collection :list)` | Present a collection declaration as list rows, retaining each entry’s identity, value reference, and source links. `:list` is the supported target. |
+| `(selectable collection selection)` | Publish the collection with a selection control. When the browser selects a row, the host updates `selection`. |
+| `(focus collection selection)` | Use the same selection cell to focus a dependent collection on the chosen entry. |
+| `(sources-of collection)` | Produce a collection of source references for the entries, following their recorded dependencies. |
+| `(strongest-of reference)` | Read the strongest current value from a reference. Use it with `map` to make a detail view. |
+| `(xr:io view)` | Publish the composed view to the experimental browser host. |
+| `superpose` | The current visualizer exports no overlay operator by this name. |
+
+In [the runnable example](../../examples/reference/compose-views.lain),
+`selectable` displays two rows. Clicking a row changes the shared `selection`
+cell, which updates the source values in the adjacent view.
+
+```lain
+(define selection (let-cell [port] port))
+(define values (map (network [item] (tracked+ item 1)) (list 2 3)))
+(define rows (transpose values :list))
+(define list-view (selectable rows selection))
+(define sources (sources-of (focus rows selection)))
+(define detail-view (map (network [ref] (strongest-of ref)) sources))
+(xr:io (juxtapose list-view detail-view))
+```
+
+#### Import the composition API
+
+Put `load-primitive-environment` at the top of your `.lain` file, before
+any calls to `juxtapose`, `transpose`, or the selection operators. The
+provided adapter exports the operators from the experimental visualizer.
+[Visualizer import adapter](../../examples/reference/visualizer_primitives.clj)
+
+```lain
+(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")
+```
+
+Start the session from the `datalog-research` checkout. Adjust `../lain`
+to your public Lain checkout. `load-primitive-environment` executes a trusted
+Clojure module. Use `load-lain` to load a Lain file that calls the operators
+after the import. For example, add this as the next form to run the example.
+[Pinned compiler-2 checkout](https://github.com/Semi-0/datalog-research/tree/60626932e98ebe4f2169de23ce054440c4c52ef1)
+
+```lain
+(load-lain "../lain/examples/reference/compose-views.lain")
+```
+
+If you own the Clojure host, you can install the bundles when creating the
+session instead. The demo runner uses these three bundles.
+
+```clojure
+(require '[propagators.compiler-2.runtime.session.file-loader :as loader]
+         '[propagators.experimental.visualization.extension :as views]
+         '[propagators.experimental.ttms-primitives :as ttms]
+         '[propagators.experimental.visualization.layered-primitives :as primitives])
+
+(loader/load-session-from-file "../lain/examples/reference/compose-views.lain"
+  {:extensions [views/ttms-extension ttms/session-extension primitives/ttms-extension]})
+```
+
+To open the interactive example, use the demo runner, which installs the
+extensions and starts the browser host. Adjust `../lain` to your public Lain
+checkout.
+
+```bash
+clojure -M -m examples.lain.visualization-combinators.demo \
+  ../lain/examples/reference/compose-views.lain 45668 127.0.0.1
+```
+
+Open [the relationships view](http://127.0.0.1:45668/relationships).
+
+#### Choose views in the dashboard
+
+In the standalone live dashboard, `dashboard-layout` selects panels and
+arranges them in rows. For example, put the network and value views side by
+side with a full-width timeline below. [Live dashboard layout](live-dashboard.md#declare-the-dashboard-layout-in-lain)
+
+```lain
+(define dashboard-layout
+  (list (list "topology" "value")
+        (list "timeline")))
+```
+
+The DDB Observatory has its own `view:beside`, `view:below`, and `view:tabs`
+operators for arranging trace views. Its `view:link` shares the current job
+and timeline position across panels. The DDB example shows how it builds
+the tabbed inspector. [Observatory layout example](https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/observatory/fixtures/layout.lain)
+
 ## Truth maintenance
 
 Premise updates carry epochs, so a newer update can change which conclusions
