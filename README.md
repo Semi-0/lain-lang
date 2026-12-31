@@ -135,10 +135,9 @@ Enter `(session:quit)` when you are done.
 
 How long is the list? That depends on how much of it you read.
 
-A Lain function is a **network that returns a cell**. You can connect
-that cell to another network while part of the answer is still missing.
-Here the first number is ready immediately. The rest of the list waits
-for a reader.
+A Lain function is a **network that returns a cell**. Here that cell
+holds a linked list. The first number is ready immediately. The rest
+of the list waits for a reader.
 
 Start a fresh `lain` session and paste these blocks in order. Everything
 here comes with the terminal.
@@ -148,15 +147,9 @@ here comes with the terminal.
 (define fibonacci
   (network [a b]
     (let-cell [more]
-      (let [xs (cons a more)]
-        (when ((slot 'requested) xs)
-          (-> (fibonacci b (+ a b)) more))
-        xs))))
-
-(define tail
-  (network [xs]
-    (p:slot 'requested true xs)
-    (cdr xs)))
+      (when more
+        (-> (fibonacci b (+ a b)) more))
+      (cons a more))))
 
 (define numbers (fibonacci 0 1))
 
@@ -167,19 +160,31 @@ here comes with the terminal.
 0
 ```
 
-`cons` joins the current number `a` to an open tail called `more`.
-`car` reads the number. Try `(car (cdr numbers))` at the prompt now.
-It says `<pending>` because `cdr` only reads the tail.
+`let-cell` creates an empty cell called `more`. `cons` pairs the first
+number `a` with that cell as its tail. `car` reads the number. Try
+`(cdr numbers)` at the prompt. The tail is still `<pending>`.
 
-Our `tail` network asks for the next pair. The [`p:slot` propagator](docs/language-guide.md#explicit-propagators)
-connects `true` to this pair’s `requested` slot. That wakes `when`, which
-builds the next pair from `b` and `a + b` and wires it to `more`. Each
-pair gets its own request.
+Now ask for the first number **in the tail**.
+
+<!-- lain: session=lazy-fibonacci -->
+```lain
+(|> numbers cdr car console:out)
+```
+
+```text
+1
+```
+
+That’s `(car (cdr numbers))` written as a pipeline. Asking for a head
+tells Lain the tail must be a pair. That’s enough to wake `when more`.
+The recursive call builds the next pair from `b` and `a + b`, and `->`
+connects it to the waiting tail.
 
 ### Read five numbers, then eight
 
-`show-first` formats a prefix for the console. It asks for another pair
-only when it needs another number.
+`show-first` formats a prefix for the console. When only one number
+remains to be printed, `car` is enough. For a longer prefix, it asks
+for the next head before passing the tail to the recursive call.
 
 <!-- lain: session=lazy-fibonacci -->
 ```lain
@@ -187,7 +192,8 @@ only when it needs another number.
   (network [n xs]
     (cond [(<= n 0) ""
            (= n 1) (car xs)
-           else (str (car xs) " " (show-first (- n 1) (tail xs)))])))
+           else (when (car (cdr xs))
+                  (str (car xs) " " (show-first (- n 1) (cdr xs))))])))
 
 (|> (show-first 5 numbers) console:out)
 
@@ -203,11 +209,11 @@ only when it needs another number.
 ```
 
 All three readers use the same `numbers`. The second grows the list by
-three pairs. The third reuses the start. Try `(car (cdr numbers))` again.
-Now it gives you `1`. The pairs you’ve requested stay in the network.
+three pairs. The third reuses the start. The pairs you’ve requested stay
+in the network.
 
-The network `tail` and the primitive `car` both return cells. You can
-use either in an expression, just as you can use a constraint. See how
+The network `show-first` and the primitive `car` both return cells. You
+can use either in an expression, just as you can use a constraint. See how
 [`constraint:+` finds a missing Fibonacci number](docs/language-guide.md#the-missing-fibonacci-number).
 
 ### See the readers share the list
@@ -227,62 +233,64 @@ The terminal prints the graph as EDN. The optional
 draws it in the console. Look for three `show-first` calls sharing the
 same `numbers` cell. This view hides the recursion inside each call.
 
-The drawing below comes from the file. If you also tried `(car (cdr numbers))`
-at the prompt, you’ll see those extra connections in your graph.
+The drawing below comes from the file. Extra expressions you try at the
+prompt add their own connections to the graph.
 
 <details>
 <summary>Full CLI drawing</summary>
 
 ```text
-+---+                     +------------+   +------------+
-| 1 |····+         +·····>| show-first |^·+| console:ou |
-+---+    |         |      +------------+| v|     t      |
-         |         |                    |  +------------+
-         |         |                    +··+
-         |         |                       |
-         |         |                       |
-         |         |                       |
-         |         |                       |
-         |    +---+|                       |                                 +------------+       +---+
-         |    | 5 ||                       |                                 | console:ou |      || 8 |
-         |    +---+                        |                              +·>|     t      |      |+---+
-         |                                 |                              |  +------------+      |
-         |                                 |                              |                      |
-         |                                 |                              |                      |
-         |                                 |                              |                      |
-         |                                 |                              |                      |
-         |                                 |                              |                      |
-         |                                 |                +------------+|                      |
-         |                                 |           +···>| show-first |<······················+
-         |                                 |           |    +------------+
-         |                                 |           |
-         |                                 |           |
-         |                                 |           |
-         |+-----------+                    |+---------+|
-     +···v| fibonacci |····················>| numbers |+·······················+
-     |    +-----------+                     +---------+                        |
-     |                                           |                             |
-     |                                           |                             |
-     |                                           |                             |
-     |                                           |                             |
-     |                                           +>                            |
-     |                                     +------------+                      |+-----+       +------------+
-     |                                    ^| show-first |                      v| car |······+| console:ou |
-     |                                    |+------------+                       +-----+      v|     t      |
-     |                                    |       |                                           +------------+
-     |                                    |       |
-     |                                    |       |
-     |                                    |       v
-+---+|                                    |+------------+
-| 0 ||                                    || console:ou |
-+---+                                     ||     t      |
-                                          |+------------+
-                                          |
-                                          |
-                                          |
-                              +---+       |
-                              | 3 |·······+
-                              +---+
+                                  +------------+                      +---+                                           +-----+
+                                  | console:ou |                +·····| 0 |                                     +····>| car |
+                                  |     t      |                |     +---+                                     |     +-----+
+                                  +------------+                |                                               |        ·+
+                                         ^                      |                                               |         |
+                                         |                      |                                               |         |
+                                         |                      |                                               |         |
+                                         |         +-----------+|                           +---+               |         |
+                                         |         | fibonacci |<···························| 1 |               |         |
+                                         |         +-----------+                            +---+               |         |
+                                         |               |                                                      |         |
+                                         |               |                                                      |         |
+                                         |               |                                                      |         |
+    +---+                         +------------+         |                                               +-----+|         |
+    | 8 |························>| show-first |<··+     |     +········································>| cdr ||         |
+    +---+                         +------------+   |     |     |                                         +-----+          |
+                                                   |     |     |                                                          |
+                                                   |     |     |                                                          |
+                                                   |     |     |                                                          |
+                                                   |     |     |                                                          |
+                                                   |     |     |                                                          |
+                                                   |     |     |                                                          |
+                                                   |     v     |                                                          v
+                                                   |+---------+|              +-----+                              +------------+
+                               +···················+| numbers |+·············>| car |··+                           | console:ou |
+                               |                    +---------+               +-----+  |                           |     t      |
+                               |                         |                             |                           +------------+
+                               |                         |                             |
+                               |                         |                             |
+                               |                         |                             |
+                               |                         |                             |
+                               |                         +>                            |
+                 +------------+|                   +------------+                      |
+              +··| show-first |v                  || show-first |^                     |
+              |  +------------+                   |+------------+|                     |
+              |         ^                         |              |                     |
+              |         |                         |              |                     |
+              |         |                         |              |                     |
+              |         |                         |              |                     |
+              |        ·+                         |              |                     |
++------------+|      +---+                        |              |                     |+------------+
+| console:ou ||      | 5 |                        |              |                     || console:ou |
+|     t      |v      +---+                        |              |                     v|     t      |
++------------+                                    |              |                      +------------+
+                                                  |              |
+                                                  |              |
+                                                  |              |
+                                  +------------+  |              |                          +---+
+                                  | console:ou |  |              +··························| 3 |
+                                  |     t      |<·+                                         +---+
+                                  +------------+
 ```
 
 </details>

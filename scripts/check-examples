@@ -24,7 +24,7 @@ EXPECTED = {
     "guide/fibonacci": ["0", "34"],
     "guide/import/main": ["42"], "guide/import/lazy": ["42"],
     "guide/late-binding": ["42"], "guide/lazy-binding": ["42"],
-    "guide/lazy-fibonacci": ["0", "0 1 1 2 3", "0 1 1 2 3 5 8 13", "0 1 1"],
+    "guide/lazy-fibonacci": ["0", "1", "0 1 1 2 3", "0 1 1 2 3 5 8 13", "0 1 1"],
     "guide/lexical-scope": ["6", "12", "34"],
     "guide/partial-sum": ["7", "12"], "guide/propagators": ["7", "12"],
     "guide/recursion": ["15"], "guide/reflection/main": [":propagator -> :cell, reciprocal: true"],

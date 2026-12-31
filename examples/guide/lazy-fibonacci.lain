@@ -1,25 +1,22 @@
 (define fibonacci
   (network [a b]
     (let-cell [more]
-      (let [xs (cons a more)]
-        (when ((slot 'requested) xs)
-          (-> (fibonacci b (+ a b)) more))
-        xs))))
-
-(define tail
-  (network [xs]
-    (p:slot 'requested true xs)
-    (cdr xs)))
+      (when more
+        (-> (fibonacci b (+ a b)) more))
+      (cons a more))))
 
 (define numbers (fibonacci 0 1))
 
 (|> numbers car console:out)
 
+(|> numbers cdr car console:out)
+
 (define show-first
   (network [n xs]
     (cond [(<= n 0) ""
            (= n 1) (car xs)
-           else (str (car xs) " " (show-first (- n 1) (tail xs)))])))
+           else (when (car (cdr xs))
+                  (str (car xs) " " (show-first (- n 1) (cdr xs))))])))
 
 (|> (show-first 5 numbers) console:out)
 
