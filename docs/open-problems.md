@@ -369,9 +369,11 @@ retained result and admitted new source in its own lexical child.
 reflective environment with defined authority. Specify how version
 history, World identity, and resource lifetimes behave under live edits.
 
-### Computation as data
+### Computation as Data
 
-Can an evolving computation itself become a first-class value?
+Lain starts from “Everything is a network.” Can an evolving computation itself
+become a first-class value? The [capability catalog](capabilities.md) records
+what has been implemented and verified.
 
 Lisp made it possible to manipulate code as data. What would it take to
 pass a running computation to another computation? The value might include
@@ -405,6 +407,48 @@ state, and the executable worlds it can inhabit?
   resource ownership, and logical time?
 - Can a computation keep its logical identity when the runtime
   [moves it out of memory](#transparent-network-hibernation-and-memory-reclamation)?
+
+#### What the implementations already represent
+
+| Mechanism | Data already available | Remaining boundary |
+|---|---|---|
+| Callable networks and retained compiler representations | Definitions, captured lexical bindings and application records are inspectable at their documented surfaces. | Applying a callable starts a computation. Its definition does not describe the active scheduler, pending work or effect authority. |
+| World snapshots and Situation actions | Settled values, active support, lineage and checked action histories can be observed and replayed. | Clocks and mutable external resources need a separate contract. The preview has Lain World operators, while the audited runtime default branch exposes its current World port through Clojure. |
+| One-time runners, explicit continuations and controlled execution | A one-time boundary can return an observation. Controlled runner experiments retain frames for cooperative pause, resume, back and fork. | A saved frame does not establish a portable representation for all continuations or for unfinished asynchronous effects. |
+| Frozen Net snapshots and executable relational facts | Topology, graph relationships, cells and supported rewrites can be checked and reconstructed. | Some functions, stored values and nested networks remain opaque host payloads. Graph reconstruction alone does not resume a running computation. |
+
+See the catalog entries for [reflection](capabilities.md#computational-reflection),
+[Worlds and runners](capabilities.md#worlds-and-computation-lifecycle) and
+[Net facts](capabilities.md#knowledge-systems-and-integration).
+Continuation reconstruction has scoped experiments. Its general contract
+remains open.
+
+Whatever interface emerges should build on the existing World, network, and
+continuation operations. Specify when computations may be composed, serialized
+or reconstructed, and which identities and effects survive those operations.
+Memory residency and garbage collection can remain implementation details when
+the restored computation preserves its observations, support and authority.
+
+#### Independent experiments
+
+1. **Pure replay.** Use the [preview World examples](world-api.md) and
+   the [current host capture and replay examples](https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/doc/world-api.md)
+   as baselines. Take a pure controlled-runner checkpoint before a transition.
+   Compare the original with a reconstructed copy. Require equal settled values,
+   pending inputs and support. State which fresh IDs may differ and how to map
+   them. Try a deliberately unresolved input as a negative control.
+2. **Computation as hypothesis.** Use the [finite hypotheses driver](../examples/hypotheses/README.md)
+   to compare two pure runner strategies with explicit behavioral predicates.
+   Branch the history before giving one strategy a new premise. Verify that only
+   conclusions using that premise change and that independent evidence survives.
+3. **Effects and ownership.** Extend a World fixture with a fake effect port and
+   a receipt ledger. Restore before and after the receipt. Acknowledged receipts
+   should replay without duplicating external actions, while ambiguous outcomes
+   stay explicit. A similar fixture can compare retained and reconstructed Nets
+   before investigating physical hibernation.
+
+Each experiment can stand alone. Record counterexamples and supported scopes
+in the catalog before proposing a wider interface.
 
 ### Program evolution as computation
 
