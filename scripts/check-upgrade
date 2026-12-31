@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Exercise the old launcher's updater in a temporary Linux user directory.
+# Exercise the old launcher's updater in a temporary home.
 set -euo pipefail
-assets=$(realpath "${1:?pass the staged assets directory}")
+assets=$(cd "${1:?pass the staged assets directory}" && pwd -P)
 cd "$(dirname "$0")/.."
 source scripts/preview.env
 export LAIN_RELEASE_BASE="file://$assets"
@@ -18,7 +18,7 @@ cp -R templates/session-extension "$home/project"
   lain update "$VERSION"
   test "$(lain version)" = "$VERSION"
   test "$(head -1 "$versions/$VERSION/BUILD-INFO")" = "$RUNTIME_SHA"
-  test "$(readlink -f "$(command -v lain)")" = "$versions/$VERSION/lain"
+  test "$(readlink "$(command -v lain)")" = "$versions/$VERSION/lain"
   lain help > "$home/help"
   lain --help | cmp - "$home/help"
   lain -h | cmp - "$home/help"
@@ -30,12 +30,21 @@ cp -R templates/session-extension "$home/project"
 diff -r templates/session-extension "$home/project"
 test "$("$versions/$PREVIOUS/lain" --version)" = "$PREVIOUS"
 
+if [[ $(uname -s) == Darwin ]]; then
+  # A fresh zsh login must find Lain without the test harness's PATH.
+  PATH=/usr/bin:/bin:/usr/sbin:/sbin ZDOTDIR="$HOME" /bin/zsh -lc 'lain version' | grep -Fx "$VERSION"
+  codesign --verify --strict "$versions/$VERSION/temurin.jre"
+  file "$versions/$VERSION/jre/bin/java" | grep -F arm64
+  test "$(grep -cF '# Lain executable path' "$HOME/.zprofile")" = 1
+  test "$(grep -cF '# Lain executable path' "$HOME/.zshrc")" = 1
+fi
+
 # A copied World example must finish without the checkout, a manifest or
 # a command on stdin. The original preview could stall before printing.
 cp examples/worlds/rewrite.lain "$home/rewrite.lain"
 (
   cd "$home"
-  timeout 60 lain run rewrite.lain </dev/null >rewrite.out || {
+  python3 -c 'import subprocess; subprocess.run(["lain", "run", "rewrite.lain"], timeout=60, check=True)' </dev/null >rewrite.out || {
     cat rewrite.out >&2
     echo 'Standalone World rewrite failed or exceeded 60 seconds' >&2
     exit 1

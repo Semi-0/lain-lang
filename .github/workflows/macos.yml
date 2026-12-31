@@ -1,0 +1,43 @@
+name: Test macOS installation
+on:
+  push:
+    branches: [main, 'ci/macos-*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple-silicon:
+    name: Install and upgrade on Apple silicon
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      STAGE: ${{ github.workspace }}/../lain-macos-stage
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Require native Apple silicon
+        run: test "$(uname -s):$(uname -m)" = Darwin:arm64
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: aarch64
+      - uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a # 13.8.0
+        with:
+          cli: 1.12.4.1618
+      - name: Build temporary Mac packages with the pinned JRE
+        run: scripts/stage-macos "$STAGE"
+      - name: Install and upgrade with system tools, then run a standalone World rewrite
+        run: |
+          unset JAVA_HOME JAVA_TOOL_OPTIONS
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin scripts/check-upgrade "$STAGE/assets"
+      - name: Run every public Lain file with the installed command
+        run: scripts/check-examples --assets "$STAGE/assets" --jobs 2

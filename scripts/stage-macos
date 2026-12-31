@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Stage test fixtures only. There are no published Mac downloads for these tags.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/preview.env
+test "$(uname -s):$(uname -m)" = Darwin:arm64
+mkdir "${1:?pass a new staging directory}"
+work=$(cd "$1" && pwd -P)
+mkdir "$work/jre" "$work/assets" "$work/home"
+file="OpenJDK17U-jre_aarch64_mac_hotspot_${TEMURIN_TAG#jdk-}.tar.gz"
+url="https://github.com/adoptium/temurin17-binaries/releases/download/${TEMURIN_TAG/+/%2B}"
+curl -fsSL --retry 3 "$url/${file/+/_}" -o "$work/jre.tar.gz"
+echo "$JRE_MACOS_AARCH64  $work/jre.tar.gz" | shasum -a 256 --check
+tar -xzf "$work/jre.tar.gz" --strip-components=1 -C "$work/jre"
+jre_home="$work/jre/Contents/Home"
+grep -Fx 'OS_ARCH="aarch64"' "$jre_home/release"
+grep -Fx 'OS_NAME="Darwin"' "$jre_home/release"
+
+git init -q "$work/runtime"
+git -C "$work/runtime" fetch --no-tags --depth=1 https://github.com/Semi-0/lain-runtime-clojure.git \
+  "$PREVIOUS_RUNTIME_SHA" "$RUNTIME_SHA" "$MACOS_PACKAGING_SHA"
+
+export HOME="$work/home"
+export JAVA_TOOL_OPTIONS="-Duser.home=$HOME -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1"
+unset CLJ_CONFIG CLJ_CACHE XDG_CACHE_HOME GITLIBS
+build() (
+  local version=$1 revision=$2
+  git -C "$work/runtime" worktree add --detach "$work/$version" "$revision"
+  cd "$work/$version"
+  test "$(git rev-parse HEAD)" = "$revision"
+  # Both published versions predate Darwin packaging. Keep each version's
+  # own launcher, sources and dependencies. Take only the two packaging scripts.
+  git restore --source="$MACOS_PACKAGING_SHA" -- release/build.sh release/install.sh
+  release/build.sh "$version" "$work/jre"
+  mv "target/release/$version" "$work/assets/"
+  cd "$work/assets/$version"
+  shasum -a 256 --check "lain-$version-macos-arm64.tar.gz.sha256"
+)
+build "$PREVIOUS" "$PREVIOUS_RUNTIME_SHA"
+build "$VERSION" "$RUNTIME_SHA"
