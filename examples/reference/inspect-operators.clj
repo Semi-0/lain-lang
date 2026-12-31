@@ -18,8 +18,9 @@
        (sort-by (juxt (comp str :operator) :status))
        vec))
 
-(let [session (lain/open-project {:file "examples/guide/late-binding.lain"})]
+(let [session (lain/open-project {})]
   (try
+    (runtime/extend-source! session {:source "(define answer (later 41))"})
     (doseq [name '[time:in tracer:high-level visualize later world:current]]
       (prn name (binding-status session name)))
     (prn (pending session))

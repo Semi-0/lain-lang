@@ -13,12 +13,12 @@ tests a Java extension, and runs the pinned runtime's build scripts. A
 NixOS guest with no system Java installs the earlier version and upgrades
 to the candidate. It checks project preservation, clock output, pause and
 resume, topology export, the REPL, and recovery from a corrupt update.
-The first preview uses a local `v0.1.0-alpha.0` fixture built from an
-earlier runtime commit. The Ubuntu test checks both revision IDs, the
-active launcher, the new help aliases and the original project files.
-It runs a project extension after the upgrade. The NixOS test also
-checks the new commands. For the next release, use the published preview
-as the older fixture.
+The previous fixture uses the published runtime revision pinned in
+`scripts/preview.env`. The Ubuntu test checks both revision IDs, help
+aliases and the original project files, then runs the extension again.
+The installed-file job executes the examples from outside the checkout,
+checks selected results and scans for missing calls. The NixOS test
+also runs a hypothetical network from the installation.
 
 The full infrastructure, compiler and runtime suites run against a fresh
 installation. Each repository supplies its pinned test runner and fixtures.
@@ -30,11 +30,11 @@ without nested KVM it runs directly in the Ubuntu runner VM with a fresh
 home directory. The installation and rebuild tests still run inside NixOS
 on both architectures.
 
-A separate guest rebuilds the terminal and the TTMS companion using the
-prefetched dependencies. The companion build runs both examples from
-the extracted archive and compares the archive byte for byte with the
-host build. Each architecture uploads only its candidate directory after
-all deployment checks pass. Check all three jobs before selecting artifacts.
+A separate guest rebuilds the terminal offline with the prefetched
+dependencies. It compares all unpacked files with the staged archive.
+Tar owner IDs and timestamps can differ. The two Linux jobs upload their
+candidate directories after the checks pass. Check all three jobs before
+selecting artifacts. TTMS now ships in the same terminal archive.
 
 To reproduce the deployment checks on Linux, use Git, Bash, GNU tools,
 curl, Java 21 with `JAVA_HOME` set, Clojure CLI 1.12.4.1618 and Nix.
@@ -44,6 +44,7 @@ The staging script builds the committed checkout at `HEAD`.
 stage="$(mktemp -d)/preview"
 scripts/stage-preview "$stage"
 scripts/check-upgrade "$stage/assets"
+scripts/check-examples --assets "$stage/assets" --jobs 2
 scripts/verify-preview "$stage" suite  # requires KVM
 scripts/verify-preview "$stage" install
 scripts/verify-preview "$stage" rebuild
@@ -110,19 +111,3 @@ before announcing it.
 
 See the [audited bundle inventory](distribution-inventory.md) for the released
 artifact versions, source references, and license evidence.
-
-## Stage the TTMS companion
-
-From the public repository at the release commit, use Bash, GNU tar,
-Git, Java 21 and Clojure CLI. The script packages an explicit set of
-committed source files and runs both examples from an extracted copy.
-It writes the archive and checksum only after both exit successfully.
-
-```bash
-scripts/build-ttms-preview v0.1.0-alpha.1 dist
-```
-
-Include `lain-ttms-v0.1.0-alpha.1.tar.gz` and the matching `.sha256` file
-with the terminal archives at publication. This project has its own
-[dependency pin](../examples/ttms/deps.edn). Its source archive excludes
-the JVM, dependency caches, compiler and runtime implementations.

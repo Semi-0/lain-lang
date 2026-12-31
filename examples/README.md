@@ -1,53 +1,66 @@
 # Run the examples
 
-Run these entries from the public checkout with the compiler and runtime
-builds described in the [API reference](../docs/reference/README.md). Every
-terminal project starts with the compiler basis, terminal combinators,
-console, clock, and trace libraries installed. The matching runtime
-provides these libraries when it opens either `lain run FILE` or `lain`.
+[Install the preview](../docs/install.md) or run `lain update v0.1.0-alpha.2`.
+From the root of this checkout, use **`lain run PATH`**. Every entry file
+imports the packages it needs. With `lain repl PATH` you can keep exploring
+and see the result of each expression you type. Use `(session:quit)` to
+leave. For a finite program in a script, redirect standard input from
+`/dev/null` to exit when the file finishes.
 
-| Entry files | Run |
-| --- | --- |
-| [First clock](hello.lain), [independent clocks](clocks.lain), [sample window](sample-window.lain), [inspection](inspection.lain) | `lain run examples/FILE.lain`. Enter `(session:quit)` to close the session. |
-| [Constraints](constraints.lain), [composition](composition.lain), [filtered readings](cold-readings.lain) | `lain run examples/FILE.lain` |
-| [Expressions](guide/expressions.lain), [recursion](guide/recursion.lain), [relations](guide/relations.lain), [structures](guide/structure.lain), [struct links](guide/struct-links.lain), [explicit propagators](guide/propagators.lain), [rendered inspection](guide/inspection.lain) | `lain run examples/guide/FILE.lain`. For a terminal drawing, put [Lain Renderer](https://github.com/Semi-0/lain-renderer) on `PATH`. |
-| [Snapshot reflection](guide/reflection/main.lain) | `lain run examples/guide/reflection/main.lain`. Its manifest loads the reflection primitives and the World library's cell reference operator. |
-| [Partial list sum](guide/partial-sum.lain) | Run `lain run examples/guide/partial-sum.lain`, then [supply the second reading](../docs/language-guide.md#sum-an-unfinished-list) in that session. |
-| [Late binding](guide/late-binding.lain), [lazy function selection](guide/lazy-binding.lain), [bidirectional truth maintenance](guide/bidirectional-ttms.lain) | Start with `lain run examples/guide/FILE.lain`. Then enter the relevant [late binding](../docs/reference/inspection.md#inspect-a-late-bound-call), [lazy binding](../docs/language-guide.md#bind-a-function-through-a-lazy-branch), or [premise update](../docs/language-guide.md#propagate-truth-maintained-values-in-both-directions) forms. |
-| [Alternatives](reference/alternatives.lain), [fare](reference/fare.lain), [trace snapshot](reference/trace-snapshot.lain), [water tank](reference/water-tank.lain) | `lain run examples/reference/FILE.lain` |
-| [Explicit import](guide/import/main.lain), [conditional import](guide/import/lazy.lain) | Enter `examples/guide/import`, then run `lain run main.lain` or `lain run lazy.lain`. Each entry loads the neighboring [math library](guide/import/math.lain) and [visualizer stage](guide/import/visualizer.lain). |
-| [Live project](live-project/main.lain) | `lain run examples/live-project/main.lain` starts the heartbeat. Follow [the project walkthrough](../docs/projects.md#load-another-source-file-during-a-session) to install its [alerts source](live-project/alerts.lain) into the running session. |
-| [Transitions as messages](guide/steps.lain) | Try [a sequence of Lain calls](../docs/reference/inspection.md#pass-a-transition-as-a-message) with `lain repl examples/guide/steps.lain`. For [one state cell and timestamped deliveries](../docs/data-structures.md#trigger-a-step-with-a-network), run `clojure -Srepro -M:counter` from `examples/ttms`. |
-| [Temporal inputs](reference/ttms-input.clj) | From `examples/ttms`, run `clojure -Srepro -M:inputs`. See [TTMS](../docs/data-structures.md#temporal-truth-maintenance). |
-| [World records](worlds/data.lain), [World branching](worlds/branch.lain), [World rewriting](worlds/rewrite.lain) | `lain run examples/worlds/FILE.lain` with the [pinned preview source build](#run-from-source). The included [manifest](worlds/lain.edn) loads the World and situation-calculus library. |
-| [Upstream structural DDB](hypotheses/upstream.lain) | Run `clojure -M:solve` from `examples/hypotheses`. Choose a chain of hypothetical networks that turns 5 into 41. |
-| [Extend a question](hypotheses/open.lain), [watch every answer](hypotheses/all.lain), [inspect counts](hypotheses/finite.lain) | In `examples/hypotheses`, use `clojure -M:solve FILE.lain` or [feed a live solver](hypotheses/README.md#give-lain-another-hypothesis) with `clojure -M:solve -`. |
-| [Full World trace](hypotheses/README.md#run-the-model) | In the same directory, run `clojure -M:trace model.lain` or use the project REPL to inspect the failures. |
-| [Mixed choices](hypotheses/README.md#choose-a-definition-and-an-input), [bounded search](hypotheses/README.md#limit-the-search-and-connect-an-answer-early), [Pythagorean triples](hypotheses/README.md#search-a-finite-domain) | Run the pinned situation solver and render its decisions to standalone HTML. |
-| [File-premise AMB search](file-premises/README.md) | Run the file selection and read its supported answer from the session receipt. |
-| [Session extension project](../templates/session-extension/main.lain) | `lain run templates/session-extension/main.lain`. Its [manifest](../templates/session-extension/lain.edn) loads both the Lain source library and the custom Clojure primitive. |
+```bash
+lain run examples/hypotheses/upstream.lain
+```
 
-Replace `FILE` with the linked filename without its `.lain` extension.
-The [host reference](../docs/reference/host.md#run-the-host-examples) has commands
-for the Clojure programs in `examples/reference`.
+You can also run `lain` and paste the contents of a file. Start in the
+file's directory when it uses relative imports or a project manifest.
+The [library guide](../docs/reference/libraries.md#load-a-library)
+lists built-ins and imports. To see the drawings below, put the optional
+[renderer](../docs/reference/inspection.md#load-a-visualization-helper)
+on `PATH`. Without it, `visualize` prints the graph as EDN.
 
-[Rendered CLI output for every example](rendered.md)
+| Try | Command | What to look for |
+| --- | --- | --- |
+| [A clock](hello.lain) | `lain run examples/hello.lain` | A greeting on each tick with the premise and timestamp |
+| [Two clocks](clocks.lain) | `lain run examples/clocks.lain` | Withdraw one premise and watch the other clock continue |
+| [A missing addend](constraints.lain) | `lain run examples/constraints.lain` | Propagation in reverse finds 3 |
+| [Tail recursion](guide/recursion.lain) | `lain run examples/guide/recursion.lain` | An accumulator reaches 15 |
+| [An unfinished list](guide/partial-sum.lain) | `lain run examples/guide/partial-sum.lain` | The first sum is 7, then the second reaches 12 |
+| [A late definition](guide/late-binding.lain) | `lain run examples/guide/late-binding.lain` | A waiting call wakes up and prints 42 |
+| [Sibling source files](guide/import/main.lain) | `lain run examples/guide/import/main.lain` | A local library supplies a network and another supplies its visualizer |
+| [Premises](guide/bidirectional-ttms.lain) | `lain run examples/guide/bidirectional-ttms.lain` | A second reading travels in the opposite direction |
+| [Timestamped inputs](guide/ttms-input.lain) | `lain run examples/guide/ttms-input.lain` | Two inputs select different `if` and `cond` branches |
+| [A network as a message](guide/ttms-commands.lain) | `lain run examples/guide/ttms-commands.lain` | Send a different step on each event |
+| [A triggered reducer](guide/ttms-counter.lain) | `lain run examples/guide/ttms-counter.lain` | A derived event changes a counter |
+| [Hypotheses](hypotheses/README.md) | `lain run examples/hypotheses/upstream.lain` | One chain turns 5 into 41 |
+| [Search tree](hypotheses/main.lain) | `lain run examples/hypotheses/main.lain` | Three proposals are pruned and one chain is verified |
+| [Choosing between files](file-premises/README.md) | `lain run examples/file-premises/main.lain` | See why one definition fails |
+| [World branching](worlds/branch.lain) | `lain run examples/worlds/branch.lain` | Branch and replay without changing the parent |
+| [World rewriting](worlds/rewrite.lain) | `lain run examples/worlds/rewrite.lain` | Compare two definitions with a baseline |
+| [Reflection](guide/reflection/main.lain) | `lain run examples/guide/reflection/main.lain` | Inspect both ends of a connection |
+| [Live project](live-project/main.lain) | `lain run examples/live-project/main.lain` | [Add a consumer](../docs/projects.md#load-another-source-file-during-a-session) to an active clock |
+| [Host extension](../templates/session-extension/main.lain) | `lain run templates/session-extension/main.lain` | Load a trusted Clojure bundle plus local Lain source |
+
+[Complete CLI drawings](rendered.md) · [Host API examples in Clojure](../docs/reference/host.md#run-the-host-examples)
+
+Individual libraries such as `steps.lain` and `math.lain` only define
+names. Running one by itself is quiet. Start a REPL with it or run the
+entry that uses it.
 
 ## Run from source
 
 As an alternative to the [installer](../docs/install.md), use Java and Clojure CLI to
 run the examples against the pinned preview runtime. Paste this Bash
-function into your shell. It runs from your current directory, including
-the import examples that resolve relative paths there.
+function into your shell. It starts the same terminal compiler as the installed command.
 
 ```bash
 lain() {
     clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
       {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-       :git/sha "990c8ca074c2bdd60316341ec9820c2b2da085af"}}}' \
+       :git/sha "f503506f2c79acc5943f1f7f6840cbe8b7a20e67"}}}' \
         -M -m propagators.runtime.cli "$@"
 }
 ```
 
-The runtime pin selects the matching compiler. World entry files enable
-their library through the adjacent `lain.edn`.
+The runtime pin selects the matching compiler and infrastructure. Package
+imports and project files work exactly as in the installed session. The
+launcher commands for installing another version require the installer.

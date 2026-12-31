@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.0-alpha.2 (research preview)
+
+- Run the examples with `lain run PATH` and continue interactively with
+  `lain repl PATH`. The installed compiler resolves lexical references in
+  a live frame, including calls waiting for definitions in a captured scope.
+- Import `lain:world`, `lain:ddb`, `lain:ttms` and `lain:reflection` using
+  `load-lain`. Files resolve sibling imports from their entry directory.
+- Use named hypothetical networks, finite domains, upstream choice and
+  situation-based search without a separate project compiler.
+- Inspect nested calls with `(session:undefined)`. Follow the answer,
+  selected premises and pruned or conflicting branches in the examples.
+- Keep conditional values responsive to both timestamped inputs. A wire
+  installed by a branch still persists when the condition changes.
+- Migrate World projects by replacing the old manifest flag with
+  `(load-lain "lain:world")` in the source. For the previous TTMS
+  companion, use `(load-lain "lain:ttms")` and `ttms:send`.
+- Run the public programs with the installed command in CI. Compare every
+  file in the offline VM rebuild with the staged distribution.
+
 ## v0.1.0-alpha.1 (research preview)
 
 Expect bugs and inconsistencies. Please include a minimal example in reports.
@@ -13,7 +32,7 @@ Expect bugs and inconsistencies. Please include a minimal example in reports.
 - Export topology as EDN for the standalone Lain Renderer.
 - Add a quickstart, a layered tutorial, and a Clojure extension template.
 - Enable the experimental World library in projects with `{:world true}`.
-- Include a separate [TTMS source project](examples/ttms/README.md) with
+- Include a separate [TTMS source project](https://github.com/Semi-0/lain/tree/v0.1.0-alpha.1/examples/ttms) with
   `ttms:init`, `ttms:scan`, numeric events and network-valued transitions.
 - Check documented programs in their declared runtime environments and
   [inspect unresolved operators](docs/projects.md#find-a-missing-import).

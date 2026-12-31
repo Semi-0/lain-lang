@@ -3,7 +3,7 @@
 Run `lain` to paste Lain forms into a live terminal session. The scheduler
 keeps producing ticks while you enter forms and commands. To open an entry
 file and retain the same interactive prompt, run `lain repl FILE`.
-[Clock quickstart](../README.md#open-a-live-session) · [Terminal CLI](cli.md)
+[Clock quickstart](../README.md#live-session) · [Terminal CLI](cli.md)
 
 ## Inspect a running network
 
@@ -77,8 +77,9 @@ Start `lain` and paste this source before adding a consumer. The label
 `heartbeat` identifies the same clock in both expressions.
 
 <!-- lain: session=heartbeat -->
+<!-- lain: project=examples/live-project -->
 ```lain
-(define heartbeat (time:in 1000))
+(load-lain "heartbeat.lain")
 
 (-> heartbeat (console:echo "heartbeat"))
 
@@ -189,9 +190,9 @@ Captured from `alerts.lain`.
 Copy [`examples/live-project`](../examples/live-project) into a fresh project
 directory. From that directory, run `lain run main.lain`. This is `main.lain`:
 
-<!-- lain: session=alerts -->
+<!-- lain: session=alerts project=examples/live-project -->
 ```lain
-(define heartbeat (time:in 1000))
+(load-lain "heartbeat.lain")
 
 (-> heartbeat (console:echo "heartbeat"))
 
@@ -206,10 +207,13 @@ While the terminal session is running, create `lain.edn` next to `main.lain`:
 {:sources ["alerts.lain"]}
 ```
 
-The example's `alerts.lain` connects another consumer to the existing clock:
+Both programs import the same `heartbeat.lain`. Extending the session adds
+a second consumer to the existing clock.
 
-<!-- lain: session=alerts -->
+<!-- lain: session=alerts project=examples/live-project -->
 ```lain
+(load-lain "heartbeat.lain")
+
 (define alert
   (|> heartbeat (event:substitute "live session extended")))
 
@@ -275,8 +279,8 @@ The original call already has its argument and its console connection.
 ```
 
 The empty vector means the scanner found no pending operators among the
-applications it inspected. It cannot certify every closure body or inactive
-branch. A pending input to an already defined operator can still leave the
+applications it inspected, including installed closure bodies and pipe
+stages. A body that has never been installed has no calls to inspect. A pending input to an already defined operator can still leave the
 answer open. Use `(session:calls 'triple)` to inspect the callable and
 `(session:topology 'answer)` to follow the wires to a pending input.
 
@@ -290,10 +294,11 @@ For a project with an entry file, list shared Lain declarations under
 `:sources` in `lain.edn`. The runtime loads them into the project session
 before the entry file. Use the manifest's `:extensions` field for Clojure
 factories and JARs. The [project template](../templates/session-extension/README.md)
-shows both mechanisms.
+imports ordinary Lain source explicitly and uses the manifest for its host bundle.
 
-For an explicit source import, run this example from
-`examples/guide/import`. `load-lain` resolves relative paths against the process working directory.
+Run `lain run examples/guide/import/main.lain`. `load-lain` resolves
+relative paths from the entry file’s directory. In a bare REPL, the
+current directory is the project root.
 The entry loads `math.lain` and the reusable graph display stage in
 [`visualizer.lain`](../examples/guide/import/visualizer.lain).
 

@@ -6,7 +6,7 @@
 > tooling and documentation. Interfaces may change between previews.
 > [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
 
-[Install on Linux](#install) · [Download v0.1.0-alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1) · [CLI guide](docs/cli.md)
+[Install on Linux](#install) · [Download v0.1.0-alpha.2](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.2) · [CLI guide](docs/cli.md)
 
 What if programming was less about telling a computer what to do next, and
 more about describing a world in which computation continuously takes place?
@@ -34,9 +34,27 @@ offer something different.
 Lain is an ongoing experiment. It is an invitation to explore what programming
 might become when we begin with a different set of computational assumptions.
 
-And of course, Let’s all love lain.
+And ofc, let’s all love lain.
 
 ## Quickstart
+
+### Install
+
+The preview bundles the compiler, runtime, libraries and Java for
+**Linux x86_64 and ARM64**. You need Bash, `curl`, `tar`, GNU coreutils and
+`flock`. On NixOS, [enable nix-ld](docs/install.md) first.
+
+```bash
+curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.2/install.sh
+echo '775748951f806125dea3e9aedb559a831deb2766e591ea919ce8eb48d3bfbde2  install.sh' | sha256sum -c - &&
+  bash install.sh v0.1.0-alpha.2
+export PATH="$HOME/.local/bin:$PATH"
+lain version
+lain help
+```
+
+Already have Lain? Run `lain update v0.1.0-alpha.2`. Your project stays
+in its own directory. [Install and update](docs/install.md)
 
 ### Give Lain a few hypotheses. Let her choose.
 
@@ -44,31 +62,25 @@ You know the input is **5**. You know the output is **41**.
 Somewhere in between, three little networks did the work.
 You remember two possible definitions for each one. Which ones fit?
 
-Try the [example](examples/hypotheses/upstream.lain) with Git, Java 21
-and the Clojure CLI. The first run downloads the pinned project dependencies.
+Start `lain` and paste the following forms, or save them as `choose.lain`
+and run `lain run choose.lain`. The first line loads the search library
+into this session. You can connect the question and its listeners before
+any of the candidate definitions exist.
 
-```bash
-git clone https://github.com/Semi-0/lain.git
-cd lain/examples/hypotheses
-clojure -M:solve
-```
-
-Build the chain, connect its output to the fact `41`, and attach the solver
-and the console. You can do all of that **before** defining `a`, `b`, or `c`.
-From the nested calls, Lain knows it needs one choice each for `a`, `b`
-and `c`. Each `hypo-net` is a **hypothetical network**, one possible
-definition.
-
-<!-- lain: runner=solve -->
 ```lain
+(load-lain "lain:ddb")
+
 (define result
   (c (b (a 5))))
 
 (<-> result 41)
 
-(ddb:solve result)
+(define report
+  (ddb:solve result))
 
-(console:out result)
+(|> report (slot 'value) console:out)
+
+(|> report (slot 'premises) console:out)
 
 (define a
   ((hypo-net 'plus-one) [x]
@@ -95,32 +107,23 @@ definition.
     (- x 4)))
 ```
 
-Lain stops at the first combination that works. The console prints the
-value and the evidence that supports it.
+Each `hypo-net` is a **hypothetical network**, one possible definition.
+The wire fixes the target. The two listeners print the verified result and
+the choices that support it. Their lines can arrive in either order.
 
 ```text
+[[a plus-ten 1] [b triple 1] [c minus-four 1]]
 41
-[[a plus-ten 1] [b triple 1] [c minus-four 1] [observation 41 1]]
-{:status :satisfied}
 ```
 
-Read the second line from left to right. Lain chose `plus-ten` for `a`,
-`triple` for `b`, and `minus-four` for `c`. That takes 5 to 15 to 45 to
-**41**, which agrees with your observation. The final number in each
-entry is its logical timestamp.
+Read left to right. Lain chose `plus-ten`, `triple` and `minus-four`.
+The final `1` on each premise is its revision. Follow the [whole chain](examples/hypotheses/README.md#log-the-whole-chain)
+from the answer back to the input, `[41 45 15 5]`.
 
-**Dependency-directed backtracking (DDB)** uses the reasons a choice
-failed to decide what to change. Here, `minus-one` would need 42 from
-`b`. None of the combinations of `a` and `b` can produce 42, so Lain
-can rule out that whole branch.
-
-To see the intermediate values from `c` back to the input, run
-`clojure -M:solve chain.lain`. The [console example](examples/hypotheses/README.md#log-the-whole-chain)
-prints `[41 45 15 5]` and the premises that explain it.
-
-You can also [give her a new hypothesis
-in a running session](examples/hypotheses/README.md#give-lain-another-hypothesis)
-or [ask for every answer](examples/hypotheses/README.md#watch-the-answer-list-grow).
+The [complete example](examples/hypotheses/upstream.lain) also draws the
+network. Try [a later hypothesis](examples/hypotheses/README.md#give-lain-another-hypothesis)
+or [watch the list of answers grow](examples/hypotheses/README.md#watch-the-answer-list-grow).
+Enter `(session:quit)` when you are done.
 
 ## The language at a glance
 
@@ -152,40 +155,22 @@ and the next sum appears.
 
 ## Live session
 
-Start in a fresh terminal outside the hypotheses project for the greeting
-and drawing below. The solver above has its own project dependencies.
-
-### Install
-
-The [first research preview](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1) bundles the compiler, runtime and Java for **Linux x86_64 and ARM64**.
-Use Bash, `curl`, `tar`, GNU coreutils and `flock`. On NixOS,
-[enable nix-ld](docs/install.md) first.
-
-```bash
-curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh
-bash install.sh v0.1.0-alpha.1
-export PATH="$HOME/.local/bin:$PATH"
-lain version
-lain help
-```
-
-Use `lain help` in your shell and `(session:help)` at the live prompt.
-[Install and update](docs/install.md) · [Run from source](examples/README.md#run-from-source)
-
-The first preview also includes a [TTMS source project](examples/ttms/README.md)
-for experiments with state updates. Run it from this checkout with Java 21
-and Clojure CLI. It has its own dependencies and runs separately from
-the terminal installer.
+The terminal already provides the clock, console, combinators and tracer.
+Use `(load-lain "lain:ttms")` for [state updates](examples/ttms/README.md),
+`(load-lain "lain:world")` for [worlds](docs/world-api.md) and
+`(load-lain "lain:reflection")` for [network snapshots](docs/projects.md).
+[Run any example](examples/README.md) with `lain run PATH`, or continue
+interactively with `lain repl PATH`.
 
 ### 1. Print to the console
 
-In a terminal, run:
+Start a live session.
 
 ```bash
 lain
 ```
 
-Paste these forms at the `lain>` prompt:
+Paste these forms at the `lain>` prompt.
 
 <!-- lain: session=greeting -->
 ```lain
@@ -195,7 +180,7 @@ Paste these forms at the `lain>` prompt:
     (console:echo "let's all love lain"))
 ```
 
-The clock prints the greeting, its logical timestamp, and its supporting premise:
+The clock prints the greeting, its logical timestamp, and its supporting premise.
 
 ```text
 let's all love lain
@@ -205,7 +190,7 @@ let's all love lain
 ### 2. Draw the network
 
 For a drawing, start `lain` with `lain-renderer` on `PATH`. After the
-greeting is running, paste this separately at the prompt:
+greeting is running, paste this separately at the prompt.
 [Renderer setup](docs/reference/inspection.md#load-a-visualization-helper)
 
 <!-- lain: session=greeting -->
@@ -260,7 +245,7 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Language and runtime tutorial](docs/tutorial.md)
 - [How to write Lain](docs/language-guide.md)
 - [Run the examples](examples/README.md)
-- [Turn a reading into a state update](docs/data-structures.md#turn-a-ttms-reading-into-a-state-update) with the [TTMS companion](examples/ttms/README.md)
+- [Turn a reading into a state update](docs/data-structures.md#turn-a-ttms-reading-into-a-state-update) with [versioned inputs](examples/ttms/README.md)
 - [Language, libraries, and host API reference](docs/reference/README.md)
 - [Load a library](docs/reference/libraries.md#load-a-library) or [find a missing import](docs/projects.md#find-a-missing-import)
 - [Inspection and project extensions](docs/projects.md)
@@ -289,9 +274,9 @@ Open your issue or pull request in the repository that owns the area:
 | --- | --- |
 | [lain](https://github.com/Semi-0/lain) | Public docs, tutorials, examples, project templates, and installation or release reports. |
 | [lain-compiler](https://github.com/Semi-0/lain-compiler) | Language syntax, the reader and its diagnostics, and lowering programs to propagator networks. |
-| [lain-runtime-clojure](https://github.com/Semi-0/lain-runtime-clojure) | The terminal CLI, live sessions, built-in project operators, Clojure extensions, the World API, and release build and installer code. |
+| [lain-runtime-clojure](https://github.com/Semi-0/lain-runtime-clojure) | The terminal CLI, live sessions, built-in project operators, Clojure extensions, DDB, the World API, and release build and installer code. |
 | [lain-infrastructure](https://github.com/Semi-0/lain-infrastructure) | Cells, propagators, the network runner, and truth-maintenance primitives. |
-| [datalog-research](https://github.com/Semi-0/datalog-research) and [Heuristic](https://github.com/Semi-0/heuristic) | Structural inference, upstream choice, and the World search driver. |
+| [datalog-research](https://github.com/Semi-0/datalog-research) and [Heuristic](https://github.com/Semi-0/heuristic) | Research experiments on structural inference and World search. The installed solver lives in the runtime. |
 | [lain-editor](https://github.com/Semi-0/lain-editor) | The editor interface, interactive inspection, and editor integration. |
 | [lain-renderer](https://github.com/Semi-0/lain-renderer) | The optional terminal graph renderer. Its standalone source release is in preparation. |
 

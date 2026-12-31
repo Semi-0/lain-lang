@@ -21,11 +21,21 @@ The [last-generation compiler](https://github.com/Semi-0/lain-lang-compiler)
 is a historical implementation. The compiler and runtime linked above govern
 this preview's syntax and behavior.
 
-The initial release focuses on terminal sessions and project-local extensions.
-Clojure hosts can also use experimental World snapshots and situations.
-The [World API guide](world-api.md) also covers the opt-in Lain library in
-the preview source build. Restart a session to load a changed extension.
-Treat captured trace and runtime inspection formats as experimental.
+Every terminal entry file uses the same compiler and a live lexical frame.
+A late name can resolve even after a call has installed its network. Nested
+calls see the nearest lexical binding. Pending names remain inspectable
+through their lookup paths.
+
+A source import extends the current session. The [World library](world-api.md)
+exposes immutable snapshots and situations. [Search](../examples/hypotheses/README.md)
+builds on it. The compiler lowers a named `hypo-net` to a network guarded by
+a shared choice input. The [Lain search program](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/ddb/search.lain)
+proposes alternatives and learns from conflicts. A finite relation can rule
+out choices early. Surviving proposals must still propagate in a child
+world. Only an accepted first answer reaches the live network.
+
+Restart a session to replace a changed host extension. Trace and runtime
+inspection formats remain experimental.
 
 See the [API reference](reference/README.md) for what the preview loads by
 default and what a project or host needs to provide.

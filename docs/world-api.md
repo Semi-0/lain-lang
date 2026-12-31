@@ -16,16 +16,18 @@ runnable example whose parent stays pending while the joined child derives
 
 ## Lain source API
 
-The Heuristic-derived Lain library is included in the pinned preview source
-build. Put `{:world true}` in `lain.edn` beside the entry file. The runtime
-samples `(world:current)` once after the project's initial declarations settle.
-Later forms can use that snapshot. Restart to capture a new one.
-[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/990c8ca074c2bdd60316341ec9820c2b2da085af/src/propagators/runtime/world)
+Import `lain:world` at the top of a file or in the REPL. The same
+library is included by `lain:ddb`. The first use of `(world:current)`
+requests a snapshot after the current group of declarations settles.
+Later forms share that root. Restart to capture a new one.
+
+[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/world)
 
 [Branch example](../examples/worlds/branch.lain)
 
-<!-- lain: runner=entry project=examples/worlds -->
 ```lain
+(load-lain "lain:world")
+
 (define branch-scores
   (network []
     (let-cell [baseline delta]
@@ -101,8 +103,9 @@ The origin's sum is still pending and the successful history has two actions.
 The [rewrite example](../examples/worlds/rewrite.lain) shows a definition,
 a revised candidate, and the original baseline.
 
-<!-- lain: runner=entry project=examples/worlds -->
 ```lain
+(load-lain "lain:world")
+
 (define baseline 10)
 
 (define root (world:current))

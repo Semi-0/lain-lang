@@ -5,10 +5,8 @@ Keep a `struct` while the reading is still arriving. When you need a
 report to pass to another computation, collect the values into a
 `data:record`. The two representations answer different questions.
 
-Use the [pinned terminal setup](../examples/README.md#run-from-source)
-from the public checkout. Start a fresh session for each section.
-The World project and the research TTMS example have their own launch
-instructions below.
+[Install the preview](install.md). Run each example in a fresh session.
+The package imports below work both in `.lain` files and at the prompt.
 
 | What you need | Representation | Where it runs |
 | --- | --- | --- |
@@ -18,9 +16,9 @@ instructions below.
 | A sequence with an unfinished tail | `cons`, `car`, `cdr`, `list` | Standard terminal |
 | A callable relationship | `network` | Standard terminal |
 | A reading justified by an active premise | `premise-input` | Distributed TMS in the terminal |
-| A finite record or ordered collection of values | `data:record`, `data:vector` | World project |
-| A network snapshot and a history of actions | World and Situation | World project |
-| A fact with a versioned set of supporting sources | A TTMS observation | Research environment |
+| A finite record or ordered collection of values | `data:record`, `data:vector` | `(load-lain "lain:world")` |
+| A network snapshot and a history of actions | World and Situation | `(load-lain "lain:world")` |
+| A fact with a versioned set of supporting sources | A TTMS observation | `(load-lain "lain:ttms")` |
 
 ## Numbers, Booleans and quote
 
@@ -127,12 +125,12 @@ in place of the whole-struct wire.
 
 ## Records, vectors and a fact constructor
 
-Run `lain run examples/worlds/data.lain`. Its [manifest](../examples/worlds/lain.edn)
-loads the World library. `reading-fact` is an ordinary Lain network
+Run `lain run examples/worlds/data.lain`. The first line loads the World library. `reading-fact` is an ordinary Lain network
 that gives one kind of fact a consistent shape.
 
-<!-- lain: runner=entry project=examples/worlds -->
 ```lain
+(load-lain "lain:world")
+
 (define reading-fact
   (network [station value]
     (data:record
@@ -173,8 +171,8 @@ of fact, a combination of choices justified by a contradiction.
 ## Putting a fact in a World
 
 A World holds a network snapshot. A Situation records a World together
-with its history of actions. In a project with `{:world true}` in
-`lain.edn`, the expression `(tell baseline 10)` constructs an action
+with its history of actions. After `(load-lain "lain:world")`,
+the expression `(tell baseline 10)` constructs an action
 for a target cell. `extend` applies that action to a Situation and
 returns a child. `observe` reads from that child.
 
@@ -213,23 +211,16 @@ its original epoch. [Bidirectional example](language-guide.md#propagate-truth-ma
 
 ## Temporal truth maintenance
 
-The research TTMS environment tracks the sources, timestamps and
-activity behind a value. The following [runnable host example](../examples/reference/ttms-input.clj)
-uses the [TTMS source project](../examples/ttms/README.md) included in the
-first preview. Run it from the public checkout.
+The temporal truth maintenance system (TTMS) associates a value with
+its supporting sources and revisions. The terminal prints the revision of
+a direct input and the supporting revisions of a derived value. A revision
+is a logical timestamp. It need not be a wall-clock time.
 
-```bash
-cd examples/ttms
-clojure -Srepro -M:inputs
-```
+Run `lain run examples/guide/ttms-input.lain`. The [example](../examples/guide/ttms-input.lain)
+updates one source at a time. Both `if` and `cond` depend on both sources.
 
-The [Lain program](../examples/guide/ttms-input.lain) imports the research
-library and initializes two independent sources. The host publishes the
-updates below to those sources. Both branches observe the same inputs.
-
-<!-- lain: runner=ttms-input -->
 ```lain
-(load-lain "../guide/ttms.lain")
+(load-lain "lain:ttms")
 
 (define a (ttms:init 2 1))
 
@@ -242,7 +233,24 @@ updates below to those sources. Both branches observe the same inputs.
   (cond [(< a b) 10
          (= a b) 15
          else 20]))
+
+(console:out largest)
+
+(console:out band)
+
+(ttms:send a 2 8)
+
+(ttms:send b 2 8)
+
+(ttms:send b 3 9)
+
+(ttms:send b 4 7)
+
+(ttms:send a 3 3)
 ```
+
+Watch how the selected values change. Two independent listeners may
+print in either order. The table pairs their values after each update.
 
 | Update | a | b | `if` | `cond` |
 | --- | ---: | ---: | ---: | ---: |
@@ -253,17 +261,11 @@ updates below to those sources. Both branches observe the same inputs.
 | Lower b | 8 | 7 | 8 | 20 |
 | Lower a | 3 | 7 | 7 | 10 |
 
-```text
-[5 8 8 9 8 7]
-[10 20 15 10 20 10]
-```
-
-[Regression tests](https://github.com/Semi-0/datalog-research/blob/5e12bc0a4187370031910adc7e6e915d8f6a728d/test/propagators/ttms_branching_test.clj)
-also withdraw and restore an input. A separate three-input test switches
-between two readings and checks that only the guard and the selected
-reading support the result. The terminal preview's distributed premises
-and timestamped events use different paths. The table applies to the
-research TTMS environment.
+At the last update, the largest value is `7` with support
+`[dependencies: a@3, b@4]`. If the selected branch is a literal, the
+guard still contributes evidence. The previous branch can remain installed,
+but its outputs no longer determine the current selected value.
+[Actual output and graph](../examples/rendered.md#conditional-ttms-inputs)
 
 ## What survives a branch change?
 
@@ -308,15 +310,13 @@ removing a relationship are distinct operations.
 
 ## Turn a TTMS reading into a state update
 
-Open [ttms-counter.lain](../examples/guide/ttms-counter.lain). The import
-belongs in the Lain program. The [library](../examples/guide/ttms.lain)
-loads [trusted Clojure primitives](../examples/reference/ttms-steps.clj)
-in the pinned research environment. The launcher supplies no extension
-bundle. Run from `examples/ttms` so the relative imports resolve.
+Run `lain run examples/guide/ttms-counter.lain`. The [counter](../examples/guide/ttms-counter.lain)
+starts at value 1, revision 7. A new reading of 3 supplies a delta of 6.
+The step is itself a network. It takes the previous value and the latest
+delta, then returns the next value.
 
-<!-- lain: runner=ttms -->
 ```lain
-(load-lain "../guide/ttms.lain")
+(load-lain "lain:ttms")
 
 (define reading (let-cell [port] port))
 
@@ -329,77 +329,91 @@ bundle. Run from `examples/ttms` so the relative imports resolve.
 (ttms:scan (* reading 2) accumulate counter)
 
 (define doubled (* counter 2))
+
+(console:out counter)
+
+(console:out doubled)
+
+(ttms:send reading 1 3)
+
+(ttms:send reading 2 3)
+
+(ttms:send reading 2 3)
+
+(ttms:send reading 1 3)
+
+(ttms:send reading 3 -2)
 ```
 
-`(ttms:init 1 7)` starts an ordinary TTMS source at value 1, revision 7.
-It waits for both arguments and takes their values once. The initial
-revision must be a nonnegative integer. The cell owns its support.
+| Reading revision | Reading | Counter | Doubled | Counter revision |
+| --- | ---: | ---: | ---: | ---: |
+| Initial | | 1 | 2 | 7 |
+| 1 | 3 | 7 | 14 | 8 |
+| 2 | 3 | 13 | 26 | 9 |
+| 2 again | 3 | 13 | 26 | 9 |
+| 1 again | 3 | 13 | 26 | 9 |
+| 3 | −2 | 9 | 18 | 10 |
 
-`(ttms:scan event step state)` connects an incoming TTMS value to a
-state cell initialized before wiring the scanner. An existing reading
-counts as the first event. Each new supported reading triggers one application
-of `step` to the previous state and the event payload. Here the network
-doubles the reading **before** the step. The first 3 contributes 6, so
-the counter becomes 7. A second 3 at a newer revision takes it to 13.
-The independent `doubled` consumer follows both updates.
-
-With Java 21 and Clojure CLI, run the [example driver](../examples/reference/triggered-steps.clj)
-from the public checkout. It sends readings 3, 3, 3, 3 and −2 at input
-revisions 1, 2, 2, 1 and 3. Each row begins with the initial state.
-
-```bash
-cd examples/ttms
-clojure -Srepro -M:counter
-```
-
-```text
-counter [1 7 13 13 13 9]
-doubled [2 14 26 26 26 18]
-revisions [7 8 9 9 9 10]
-```
-
-The counter advances its own revision once per accepted step. The repeated
-revision 2 and the stale revision 1 leave it unchanged. State updates
-can wake the scanner again. A separate cell records the input support
-already consumed, so waking up alone cannot rerun that step.
+Each accepted event advances the state's own revision once. The repeated
+revision 2 and the stale revision 1 leave it unchanged. A receipt cell
+remembers which input evidence was already consumed, so publishing the
+next state cannot trigger that same step again.
+[Console output and graph](../examples/rendered.md#triggered-reducer)
 
 ## Trigger a step with a network
 
-Suppose an input carries the transition itself. A step takes one argument,
-a snapshot of the previous state, and returns the next state. For instance,
-[these two Lain networks](../examples/guide/steps.lain) increment or double
-a number. You can [try them in the terminal](reference/inspection.md#pass-a-transition-as-a-message)
-without the research dependencies.
+Run `lain run examples/guide/ttms-commands.lain`. This time the message
+itself is a network. The file loads [steps.lain](../examples/guide/steps.lain)
+from its own directory. The supplied `ttms:apply-step` calls the incoming
+network on the previous state.
 
-The [same driver](#turn-a-ttms-reading-into-a-state-update) also runs
-[ttms-commands.lain](../examples/guide/ttms-commands.lain). The file imports
-the two networks and wires `(ttms:scan incoming ttms:apply-step counter)`.
-The library defines `ttms:apply-step` in Lain. It receives the previous
-state and an incoming network, then calls the network with that state.
+<!-- lain: project=examples/guide -->
+```lain
+(load-lain "lain:ttms")
 
-```text
-commands [1 2 4 4 5 5 6]
-revisions [0 1 2 2 3 3 4]
+(load-lain "steps.lain")
+
+(define incoming (let-cell [port] port))
+
+(define counter (ttms:init 1 0))
+
+(ttms:scan incoming ttms:apply-step counter)
+
+(console:out counter)
+
+(ttms:send incoming 1 advance)
+
+(ttms:send incoming 2 double-it)
+
+(ttms:send incoming 2 double-it)
+
+(ttms:send incoming 3 advance)
+
+(ttms:send incoming 1 advance)
+
+(ttms:send incoming 4 advance)
 ```
 
-| Received revision | Network | State | Reason |
-| --- | --- | ---: | --- |
-| 1 | `advance` | 2 | Apply to 1. |
-| 2 | `double-it` | 4 | Apply to 2. |
-| 2 | `double-it` | 4 | Retry of the same publication. |
-| 3 | `advance` | 5 | Apply to 4. |
-| 1 | `advance` | 5 | Replay of an older publication. |
-| 4 | `advance` | 6 | Same callable, new publication. |
+```text
+1
+ [source: counter, timestamp: 0]
+2
+ [source: counter, timestamp: 1]
+4
+ [source: counter, timestamp: 2]
+5
+ [source: counter, timestamp: 3]
+6
+ [source: counter, timestamp: 4]
+```
 
-The host supplies the external messages. The scan propagator applies each
-accepted transition in a temporary network and publishes the answer on
-the state cell. Its support records the state's current revision. It
-does not retain the full causal history of the steps. The example checks
-the values, revisions and unchanged set of permanent network node IDs.
+Revision 1 increments, revision 2 doubles, and revisions 3 and 4 increment.
+An old revision cannot replay an earlier step. Each accepted step runs in
+a temporary network. The state carries its latest revision, with no full
+history of the commands. [Complete drawing](../examples/rendered.md#network-messages)
 
-This prototype assumes one ordered source, one payload per revision and
-pure numeric transitions. A TTMS cell holds current information. It can
-skip intermediate revisions if a sender gets ahead of the consumer. Use
-an ordered log or queue if every delivery must be processed. Retractions,
-reordering, concurrent writers and recovery after a crash need a policy of
-their own. There is no built-in terminal operator for this experiment.
+This preview assumes one ordered source, a single payload per revision,
+and pure scalar transitions. Use nonnegative integer revisions. An input
+can skip intermediate revisions if a sender gets ahead of its consumer.
+If every delivery matters, use an ordered log or queue. Concurrent writers,
+crash recovery, and retraction of a past transition need separate policies.

@@ -19,7 +19,7 @@ request. The [release guide](docs/releasing.md) covers distribution changes.
 From the checkout root, use Python 3.9 or newer and Git to extract every
 fenced `lain` block in tracked Markdown. Pick a fresh output directory.
 This mode writes numbered source files and prints each file's document,
-first code line, runner, project, session and prerequisite.
+first code line, project and session.
 
 ```bash
 scripts/check-docs --extract ./extracted-lain
@@ -33,6 +33,7 @@ and Clojure CLI. The first run downloads the pinned dependencies.
 scripts/check-docs docs/projects.md
 scripts/check-docs
 python3 scripts/test-check-docs.py
+scripts/check-examples  # requires the installed version in scripts/preview.env
 ```
 
 Put imports of project libraries in the example's `.lain` source with
@@ -48,17 +49,20 @@ in the prose too.
 | --- | --- |
 | `<!-- lain: session=demo -->` | Use this on each part of a live example in one document. The checker scans after the last block so a later import can satisfy an earlier call. |
 | `<!-- lain: project=templates/session-extension -->` | Load this directory's manifest and run from this directory. |
-| `<!-- lain: runner=entry project=examples/worlds -->` | Load the first block as an entry file before the World snapshot is taken. |
-| `<!-- lain: runner=solve -->` | Use the live hypotheses project driver. Add `after=all.lain` for the final command of the enumeration example. |
-| `<!-- lain: runner=trace -->` | Run the finite World model with its trace driver. |
-| `<!-- lain: runner=ttms -->` or `<!-- lain: runner=ttms-input -->` | Check the TTMS counter or the two-input branching example with its research driver. |
-| `<!-- lain: runner=views -->` | Load the composition adapter and verify its two-view declaration in a headless research session. |
-| `<!-- lain: runner=amb -->` | Compare with the file-premise project's search expression and run its host. |
+
+The first block in each group runs as a file beside its project.
+Later blocks extend the same session. Use one annotation with both
+`session` and `project` if needed. The checker uses the pinned
+terminal runtime for every block. Put all package imports in the code.
 
 The [runtime scanner](docs/reference/host.md#inspect-operator-bindings)
-checks applied operators. The checker also inspects realized calls and pipe
-stages. Follow a reported location to the [library setup](docs/reference/libraries.md#load-a-library)
-and check the example in that session. An inactive branch may never install
-its calls. The research drivers use their own execution paths. A clean run
-does not verify printed output, every possible branch, or inline API
-signatures in prose. Compare changed transcripts with a real run.
+checks realized applications, including installed closure bodies and pipe
+stages. Enumeration leaves the live root unassigned. For that case the
+checker inspects a private copy under a verified assignment. Inactive
+branches may never install their calls.
+
+`scripts/check-examples` exercises `lain run` outside the checkout with a
+fresh home and a system-only search path. It checks files under `examples`
+and `templates`, selected answer lines, missing calls and graph output.
+When you add an example, include an assertion for its observable result.
+Compare documentation transcripts with a real run.

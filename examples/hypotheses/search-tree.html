@@ -1,1 +1,46 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lain · DDB search tree</title><style>body{font:16px/1.45 system-ui,sans-serif;color:#232523;background:#faf9f5;margin:2em auto;padding:0 1em;max-width:60em}h1{font:2.5em Georgia,serif;margin:0}ul{list-style:none;padding-left:1.5em;margin:0}li{position:relative;padding:.25em 0 .1em 1em;border-left:1px solid #999}li:before{content:'';position:absolute;left:0;top:1.2em;width:.8em;border-top:1px solid #999}.node{display:inline-block;background:white;border:1px solid #ccc;padding:.25em .6em;border-radius:.3em}small{text-transform:uppercase;letter-spacing:.05em}.answer{color:#176037}.conflict,.error{color:#9e3327}code{font-size:.87em}</style><main><h1>DDB search tree</h1><p>completed · 14 tells · 7 recoveries · 1 answer</p><b>Root situation</b><ul><li><span class="node"><b>a = plus-one</b> <small class="visited">visited</small></span><ul><li><span class="node"><b>b = double</b> <small class="visited">visited</small></span><ul><li><span class="node"><b>c = minus-one</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [11 41]<br><code>nogood {a = plus-one, b = double, c = minus-one}</code></span></li><li><span class="node"><b>c = minus-four</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [8 41]<br><code>nogood {a = plus-one, b = double, c = minus-four}</code></span></li></ul></li><li><span class="node"><b>b = triple</b> <small class="visited">visited</small></span><ul><li><span class="node"><b>c = minus-one</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [17 41]<br><code>nogood {a = plus-one, b = triple, c = minus-one}</code></span></li><li><span class="node"><b>c = minus-four</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [14 41]<br><code>nogood {a = plus-one, b = triple, c = minus-four}</code></span></li></ul></li></ul></li><li><span class="node"><b>a = plus-ten</b> <small class="visited">visited</small></span><ul><li><span class="node"><b>b = double</b> <small class="visited">visited</small></span><ul><li><span class="node"><b>c = minus-one</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [29 41]<br><code>nogood {a = plus-ten, b = double, c = minus-one}</code></span></li><li><span class="node"><b>c = minus-four</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [26 41]<br><code>nogood {a = plus-ten, b = double, c = minus-four}</code></span></li></ul></li><li><span class="node"><b>b = triple</b> <small class="visited">visited</small></span><ul><li><span class="node"><b>c = minus-one</b> <small class="conflict">conflict</small><br><code>(= result 41)</code> &rarr; false &middot; [44 41]<br><code>nogood {a = plus-ten, b = triple, c = minus-one}</code></span></li><li><span class="node"><b>c = minus-four</b> <small class="answer">answer</small></span></li></ul></li></ul></li></ul></main></html>
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lain · Which networks make 41?</title>
+<style>body{margin:0 auto;width:min(100%,1080px);background:#fdfcf9;font:16px/1.5 system-ui;color:#192535}section{overflow:auto}summary,pre{padding:8px 36px}summary{cursor:pointer}</style>
+<main><section><svg xmlns="http://www.w3.org/2000/svg" width="942" height="455" viewBox="0 0 942 455" role="img" aria-labelledby="title">
+<title id="title">Which networks make 41?</title>
+<rect width="942" height="455" fill="#fdfcf9"/>
+<text x="38" y="39" fill="#192535" font-family="DejaVu Sans" font-size="24" font-weight="700">Which networks make 41?</text>
+<text x="38" y="64" fill="#566574" font-family="DejaVu Sans Mono" font-size="13" font-weight="400">lain   /   main.lain   /   6 proposals</text>
+<path d="M 220,198.375 C 247,198.375 239,124 266,124" stroke="#bcbfbe" stroke-width="2.1" fill="none"/>
+<path d="M 220,198.375 C 247,198.375 239,272.75 266,272.75" stroke="#7296b8" stroke-width="2.1" fill="none"/>
+<path d="M 448,272.75 C 475,272.75 467,209 494,209" stroke="#bcbfbe" stroke-width="2.1" fill="none"/>
+<path d="M 448,272.75 C 475,272.75 467,336.5 494,336.5" stroke="#7296b8" stroke-width="2.1" fill="none"/>
+<path d="M 676,336.5 C 703,336.5 695,294 722,294" stroke="#bcbfbe" stroke-width="2.1" fill="none"/>
+<path d="M 676,336.5 C 703,336.5 695,379 722,379" stroke="#278463" stroke-width="2.1" fill="none"/>
+<rect x="38" y="166.375" width="182" height="64" rx="8" fill="#192535" stroke="#192535" stroke-width="1.25"/>
+<text x="50" y="194.375" fill="#eef6ff" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">start</text>
+<text x="50" y="214.375" fill="#eef6ff" font-family="DejaVu Sans" font-size="12" font-weight="500">parent world</text>
+<rect x="266" y="92" width="182" height="64" rx="8" fill="#f0efec" stroke="#bcbfbe" stroke-width="1.25"/>
+<text x="278" y="120" fill="#565f6a" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">a=plus-one</text>
+<text x="278" y="140" fill="#626b73" font-family="DejaVu Sans" font-size="12" font-weight="500">pruned</text>
+<rect x="266" y="240.75" width="182" height="64" rx="8" fill="#e9f1fb" stroke="#7296b8" stroke-width="1.25"/>
+<text x="278" y="268.75" fill="#234565" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">a=plus-ten</text>
+<text x="278" y="288.75" fill="#345e87" font-family="DejaVu Sans" font-size="12" font-weight="500">visit</text>
+<rect x="494" y="177" width="182" height="64" rx="8" fill="#f0efec" stroke="#bcbfbe" stroke-width="1.25"/>
+<text x="506" y="205" fill="#565f6a" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">b=double</text>
+<text x="506" y="225" fill="#626b73" font-family="DejaVu Sans" font-size="12" font-weight="500">pruned</text>
+<rect x="494" y="304.5" width="182" height="64" rx="8" fill="#e9f1fb" stroke="#7296b8" stroke-width="1.25"/>
+<text x="506" y="332.5" fill="#234565" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">b=triple</text>
+<text x="506" y="352.5" fill="#345e87" font-family="DejaVu Sans" font-size="12" font-weight="500">visit</text>
+<rect x="722" y="262" width="182" height="64" rx="8" fill="#f0efec" stroke="#bcbfbe" stroke-width="1.25"/>
+<text x="734" y="290" fill="#565f6a" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">c=minus-one</text>
+<text x="734" y="310" fill="#626b73" font-family="DejaVu Sans" font-size="12" font-weight="500">pruned</text>
+<rect x="722" y="347" width="182" height="64" rx="8" fill="#cef1e3" stroke="#278463" stroke-width="1.25"/>
+<text x="734" y="375" fill="#155a47" font-family="DejaVu Sans Mono" font-size="13" font-weight="600">c=minus-four</text>
+<text x="734" y="395" fill="#155a47" font-family="DejaVu Sans" font-size="12" font-weight="500">answer</text>
+</svg></section>
+<details><summary>Decision log · lain run examples/hypotheses/main.lain</summary>
+<pre>a=plus-one  pruned
+a=plus-ten  visit
+  b=double  pruned
+  b=triple  visit
+    c=minus-one  pruned
+    c=minus-four  answer</pre></details></main>
+</html>

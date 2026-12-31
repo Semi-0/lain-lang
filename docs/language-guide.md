@@ -656,7 +656,8 @@ inside a lazy branch waits until the branch is selected.
 
 ## Bind a function through a lazy branch
 
-Start `lain run examples/guide/lazy-binding.lain`. The conditional leaves
+Run `lain run examples/guide/lazy-binding.lain` for the complete example,
+or paste these blocks into a fresh `lain` session. The conditional leaves
 `strategy` open until `use-increment` receives information. The application
 is already connected to `strategy`.
 
@@ -832,24 +833,20 @@ content or attach support across a callable, see the
 
 ### Conditions and changing inputs
 
-In the [research TTMS session](data-structures.md#temporal-truth-maintenance),
-`if` and `cond` updated their results when either input to a comparison
-changed. The terminal preview uses a different evaluation path. In a
-test with timestamped events, changing a comparison from true to false
-made the scalar alternatives contradict. With distributed premises a
-previously chosen literal could remain visible. Check which environment
-you are using before relying on branch changes.
+The [two-input TTMS example](data-structures.md#temporal-truth-maintenance)
+changes either side of a comparison. `if` and `cond` publish the value
+of the current branch together with the evidence that selected it. This
+also works when a branch returns a constant.
 
-**A branch can install a lasting connection.** If the true branch installs
-`(-> source target)`, changing the guard to false does not remove that
-wire. The same holds for `<->` and for wires inside `cond`. A later value
-can still reach the target. In a TTMS session, keep the wire outside the
-branch when you want the condition to select only the value.
-[Run the wire experiment](data-structures.md#what-survives-a-branch-change)
+A wire is different. Once a branch installs `->` or `<->`, the connection
+can still deliver information after the guard changes. Keep long-lived
+wires outside the branch and let the guard select what travels through
+them. [Run the wire experiment](data-structures.md#what-survives-a-branch-change)
 
 ## Propagate truth-maintained values in both directions
 
-Start `lain run examples/guide/bidirectional-ttms.lain`. The two cells share
+Run `lain run examples/guide/bidirectional-ttms.lain` for the whole example,
+or enter the next two blocks in a new `lain` session. The two cells share
 information through a bidirectional connection.
 
 <!-- lain: session=premises -->
@@ -953,7 +950,7 @@ The wire `(<-> result 41)` constrains the chain. `(ddb:solve result)` asks
 which alternatives jointly support that observation. The first match
 settles the question. Use [`ddb:solve-all`](../examples/hypotheses/README.md#watch-the-answer-list-grow)
 to collect multiple answers. Run
-`clojure -M:solve` in `examples/hypotheses` to try it.
+`lain run examples/hypotheses/upstream.lain` from the checkout to try it.
 
 The upstream solver uses structural facts about possible inputs and outputs
 to rule out choices before creating child worlds. When a contradiction
@@ -964,23 +961,17 @@ caused the conflict, changing the vehicle color cannot repair it.
 
 ### Compare premise retraction
 
-The terminal preview provides premise-supported propagation and retraction.
-Heuristic and the companion research experiments build choice, learning, and
-repair operators on top of that. The companion experiments supply `amb`, `learn`, and `backtrack` through
-their research environment. The experimental World library provides explicit
-branches, observations, and replay for reasoning about candidate actions.
+Compare two ways to revisit an assumption. With
+[distributed truth maintenance](#propagate-truth-maintained-values-in-both-directions),
+withdrawing a premise changes the active support in the live network.
+With `(load-lain "lain:ddb")`, each search step can test a decision in
+an immutable child world and return to its parent.
 
-In the companion research checkout, this example tries two procedures against
-the same target. The first returns `6` and fails the requirement for `15`.
-The failure evidence identifies the active choice. Repair tries the second
-procedure, which returns `15`, and the driver reports `:decision 2` and the
-surviving support.
-
-```bash
-clojure -M -m examples.lain.amb.file-premise-selection
-```
-
-[World API](world-api.md) · [DDB research examples](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/propagators/doc/dependency-directed-backtracking.md)
+Run `lain run examples/file-premises/main.lain`. The [first definition](../examples/file-premises/one.lain)
+returns 6 and fails the requirement for 15. The conflict identifies the
+assumption `shift=one`. The [second definition](../examples/file-premises/ten.lain)
+returns 15 and the report supplies `[[shift ten 1]]`.
+[Choosing between source files](../examples/file-premises/README.md) · [World API](world-api.md)
 
 Continue with [inspection and rendering](reference/inspection.md) and
 [dependency-aware host extensions](reference/host.md#extend-dependency-tracking-and-cell-merge).

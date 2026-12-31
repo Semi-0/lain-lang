@@ -18,7 +18,7 @@ From the public checkout, use a Clojure CLI installation and Java. This pins
 the host runtime and lets it select its own compiler and infrastructure pins.
 
 ```bash
-preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "990c8ca074c2bdd60316341ec9820c2b2da085af"}}}'
+preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "f503506f2c79acc5943f1f7f6840cbe8b7a20e67"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/inspect-operators.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
@@ -41,7 +41,7 @@ clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
 - `dispatch-command` takes a request map with a keyword `:op`. It returns
   a result or error envelope. Command groups include cell reads, semantic
   traces, instance export/import, and client block operations. See the
-  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/src/propagators/runtime/session/commands.clj)
+  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/session/commands.clj)
   for that lower-level surface.
 
 [runtime-api.clj](../../examples/reference/runtime-api.clj) loads one form
@@ -95,12 +95,11 @@ application. For `world:current`, open a [World project](../world-api.md#lain-so
 ## Project extensions
 
 Copy the [session extension template](../../templates/session-extension/README.md)
-and run `lain run main.lain` inside the copy. Its manifest adds a Lain source
-and a Clojure-backed operator.
+and run `lain run main.lain` inside the copy. Its entry imports a Lain source with
+`(load-lain "src/messages.lain")`. The manifest installs the host operator.
 
 ```edn
-{:sources ["src/messages.lain"]
- :extensions [{:id :example/greeting
+{:extensions [{:id :example/greeting
                :script "greeting.clj"
                :factory example.greeting/bundle}]}
 ```
@@ -141,8 +140,8 @@ takes a reader form, `compile-program` takes a sequence of forms, and
 `compile-source` reads one form from a string. Their result contains the
 network, environment, installed propagator IDs, application metadata, result
 cell, and diagnostics. See the
-[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/doc/compiler-environment-api.md)
-and [infrastructure reference](https://github.com/Semi-0/lain-infrastructure/tree/a560530545393aa41887a07f5c3da8e3fa48bdd1/doc).
+[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/doc/compiler-environment-api.md)
+and [infrastructure reference](https://github.com/Semi-0/lain-infrastructure/tree/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/doc).
 
 ## Worlds and situations
 
@@ -186,7 +185,7 @@ inputs, then checks that replay preserves the resulting observation. It prints
           replayed (lain/observe-situation joined 'total)))
 ```
 
-See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/doc/world-api.md)
+See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/doc/world-api.md)
 for tell types, evidence, replay constraints, and checked join outcomes.
 
 
@@ -280,5 +279,5 @@ and a next state. Use `runner/run-network` for the normal driver. A host
 building its own driver can use the constructor to observe transitions
 or supply a task policy. Put dependency meaning in the values and merge
 policy so it is preserved regardless of the driver.
-[Merge implementation](https://github.com/Semi-0/lain-infrastructure/blob/a560530545393aa41887a07f5c3da8e3fa48bdd1/src/propagators/infra/cells/merge.clj) ·
-[Runner constructor](https://github.com/Semi-0/lain-infrastructure/blob/a560530545393aa41887a07f5c3da8e3fa48bdd1/src/propagators/infra/runner_constructor.clj)
+[Merge implementation](https://github.com/Semi-0/lain-infrastructure/blob/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/src/propagators/infra/cells/merge.clj) ·
+[Runner constructor](https://github.com/Semi-0/lain-infrastructure/blob/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/src/propagators/infra/runner_constructor.clj)

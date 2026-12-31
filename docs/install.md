@@ -9,13 +9,13 @@ On NixOS, enable `programs.nix-ld.enable = true;` for the bundled Java
 executable. The automated clean NixOS install test uses this setting.
 [Nix-ld setup](https://wiki.nixos.org/wiki/Nix-ld)
 
-Download the [installer](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh)
-from [v0.1.0-alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1). Run these commands in a new directory.
+Download the [installer](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.2/install.sh)
+from [v0.1.0-alpha.2](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.2). Run these commands in a new directory.
 
 ```bash
-curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh
-echo 'be9b89814e28b046da02308342ffa4a8681543ca2fc340963e9da90fee782cb8  install.sh' | sha256sum -c - &&
-  bash install.sh v0.1.0-alpha.1
+curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.2/install.sh
+echo '775748951f806125dea3e9aedb559a831deb2766e591ea919ce8eb48d3bfbde2  install.sh' | sha256sum -c - &&
+  bash install.sh v0.1.0-alpha.2
 export PATH="$HOME/.local/bin:$PATH"
 lain version
 lain help
@@ -29,11 +29,10 @@ above or a restart.
 
 ## Update
 
-Pass a published tag to `lain update`. The following selects the first
-preview. If that version is already installed, Lain reuses it.
+Pass a published tag to `lain update`. The following selects the preview that includes source imports. If that version is already installed, Lain reuses it.
 
 ```bash
-lain update v0.1.0-alpha.1
+lain update v0.1.0-alpha.2
 lain --version
 ```
 
@@ -43,24 +42,20 @@ your project directory.
 
 Continue with [the first program](tutorial.md).
 
-## TTMS companion
+## Run a bundled example
 
-The separate [source project](../examples/ttms/README.md) runs with
-Java 21, Git and Clojure CLI. It includes the library, two drivers and
-examples of event-driven state updates. From a public checkout, enter
-`examples/ttms` and run `clojure -Srepro -M:counter` or `clojure -Srepro -M:inputs`.
-
-Download `lain-ttms-v0.1.0-alpha.1.tar.gz`
-and its `.sha256` file from the same GitHub release. Verify both
-filenames before running these commands from the download directory.
+The installed archive includes a small example of choosing a definition and
+a TTMS counter. These commands work from any directory.
 
 ```bash
-sha256sum -c lain-ttms-v0.1.0-alpha.1.tar.gz.sha256
-tar -xzf lain-ttms-v0.1.0-alpha.1.tar.gz
-cd lain-ttms-v0.1.0-alpha.1/examples/ttms
-clojure -Srepro -M:counter
-clojure -Srepro -M:inputs
+examples="$(dirname "$(readlink -f "$(command -v lain)")")/examples"
+lain run "$examples/choose.lain" </dev/null
+lain run "$examples/counter.lain" </dev/null
 ```
 
-The first invocation fetches dependencies. The terminal installer and
-`lain update` leave this directory alone.
+The first prints `15` and `[[shift ten 1]]`, in either order. The second prints
+`1`, `2` and `3` with revisions `0`, `1` and `2`. Omit `</dev/null` to
+continue in the live session. [Explore the source imports](../examples/README.md).
+
+The separate TTMS source archive belongs to [alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1).
+In this version the counter imports `lain:ttms` directly.

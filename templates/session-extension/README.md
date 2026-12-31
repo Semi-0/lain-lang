@@ -15,6 +15,8 @@ The entry program reads the project label and calls the custom primitive:
 
 <!-- lain: project=templates/session-extension -->
 ```lain
+(load-lain "src/messages.lain")
+
 (define greeting (project:greet project-label))
 
 (|> greeting console:out)
@@ -59,7 +61,7 @@ Captured from `main.lain`.
 </details>
 
 - `main.lain` connects the custom primitive to the console.
-- `src/messages.lain` supplies a project binding through `:sources`.
+- `src/messages.lain` supplies a project binding through `load-lain`.
 - `greeting.clj` registers `project:greet` using the [Clojure session extension API](../../docs/reference/host.md#project-extensions).
 - `lain.edn` gives the factory symbol and project-relative script path.
 
@@ -88,8 +90,7 @@ jar --create --file lib/greeting.jar -C build/classes .
 Replace `lain.edn` with this manifest:
 
 ```clojure
-{:sources ["src/messages.lain"]
- :extensions [{:id :example/greeting
+{:extensions [{:id :example/greeting
                :script "greeting.clj"
                :factory example.greeting/bundle
                :jars ["lib/greeting.jar"]}]}

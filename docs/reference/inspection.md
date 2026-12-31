@@ -36,10 +36,9 @@ view. The [example gallery](../../examples/rendered.md) shows the full drawings.
 
 ## Inspect a frozen network snapshot
 
-The [reflection project](../../examples/guide/reflection/main.lain) loads the
-compiler's observation primitives through a [session extension](../../examples/guide/reflection/reflection.clj).
-Its [manifest](../../examples/guide/reflection/lain.edn) also enables the World
-library for `cell:reference`. The resulting node ID identifies the cell itself.
+The [reflection program](../../examples/guide/reflection/main.lain) imports
+`lain:world` for `cell:reference` and `lain:reflection` for the snapshot
+operators. A node ID identifies the cell itself.
 
 | Primitive | What it returns |
 | --- | --- |
@@ -52,8 +51,11 @@ Run `lain run examples/guide/reflection/main.lain`. The example follows one
 incoming edge from `total` to its producer. It then reads the producer's
 outgoing edge and checks that it reaches `total` again.
 
-<!-- lain: runner=entry project=examples/guide/reflection -->
 ```lain
+(load-lain "lain:world")
+
+(load-lain "lain:reflection")
+
 (define total (+ 7 5))
 
 (define inspect-producer
@@ -122,7 +124,7 @@ outgoing edge and checks that it reaches `total` again.
 You can implement a tracer on the same primitives by keeping a list of visited
 IDs and following `'node/inputs` or `'node/outputs` until the worklist is empty.
 Each snapshot describes topology at the time it was taken.
-[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/src/propagators/runtime/lain/network_trace.lain)
+[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/lain/network_trace.lain)
 
 ## Pass a transition as a message
 
@@ -155,8 +157,8 @@ Paste this expression into that session. It prints `5`. The inner call to
 
 Here the nesting gives the order. The
 [triggered TTMS experiment](../data-structures.md#trigger-a-step-with-a-network)
-sends the same networks one at a time to a single input. Its host supplies
-a snapshot of the machine state to each step. The terminal inspection
+sends the same networks one at a time to a single input. The reducer supplies
+the previous state to each step. The terminal inspection
 operator `network:once` supplies a snapshot of the whole graph instead.
 
 ## Retain a graph and replay it
@@ -405,7 +407,7 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `block`, `be:block`, and `%`, and low-level integration operators such as
 `block-at`, `be:block-at`, `be:event-block-at`, `instance`, `trace-target`,
 `runtime:list-text-events`, and `translate` belong to the
-[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/doc/live-runtime-surface.md).
+[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.
 
 ## Inspect a late-bound call
@@ -413,8 +415,9 @@ Their client and boundary behavior depends on the host's session setup.
 If the operator should come from another file, [check the live environment
 and load that file](../projects.md#find-a-missing-import).
 
-Start `lain run examples/guide/late-binding.lain`. The file installs an
-application whose callable, `later`, is still pending.
+Run `lain run examples/guide/late-binding.lain` for the complete example.
+To inspect the call before `later` arrives, start a fresh `lain` session
+and enter the next two blocks separately.
 
 <!-- lain: session=later -->
 ```lain
@@ -426,8 +429,9 @@ application whose callable, `later`, is still pending.
 Enter these expressions in the running session. The first
 `(session:undefined)` lists `later` as `:waiting-for-operator`. Defining
 `later` settles the original call and prints `42`. The next scan prints
-`[]`. The scanner checks the application records of submitted forms. Its
-coverage is limited for calls inside closure bodies and for inactive branches.
+`[]`. The scanner follows the realized application topology, including
+installed closure bodies and pipeline stages. Inactive branches and
+uncalled closures may have no applications to inspect.
 
 <!-- lain: session=later -->
 ```lain

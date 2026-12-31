@@ -72,7 +72,7 @@ def check(entry, lain, env, cwd):
     missing = set(EXPECTED.get(key, [])) - set(r.stdout.splitlines())
     if missing:
         return f"{name} missed {sorted(missing)}\n{r.stdout[:1500]}"
-    if "(visualize" in entry.read_text() and "{:nodes [{" not in r.stdout:
+    if re.search(r"\((tracer:|trace:observe)", entry.read_text()) and "{:nodes [{" not in r.stdout:
         return f"{name} missing topology\n{r.stdout[:1500]}"
     print(f"PASS {name}", flush=True)
 

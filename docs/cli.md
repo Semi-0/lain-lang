@@ -19,6 +19,13 @@ A bare session looks for `lain.edn` in the current directory. Opening a file
 looks for it alongside the file. The manifest can load Lain sources and
 host extensions before you start typing. [Project extensions](projects.md#extend-a-project)
 
+`(load-lain "math.lain")` looks beside the entry file. Relative paths in
+the same session continue to use that directory, including forms submitted
+later. A bare `lain` uses the current directory. Use `(load-lain "lain:world")`,
+`(load-lain "lain:ddb")`, `(load-lain "lain:ttms")` or
+`(load-lain "lain:reflection")` to install a bundled package once per session.
+[Import table](reference/libraries.md#load-a-library)
+
 ## 1. Print to the console
 
 Run `lain` and paste these forms. `lain>` awaits a new form, and `...>`
@@ -98,25 +105,42 @@ For the whole program's current semantic graph, enter `(session:topology)`.
 
 ## Search over competing definitions
 
-For the canonical upstream structural DDB example, run `clojure -M:solve`
-from `examples/hypotheses` with Java 21 and Clojure CLI. It reads
-[upstream.lain](../examples/hypotheses/upstream.lain). The project supplies
-the solver. A bare terminal session does not load it.
+From the checkout, run `lain run examples/hypotheses/upstream.lain`.
+For an interactive question, run `lain` and paste this complete program.
+It imports the bundled library and waits for a definition that fits.
 
-Use `clojure -M:solve -` for [a live question](../examples/hypotheses/README.md#give-lain-another-hypothesis).
-Start with the definition of the result, connect its constraint and
-attach the solver. The driver accepts multiline forms from standard
-input and exits on the first answer with `ddb:solve`.
-Use `clojure -M:solve all.lain` to watch the answer list grow. See the
-[DDB API](reference/libraries.md#dependency-directed-backtracking) for
-how to finish enumeration.
+```lain
+(load-lain "lain:ddb")
 
-For comparison, run `clojure -M:trace model.lain` in that directory for
-a full World trace, or `clojure -M:repl` to [inspect it interactively](../examples/hypotheses/README.md#solve-it-in-the-repl).
-The extension exports the
-Boolean cell named `goal` from the project's model. Enter `(ddb:solve goal)`
-to get a Lain struct. With the result bound to `report`, enter
-`(|> (ddb:tree report) console:out)` to draw the decision tree.
+(define apply-to
+  (network [transform x]
+    (transform x)))
+
+(define result
+  (apply-to (ddb:choice f) 5))
+
+(<-> result 15)
+
+(define report
+  (ddb:solve result))
+
+(|> report (slot 'value) console:out)
+
+(|> report (slot 'premises) console:out)
+
+(define f
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define f
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+```
+
+The result is `15`, supported by `[[f ten 1]]`. `(ddb:choice f)` passes
+the chosen network into another network. Try [a live question](../examples/hypotheses/README.md#give-lain-another-hypothesis)
+or [enumeration](../examples/hypotheses/README.md#watch-the-answer-list-grow).
+Both use the same [DDB library](reference/libraries.md#dependency-directed-backtracking).
 
 ## Session expressions
 

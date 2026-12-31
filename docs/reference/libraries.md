@@ -3,9 +3,8 @@
 The terminal loads the compiler basis, truth maintenance, the time and
 console libraries, combinators, and the tracer when it opens a session.
 `visualize` ships with the terminal. The optional renderer executable
-draws the graph that `visualize` sends to the console. The World library
-uses a project manifest. The dependency-directed backtracking library
-runs in the companion research checkout.
+draws the graph that `visualize` sends to the console. Files and live sessions can import
+World, hypothesis search, TTMS and network reflection with `load-lain`.
 
 | Library | What it provides |
 | --- | --- |
@@ -14,7 +13,7 @@ runs in the companion research checkout.
 | [Time](#time) | Wall-clock input with premise support |
 | [Console I/O and events](#console-io-and-events) | Print values, echo on input, and replace event payloads |
 | [Tracer](#tracer) | Capture graph views and choose their detail |
-| [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) | Inspect individual cells and propagators through a project extension |
+| [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) | Inspect individual cells and propagators with the reflection library |
 | [Visualizer and renderer](#visualizer-and-renderer) | Draw observed topology and render exported EDN |
 | [Truth maintenance](#truth-maintenance) | Attach, believe, and retract the premises supporting values |
 | [World API](../world-api.md#world-operations) | Branch, observe, rewrite, and replay isolated programs |
@@ -24,21 +23,20 @@ runs in the companion research checkout.
 
 ## Load a library
 
-Start with [the pinned terminal](../../examples/README.md#run-from-source).
+Start with [the installed terminal](../install.md).
 The project you open determines which names a call can use. Run the
 commands below from the public checkout unless a directory is specified.
 
 | If your code uses | How to load it |
 | --- | --- |
 | Arithmetic, lists, `p:slot`, `premise-input`, `premise-retract` | Start `lain`. Its standard environment supplies the compiler basis and distributed truth maintenance. |
-| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/src/propagators/runtime/terminal.lain). |
+| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/terminal.lain). |
 | `time:in`, `time:forever`, `event:substitute`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
 | `tracer:high-level`, `trace`, `visualize`, `observe` | Start `lain`. For drawings, add [the renderer](inspection.md#load-a-visualization-helper) to `PATH` before launch. |
-| `data:record`, `data:vector`, `world:current`, `tell`, `extend` | Put `{:world true}` in `lain.edn` beside your entry file. Try `lain run examples/worlds/branch.lain`. |
-| `network:once`, `neighbors`, `node-info` | Use `lain run examples/guide/reflection/main.lain`. Copy the [manifest](../../examples/guide/reflection/lain.edn) and [extension](../../examples/guide/reflection/reflection.clj) together to reuse these operators. |
-| `hypo-net`, live `ddb:solve` | From `examples/hypotheses`, run `clojure -M:solve -`. For an exported goal and `ddb:tree`, use [the project REPL](../../examples/hypotheses/README.md#solve-it-in-the-repl). |
-| `amb`, `learn`, `backtrack` in the file selection example | From `examples/file-premises`, run [`clojure -M run.clj`](../../examples/file-premises/README.md). |
-| `ttms:init`, `ttms:scan`, `ttms:apply-step` | In a research program run from `examples/ttms`, use `(load-lain "../guide/ttms.lain")`. See [the counter example](../data-structures.md#turn-a-ttms-reading-into-a-state-update). |
+| `data:record`, `data:vector`, `world:current`, `cell:reference`, `tell`, `extend` | `(load-lain "lain:world")`. Try `lain run examples/worlds/branch.lain`. |
+| `network:once`, `neighbors`, `node-info` | `(load-lain "lain:reflection")`. The [reflection example](../../examples/guide/reflection/main.lain) also imports `lain:world` for `cell:reference`. |
+| `hypo-net` with `ddb:solve`, `choose` or `ddb:tree` | `(load-lain "lain:ddb")`. This also installs World. Try [choosing between source files](../../examples/file-premises/README.md). |
+| `ttms:init`, `ttms:send`, `ttms:scan`, `ttms:apply-step` | `(load-lain "lain:ttms")`. See the [counter example](../data-structures.md#turn-a-ttms-reading-into-a-state-update). |
 | Your own Lain network | Call `(load-lain "examples/guide/import/math.lain")` for one file, or add `:sources` to [the project manifest](../projects.md#import-source-and-host-extensions). |
 | Your own Clojure primitive | Add a factory under `:extensions` in `lain.edn`. See [the independent project template](../../templates/session-extension/README.md). |
 
@@ -79,7 +77,7 @@ is a quoted symbol. An unquoted name resolves to a cell.
 
 Predicate operators accept an optional explicit output cell. For
 definitions, lexical cells, and lazy branches, see the [language guide](../language-guide.md).
-[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/src/propagators/compiler/compiler/basis.clj)
+[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/src/propagators/compiler/compiler/basis.clj)
 
 ## Combinators
 
@@ -206,86 +204,40 @@ Actual renderer output:
 
 ### Compose views and share a selection
 
-The experimental visualizer in `datalog-research` composes declarations
-carried by Lain cells. A juxtaposed group is itself a declaration, so you can
-nest groups and publish the resulting view once. The equivalent painter
-composition pattern appears in section 2.2.4 of SICP. [SICP HTML edition](https://github.com/sarabander/sicp)
+Start with [a small terminal view](../../examples/reference/compose-views.lain).
+Run `lain run examples/reference/compose-views.lain`. The tracer observes
+the cells behind `total`. A single reusable visualizer stage turns the
+trace into a display request. Both values and graph views use `console:out`.
 
-| Operator | Result |
-| --- | --- |
-| `(load-primitive-environment "../reference/visualizer_primitives.clj")` | Import the composition operators from a `.lain` file in the experimental compiler-2 session. Put this form before calls to those operators. [Import instructions](#import-the-composition-api) |
-| `(load-lain "../reference/compose-views.lain")` | Load a Lain program that uses the imported operators. The example publishes a selectable list and a linked detail view. |
-| `(juxtapose view-a view-b …)` | Group two or more views in argument order. A group can be passed as a child of another group. |
-| `(transpose collection :list)` | Present a collection declaration as list rows, retaining each entry’s identity, value reference, and source links. `:list` is the supported target. |
-| `(selectable collection selection)` | Publish the collection with a selection control. When the browser selects a row, the host updates `selection`. |
-| `(focus collection selection)` | Use the same selection cell to focus a dependent collection on the chosen entry. |
-| `(sources-of collection)` | Produce a collection of source references for the entries, following their recorded dependencies. |
-| `(strongest-of reference)` | Read the strongest current value from a reference. Use it with `map` to make a detail view. |
-| `(xr:io view)` | Publish the composed view to the experimental browser host. |
-| `superpose` | The current visualizer exports no overlay operator by this name. |
-
-In [the runnable example](../../examples/reference/compose-views.lain),
-`selectable` displays two rows. Clicking a row changes the shared `selection`
-cell, which updates the source values in the adjacent view.
-
-Run from `examples/ttms` in the public checkout to use the pinned research
-compiler. This example uses its experimental `:list` target. The terminal
-compiler has a different reader and library environment.
-
-<!-- lain: runner=views -->
 ```lain
-(load-primitive-environment "../reference/visualizer_primitives.clj")
+(define west 2)
 
-(define selection (let-cell [port] port))
-(define values (map (network [item] (tracked+ item 1)) (list 2 3)))
-(define rows (transpose values :list))
-(define list-view (selectable rows selection))
-(define sources (sources-of (focus rows selection)))
-(define detail-view (map (network [ref] (strongest-of ref)) sources))
-(define dashboard (juxtapose list-view detail-view))
-(xr:io dashboard)
+(define east 3)
+
+(define total (+ west east))
+
+(define focused (tracer:high-level total))
+
+(define draw (visualize))
+
+(|> total console:out)
+
+(|> focused draw console:out)
 ```
+
+The result is `5` followed by the network. For another view, call
+`(session:topology 'west)` at the prompt. The terminal prints the
+connected graph. Sharing a selection between graphical panels requires
+the separate [dashboard](live-dashboard.md).
+[Full CLI drawing](../../examples/rendered.md#composing-views)
 
 #### Import the composition API
 
-Put `load-primitive-environment` at the top of your `.lain` file, before
-any calls to `juxtapose`, `transpose`, or the selection operators. The
-provided adapter exports the operators from the experimental visualizer.
-[Visualizer import adapter](../../examples/reference/visualizer_primitives.clj)
-
-From `examples/ttms`, load the adapter and the file into one research
-session. Only load trusted modules. The headless check verifies the
-two-child view declaration. Browser interaction needs the demo host below.
-
-<!-- lain: runner=views -->
-```lain
-(load-primitive-environment "../reference/visualizer_primitives.clj")
-(load-lain "../reference/compose-views.lain")
-```
-
-If you own the Clojure host, you can install the bundles when creating the
-session instead. The demo runner uses these three bundles.
-
-```clojure
-(require '[propagators.compiler-2.runtime.session.file-loader :as loader]
-         '[propagators.experimental.visualization.extension :as views]
-         '[propagators.experimental.ttms-primitives :as ttms]
-         '[propagators.experimental.visualization.layered-primitives :as primitives])
-
-(loader/load-session-from-file "../lain/examples/reference/compose-views.lain"
-  {:extensions [views/ttms-extension ttms/session-extension primitives/ttms-extension]})
-```
-
-To open the interactive example, start in the [research checkout](https://github.com/Semi-0/datalog-research/tree/60626932e98ebe4f2169de23ce054440c4c52ef1). Use the demo runner, which installs the
-extensions and starts the browser host. Adjust `../lain` to your public Lain
-checkout.
-
-```bash
-clojure -M -m examples.lain.visualization-combinators.demo \
-  ../lain/examples/reference/compose-views.lain 45668 127.0.0.1
-```
-
-Open [the relationships view](http://127.0.0.1:45668/relationships).
+The installed terminal supplies `compose`, `|>`, `visualize` and
+`tracer:high-level` on startup. A project can name its preferred settings
+in a [small source file](../../examples/guide/import/visualizer.lain) and
+use `(load-lain "visualizer.lain")` to share the stage between programs.
+[Example with imports](../projects.md#import-source-and-host-extensions)
 
 #### Choose views in the dashboard
 
@@ -334,8 +286,7 @@ evidence. [Dependency timeline example](../../examples/reference/live-dependency
 Run the publisher with `adjusted` as the cell binding and `diagram` as the
 trace binding, then open the web dashboard. Point the publisher at
 `live-dependency-dashboard.lain` in the setup command. The standalone renderer
-uses the `dashboard-layout` panel names. The experimental declarations above
-are consumed by the relationships browser host.
+uses the `dashboard-layout` panel names.
 [Publisher and dashboard setup](live-dashboard.md#run-a-live-example)
 
 The DDB Observatory has its own `view:beside`, `view:below`, and `view:tabs`
@@ -427,119 +378,79 @@ terminal session to see both epochs in the output.
 
 See [alternative readings and retraction](language.md#premises-and-retraction)
 and [bidirectional truth maintenance](../language-guide.md#propagate-truth-maintained-values-in-both-directions)
-for executable examples. File-scoped truth-maintenance policies and
-provenance-aware search have a separate research environment.
+for executable examples. For search over competing definitions, import `lain:ddb`.
+See [choosing between source files](../../examples/file-premises/README.md).
+
+## Versioned inputs and reducers
+
+Use `(load-lain "lain:ttms")` for the temporal truth maintenance system.
+The standard premise operators above manage belief in assertions. TTMS
+associates events with source revisions.
+
+| Expression | Effect |
+| --- | --- |
+| `(ttms:init value revision)` | Create a source with an initial value and a nonnegative integer revision. |
+| `(ttms:send input revision value)` | Publish an event to a source. The value can itself be a callable network. |
+| `(ttms:scan event step state)` | On new supporting evidence, apply `step` to the previous state and the incoming value. Publish the result on the initialized state cell at its next revision. |
+| `(ttms:apply-step previous step)` | Apply an incoming network to the last snapshot. Pass `ttms:apply-step` as the second argument of `ttms:scan` for a stream of commands. |
+
+[Change a condition](../data-structures.md#temporal-truth-maintenance) ·
+[Reduce events](../data-structures.md#turn-a-ttms-reading-into-a-state-update) ·
+[Send a network](../data-structures.md#trigger-a-step-with-a-network)
 
 ## Dependency-directed backtracking
 
-The [canonical upstream structural DDB example](../../examples/hypotheses/README.md#upstream-structural-facts)
-uses `clojure -M:solve` from `examples/hypotheses`. In this project,
-`hypo-net` labels an alternative definition. Connect a named result to its
-observed value with `(<-> result 41)` and pass the cell to `(ddb:solve result)`.
-Declare constraints before solving. Other constraints remain active.
+Import `(load-lain "lain:ddb")` in your file or at the prompt. The
+compiler understands hypothetical definitions. The library adds search
+and imports World. The [upstream example](../../examples/hypotheses/README.md#upstream-structural-facts)
+builds the question before defining its candidates. **A nogood** records
+a set of choices sufficient to explain a failure under this question's
+constraints. The solver can skip another branch containing the same set.
 
-| Form | Meaning in the hypotheses project |
+| Expression | What it does |
 | --- | --- |
-| `(ddb:open a b c)` | Optional first form. Give the complete list of families in the desired order, including any unused family. |
-| `(ddb:choice f)` | Mark a [particular argument](../../examples/hypotheses/README.md#choose-one-argument) as a hypothetical network in a live question. |
-| `(ddb:solve result)` | Find one witness at the named wired cell. In an open question, continue in the winning World. |
-| `(console:out result)` | Print the supported observation and premise labels after a witness succeeds. Use `(console:out a)` for the chosen callable. |
-| `(ddb:solve-all result)` | Collect independent answers. Wire `(p:slot 'answers report)` to the console to observe changes. |
-| `(ddb:close result)` | Declare that no more hypotheses will arrive for this question. |
+| `(define f ((hypo-net 'ten) [x] (+ x 10)))` | Add a candidate to `f` with premise label `ten`. Give each definition of one family a distinct label and the same arity. Calls share the choice. |
+| `(domain x (list 1 2 3))` | Declare a finite set of alternatives. The input can also be a `data:vector` or an inclusive `(range lo hi)`. |
+| `(choose x)` | Put choice at the input cell. With a constraint such as `(<-> (+ x y) 4)`, the first `choose` returns the report for the coordinated search. |
+| `(choose x data:reverse)` | Reorder the local domain with a network. The output must be a permutation of the input vector. |
+| `(ddb:choice f)` | Pass the selected definition as an argument to [a higher-order network](../../examples/hypotheses/README.md#choose-one-argument). |
+| `(require predicate)` | Require the predicate to become true. A wire to a fixed observation is often clearer. |
+| `(ddb:solve result)` | Check `result` against its wired observation, or require a Boolean goal to be true. Commit the first verified assignment and return a report. A miss can wait for more definitions. |
+| `(ddb:solve-all result)` | Report the verified assignments without committing one to the live input cells. More definitions can update the answer set. |
+| `(ddb:solve goal 1)` | Inspect a bounded search. The positive integer limits child-world proposals. A budgeted search can stop with `branch-limit` and a partial answer list. |
+| `(ddb:open g f)` | Optionally put these families first, in this order, including a family the goal never calls. Ordinary examples omit it. |
+| `(ddb:close result)` | Request a final verdict for the current alternatives. A fully checked failure can now report `unsatisfiable`. A still-missing input can remain pending. |
+| `(ddb:tree report)` | Render the sequence of visits, pruned proposals, conflicts and answers as a string. |
+| `(ddb:explain report)` | Render the learned conflicts with their supporting choices, observed values and expectation. A proposal excluded by a structural fact need never cause a live contradiction. |
 
-In a live question the driver looks for direct calls to unknown names in
-the definitions before the solve. It visits arguments first, in source
-order, and reserves each family once. Known primitives and ordinary
-definitions, even later ones in that block, are excluded. Check spelling
-if a question unexpectedly waits for another family.
+A report is a Lain `struct`. Use `(|> report (slot 'premises) console:out)`
+to see which hypotheses won. Connect the reader before or after the
+report arrives. A first-answer query keeps its report pending while it
+waits for a witness or an explicit close.
 
-For a network passed as an argument, use `(apply-to (ddb:choice f) 5)`.
-The marker belongs in the outer expression. The driver skips quoted data
-and the bodies of `network`, `let` and `let-cell`. If a family is only
-called inside such a body, list it in `ddb:open`. An explicit list replaces
-inference and must include every marked family. An unused family still
-needs an alternative. The set of families is fixed when the solver starts.
-
-Use standard input or include a console listener after solving in a file
-for the live examples. A file with an explicit opening also runs live.
-Plain finite models retain their own domain declarations.
-
-`ddb:solve` stops at the first answer. You only need `ddb:close` when you
-want a final verdict on the available choices. It runs a full search.
-If no combination works, the status is `:unsatisfiable`. If `ddb:solve-all`
-found answers, the status is `:completed`. Ending the input alone leaves
-an unresolved question open.
-
-For example, after entering the [answer list example](../../examples/hypotheses/README.md#watch-the-answer-list-grow)
-in a live session, finish enumeration with this form.
-
-<!-- lain: runner=solve after=all.lain -->
-```lain
-(ddb:close result)
-```
-
-```text
-{:status :completed}
-```
-
-[Extend a running question](../../examples/hypotheses/README.md#give-lain-another-hypothesis) ·
-[Inspect a finite search](../../examples/hypotheses/README.md#compare-finite-searches)
+| Field | Meaning |
+| --- | --- |
+| `'status` | A symbol such as `satisfied`, `completed`, `pending`, `unsatisfiable` or `branch-limit` |
+| `'value` | The verified value of the target of an unbounded first-answer solve. A predicate has the value `true`. |
+| `'answer` and `'answers` | The first assignment, when present, and a vector of assignments in family order |
+| `'premises` | Triples of family, selected value or label, and premise revision for the first witness |
+| `'tree` | Decision records with a path of named choices and a status |
+| `'nogoods` and `'conflicts` | Learned failure records with `'literals`, `'observed` and `'expected` |
+| `'tells`, `'recoveries`, `'pruned` | Child worlds entered, conflicts learned, and proposals skipped in this evaluation |
 
 ### Inspect a full World trace
 
-For comparison, the [hypothetical-network REPL project](../../examples/hypotheses/README.md)
-loads Heuristic’s situation-based solver. Its model file accepts ordinary
-top-level definitions, finite domains and `((hypo-net 'premise) [args] body)`
-alternatives. `(ddb:solve goal)` in the same file selects the Boolean
-cell for the search. A selected callable carries its decision’s TTMS support.
-In the REPL, `(ddb:solve goal)` accepts the exported model cell and returns
-a compound object with `'status`, `'answer`, `'answers`, `'tells`, `'conflicts`,
-`'tree` and `'nogoods` slots. Model files return a compound object with the
-same fields. `(ddb:solve goal n)` explores at most `n` new child situations
-when `n` is a nonnegative integer. The `'answer` slot can be connected before the
-goal settles. [Branch limits and lazy answer binding](../../examples/hypotheses/README.md#limit-the-search-and-connect-an-answer-early)
-`(ddb:tree report)` renders the decision trace and the nogoods learned or
-reused on individual branches. Pipe the resulting string to `console:out`.
-`(ddb:explain report)` prints each observed failure and its supporting premises.
+Run `lain run examples/hypotheses/choose-chain.lain` to see the sequence
+of attempted hypotheses. Use `lain run examples/hypotheses/main.lain`
+for the finite relation that prunes three proposals before creating a
+child world. [Inspect both trees](../../examples/hypotheses/README.md#inspect-the-search-tree).
 
-In World Search, `domain` declares a finite set of choices on an input cell.
-Each family of hypothetical definitions also has a single choice cell.
-[`(choose transform)`](../../examples/hypotheses/README.md#choose-locally-and-connect-outputs)
-uses declaration order. Any explicit `choose` makes the model stop at
-the [first answer](../../examples/hypotheses/README.md#find-one-answer).
-The resulting status is `:satisfied`. Models without an explicit chooser
-continue to enumerate answers. `(choose transform data:reverse)` reverses only
-this family's alternatives. A custom strategy must return a permutation
-of the input vector. Top-level `(<-> (transform 5) 10)` links a supported
-output to a fixed scalar. The TTMS strongest handler selects the merged
-value or reports a contradiction to World Search.
-
-In [a model with shared calls](../../examples/hypotheses/README.md#share-a-choice-across-calls),
-use one or more top-level `(require predicate)` forms in place of an
-explicit solve. Every predicate must hold in the same situation.
-Each child situation
-assigns an input, propagates it and checks the condition. The report's
-`'answer` field contains the first satisfying tuple of input choices.
-
-A second research library provides the following AMB primitives for file and
-value choices. Here the input cell can be driven by an `amb` propagator.
-`require` observes a downstream constraint and `backtrack` feeds repairs
-to the choice. This local feedback pattern is related to the premise-based
-guesser in section 6 of [Radul and Sussman’s *The Art of the Propagator*](https://dspace.mit.edu/entities/publication/295b4ade-7ab5-4787-b5d1-417905fe7ab0).
-
-| Research primitive | Meaning |
-| --- | --- |
-| `(amb domain repairs decision)` | Choose from a finite domain, expose the decision record and its support, and respond to repairs. |
-| `(require predicate)` | Turn a supported failure into a certificate. A pending predicate waits. |
-| `(learn failure decisions)` | Construct learned exclusions from failure support and participating decision records. |
-| `(backtrack decisions knowledge)` | Choose a repair that changes a participating decision or identify an exhausted search. |
-
-Run the [file-premise AMB example](../../examples/file-premises/README.md)
-from this checkout. Its Lain query wires the four operators above into a
-repair loop. The session returns choice 2 with three support entries.
-The situation solver also has runnable [mixed-choice and finite-domain examples](../../examples/hypotheses/README.md#choose-a-definition-and-an-input).
-
-[Research operator wiring and session example](https://github.com/Semi-0/datalog-research/blob/e1a376f558ce87d6ba20c30575d373d432a09472/propagators/doc/dependency-directed-backtracking.md)
+The preview coordinates one related set of domains and constraints per
+session. Start a fresh session for an independent question. For finite
+integer arithmetic and simple unary hypotheses, structural facts can
+eliminate choices early. Other applications can fall back to ordinary
+World propagation. In either case the network must verify an answer.
+No single strategy is guaranteed to prune every problem.
 
 ## Project and host libraries
 
