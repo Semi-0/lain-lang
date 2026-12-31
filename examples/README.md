@@ -24,6 +24,7 @@ on `PATH`. Without it, `visualize` prints the graph as EDN.
 | [Two clocks](clocks.lain) | `lain run examples/clocks.lain` | Withdraw one premise and watch the other clock continue |
 | [A contradiction](guide/contradiction.lain) | `lain run examples/guide/contradiction.lain` | Inspect the conflicting values and see which premise still supports the answer after a retraction |
 | [A missing addend](constraints.lain) | `lain run examples/constraints.lain` | Propagation in reverse finds 3 |
+| [The missing Fibonacci number](guide/fibonacci.lain) | `lain run examples/guide/fibonacci.lain` | An unfinished list supplies the first seed. A constraint fills in 34 after the second arrives. [Trace](rendered.md#the-missing-fibonacci-number) |
 | [Tail recursion](guide/recursion.lain) | `lain run examples/guide/recursion.lain` | An accumulator reaches 15 |
 | [An unfinished list](guide/partial-sum.lain) | `lain run examples/guide/partial-sum.lain` | The first sum is 7, then the second reaches 12 |
 | [A late definition](guide/late-binding.lain) | `lain run examples/guide/late-binding.lain` | A waiting call wakes up and prints 42 |

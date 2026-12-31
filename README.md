@@ -129,95 +129,135 @@ network. Try [a later hypothesis](examples/hypotheses/README.md#give-lain-anothe
 or [watch the list of answers grow](examples/hypotheses/README.md#watch-the-answer-list-grow).
 Enter `(session:quit)` when you are done.
 
-### When two answers disagree
+## The language at a glance
 
-What happens if two sources give the same cell different values? Try
-this in a fresh `lain` session.
+Can we find Fibonacci term 9 without calling `(fib 9)`? Count from zero.
+In a fresh `lain` session, give the list its first seed, `0`. Leave
+its tail, `more`, open. All the primitives here come with the terminal.
 
+<!-- lain: session=fibonacci -->
 ```lain
-(define a 1)
+(define seeds (cons 0 more))
 
-(define a 2)
+(define advance
+  (network [n a b]
+    (if (= n 0)
+      a
+      (advance (- n 1) b (+ a b)))))
 
-(console:out a)
+(define fib
+  (network [n]
+    (advance n (car seeds) (car (cdr seeds)))))
+
+(|> (fib 0) console:out)
+
+(constraint:+ (fib 8) ninth (fib 10))
+
+(|> ninth console:out)
 ```
 
 ```text
-Contradiction in a
-  1
-  2
+0
+<pending>
+<pending>
 ```
 
-Both definitions still belong to the network. With named premises, Lain
-can also show [which source supports each value](docs/language-guide.md#explain-a-contradiction)
-and update the answer when you withdraw one.
+`(fib 0)` prints `0` right away. The two other expressions are waiting
+on the second seed. Give the list a tail.
 
-### What if the rule itself changed?
-
-Try a different definition in a child world. Start a fresh `lain` session
-and paste these forms, or save them as `rewrite.lain` and run
-`lain run rewrite.lain </dev/null`.
-
+<!-- lain: session=fibonacci -->
 ```lain
-(load-lain "lain:world")
+(define more (list 1))
+```
 
-(define baseline 10)
+```text
+34
+```
 
-(define root (world:current))
+A Lain function is a **network that returns a cell**. You can use
+`(fib 8)` in an expression just as you use the primitive `(+ a b)`.
+Each call gives you a cell you can connect before its value is known.
 
-(define original
-  (world:define root "candidate" "(+ baseline 1)"))
+Here `cons` joins `0` to an unfinished list. `car` reads its head and
+`cdr` reads its tail. Each recursive step moves from `a, b` to `b, a + b`.
+At zero, `if` returns `a`. Once the second seed arrives, `(fib 8)` supplies
+`21` and `(fib 10)` supplies `55`.
 
-(define revised
-  (world:rewrite original "candidate" "(- baseline 2)"))
+`constraint:+` is itself [a network written in Lain](https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/terminal.lain#L7-L12).
+It wires addition and both subtractions between three cells. This time
+`ninth` is missing, so the subtraction `55 - 21` supplies `34`. The listener
+you attached earlier prints the answer.
 
-(|> (data:vector (world:evaluate original "candidate")
-                 (world:evaluate revised "candidate")
-                 (world:evaluate root "baseline"))
+Run the [complete example](examples/guide/fibonacci.lain) from this
+checkout with `lain run examples/guide/fibonacci.lain`.
+[Primitives and libraries](docs/reference/libraries.md) · [Named slots, structs and lists](docs/language-guide.md#structures-and-partial-lists)
+
+### Inspect the network that found 34
+
+A trace is data that another network can use. In the same session, ask
+for the graph around `ninth` and send it to the console.
+
+<!-- lain: session=fibonacci -->
+```lain
+(|> (tracer:high-level ninth)
+    (visualize)
     console:out)
 ```
 
+The terminal prints the graph as EDN. With the optional
+[renderer](docs/reference/inspection.md#load-a-visualization-helper)
+on `PATH`, it draws the two calls to `fib` and the constraint between them.
+Each `fib` call appears as one node. The arrows show which cells the calls
+use. Information can flow back to `ninth` through the [reverse wires](docs/language-guide.md#compose-directional-and-multidirectional-relationships).
+
+<details>
+<summary>Full CLI drawing</summary>
+
 ```text
-[11 8 10]
+                                      +----+
+                                     || 10 |
+                                     |+----+
+                                     |
+                                     |
+                                     |
+                        +-----+      |
+                        | fib |<·····+
+                        +-----+
+                           |
+                           |
+                           |
+                           |
+                           |
+                           +>
++---+      +-----+   +------------+
+| 8 |·····>| fib |··+| constraint |
++---+      +-----+  v|     :+     |
+                     +------------+
+                            ^
+                            |
+                           ·+
+                       +-------+
+                       | ninth |··············+
+                       +-------+              |
+                                              |
+                                              |
+                                              |
+                                              |+------------+
+                                              || console:ou |
+                                              v|     t      |
+                                               +------------+
 ```
 
-The original rule still gives `11`. The revision gives `8`. Both worlds
-share the starting value `10`. [Run the example with its network diagram](docs/world-api.md#evaluate-a-candidate-definition).
+</details>
 
-## The language at a glance
-
-A fact can be as small as “the west station read 7.” A `struct` gives
-the parts of that observation names. A `cons` cell connects a head to a
-tail. Here the head is a reading and the tail, `more`, can arrive later.
-
-```lain
-(define reading
-  (struct
-    'station 'west
-    'value 7))
-
-(define readings
-  (cons reading more))
-```
-
-- `define` names a cell. `'west` is a symbol, `7` a number, `"west"` a string
-  and `true` a Boolean. [Expressions and values](docs/language-guide.md#expressions-cells-and-scope)
-- `(car readings)` gives the first reading. `((slot 'value) reading)` gives
-  `7` even while `(cdr readings)` is waiting for the rest.
-- A function is a callable `network`. A lazy `if` can
-  [choose a function when its input arrives](docs/language-guide.md#bind-a-function-through-a-lazy-branch).
-  It can also stop a tail-recursive call as soon as enough data is known.
-
-[Guide to data structures and facts](docs/data-structures.md) · [Try summing an unfinished list](docs/language-guide.md#sum-an-unfinished-list).
-The first sum prints immediately. Give the same network a second reading
-and the next sum appears.
+[Full output](examples/rendered.md#the-missing-fibonacci-number) ·
+[Follow a connection from a cell to its producer and back in Lain](docs/reference/inspection.md#inspect-a-frozen-network-snapshot)
 
 ## Live session
 
 The terminal already provides the clock, console, combinators and tracer.
-Use `(load-lain "lain:ttms")` for [state updates](examples/ttms/README.md),
-`(load-lain "lain:world")` for [worlds](docs/world-api.md) and
-`(load-lain "lain:reflection")` for [network snapshots](docs/projects.md).
+Use `(load-lain "lain:ttms")` for [state updates](examples/ttms/README.md)
+and `(load-lain "lain:reflection")` for [network snapshots](docs/reference/inspection.md#inspect-a-frozen-network-snapshot).
 [Run any example](examples/README.md) with `lain run PATH`, or continue
 interactively with `lain repl PATH`.
 
@@ -309,7 +349,7 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Load a library](docs/reference/libraries.md#load-a-library) or [find a missing import](docs/projects.md#find-a-missing-import)
 - [Inspection and project extensions](docs/projects.md)
 - [Choosing hypotheses and inspecting the search tree](examples/hypotheses/README.md)
-- [World API and situation calculus](docs/world-api.md)
+- [Experimental World API and situation calculus](docs/world-api.md)
 - [Architecture and research status](docs/architecture.md)
 - [Living capability catalog](docs/capabilities.md)
 - [Research agenda and open problems](docs/open-problems.md), including [Computation as Data](docs/open-problems.md#computation-as-data)

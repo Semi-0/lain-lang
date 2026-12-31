@@ -108,8 +108,10 @@ The origin's sum is still pending and the successful history has two actions.
 
 ## Evaluate a candidate definition
 
-The [rewrite example](../examples/worlds/rewrite.lain) shows a definition,
-a revised candidate, and the original baseline.
+**Experimental API.** The [rewrite example](../examples/worlds/rewrite.lain)
+introduces `candidate` as `(+ baseline 1)` and gives it a new definition,
+`(- baseline 2)`, in a child world. The original still gives `11`. The
+child gives `8`. Both share the starting value `10`.
 
 ```lain
 (load-lain "lain:world")

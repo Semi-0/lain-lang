@@ -21,6 +21,7 @@ EXPECTED = {
     "guide/contradiction": ["Contradiction in reading", "  10 [premises: east@3]",
                             "  20 [premises: west@2]", " [premises: east@3]"],
     "guide/expressions": ["5", "8", "7", ":freezing"],
+    "guide/fibonacci": ["0", "34"],
     "guide/import/main": ["42"], "guide/import/lazy": ["42"],
     "guide/late-binding": ["42"], "guide/lazy-binding": ["42"],
     "guide/partial-sum": ["7", "12"], "guide/propagators": ["7", "12"],

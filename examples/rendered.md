@@ -385,6 +385,53 @@ available
 
 </details>
 
+## The missing Fibonacci number
+
+[`guide/fibonacci.lain`](guide/fibonacci.lain) · `lain run examples/guide/fibonacci.lain`
+
+<details>
+<summary>Full CLI output</summary>
+
+```text
+0
+34
+                                      +----+
+                                     || 10 |
+                                     |+----+
+                                     |
+                                     |
+                                     |
+                        +-----+      |
+                        | fib |<·····+
+                        +-----+
+                           |
+                           |
+                           |
+                           |
+                           |
+                           +>
++---+      +-----+   +------------+
+| 8 |·····>| fib |··+| constraint |
++---+      +-----+  v|     :+     |
+                     +------------+
+                            ^
+                            |
+                           ·+
+                       +-------+
+                       | ninth |··············+
+                       +-------+              |
+                                              |
+                                              |
+                                              |
+                                              |+------------+
+                                              || console:ou |
+                                              v|     t      |
+                                               +------------+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 10]
+```
+
+</details>
+
 ## Tail-position recursion
 
 [`guide/recursion.lain`](guide/recursion.lain) · `lain run examples/guide/recursion.lain`

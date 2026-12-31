@@ -18,7 +18,8 @@ use the same component revisions through the Clojure CLI.
 | Neighbor and node snapshots | `(load-lain "lain:reflection")` | [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) |
 | Session, compiler, infrastructure, extensions, and Worlds | Clojure embedding or project extensions | [Host packages](host.md) |
 | Upstream structural fact-based DDB | `(load-lain "lain:ddb")` | [Choice and search](libraries.md#dependency-directed-backtracking) |
-| World and situation-calculus library | `(load-lain "lain:world")` | [World API](../world-api.md) |
+| Conflict reports (experimental) | `console:out` or the live prompt | [Explain a contradiction](../language-guide.md#explain-a-contradiction) |
+| World and situation-calculus library (experimental) | `(load-lain "lain:world")` | [World API](../world-api.md) · [Rewrite a definition](../world-api.md#evaluate-a-candidate-definition) |
 | Graph renderer and editor | Separate executables or projects | [Renderer and editor](inspection.md#load-a-visualization-helper) |
 
 Use `lain run PATH` for every `.lain` entry program. Run these commands

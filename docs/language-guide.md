@@ -161,6 +161,26 @@ Run `lain run examples/guide/expressions.lain`. The console emits values
 
 ### Explain a contradiction
 
+**Experimental console reports.** Two ordinary definitions can disagree
+without naming any premises. Try this in a fresh session.
+
+```lain
+(define a 1)
+
+(define a 2)
+
+(console:out a)
+```
+
+```text
+Contradiction in a
+  1
+  2
+```
+
+Both definitions still belong to the network. With named premises, you
+can see which claim depends on each source and withdraw one.
+
 Run `lain run examples/guide/contradiction.lain`. The first reading comes
 from the east sensor at revision 3. Attach a listener, add a conflicting
 reading, then withdraw just the west sensor's premise at revision 4.

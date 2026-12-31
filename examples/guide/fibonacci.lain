@@ -1,0 +1,23 @@
+(define seeds (cons 0 more))
+
+(define advance
+  (network [n a b]
+    (if (= n 0)
+      a
+      (advance (- n 1) b (+ a b)))))
+
+(define fib
+  (network [n]
+    (advance n (car seeds) (car (cdr seeds)))))
+
+(|> (fib 0) console:out)
+
+(constraint:+ (fib 8) ninth (fib 10))
+
+(|> ninth console:out)
+
+(define more (list 1))
+
+(|> (tracer:high-level ninth)
+    (visualize)
+    console:out)
