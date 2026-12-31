@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Assemble from committed sources with a fresh dependency cache for the offline VM.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/preview.env
+work=$(realpath -m "${1:?pass a new staging directory}")
+mkdir "$work"
+case $(uname -m) in
+  x86_64) arch=x64; digest=$JRE_X64 ;;
+  aarch64) arch=aarch64; digest=$JRE_AARCH64 ;;
+  *) echo "Unsupported Linux architecture" >&2; exit 2 ;;
+esac
+file="OpenJDK17U-jre_${arch}_linux_hotspot_${TEMURIN_TAG#jdk-}.tar.gz"
+url="https://github.com/adoptium/temurin17-binaries/releases/download/${TEMURIN_TAG/+/%2B}"
+curl --fail --location --silent --show-error --retry 3 "$url/${file/+/_}" -o "$work/jre.tar.gz"
+echo "$digest  $work/jre.tar.gz" | sha256sum --check
+mkdir "$work/jre"
+tar -xzf "$work/jre.tar.gz" --strip-components=1 -C "$work/jre"
+
+src=$work/source
+git clone --no-local --depth=1 . "$src/public"
+git -C "$src/public" remote remove origin
+test "$(git -C "$src/public" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+git init -q "$src/runtime"
+git -C "$src/runtime" fetch --depth=1 https://github.com/Semi-0/lain-runtime-clojure.git "$RUNTIME_SHA"
+git -C "$src/runtime" checkout -q --detach "$RUNTIME_SHA"
+
+# Only the disposable HOME enters the Nix store. Never copy a developer's caches.
+export HOME="$work/home"
+export JAVA_TOOL_OPTIONS="-Duser.home=$HOME -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1"
+unset CLJ_CONFIG CLJ_CACHE XDG_CACHE_HOME GITLIBS
+mkdir "$HOME" "$work/assets"
+cd "$src/runtime"
+release/check-java-extension.sh
+for version in "$PREVIOUS" "$VERSION"; do
+  release/build.sh "$version" "$work/jre"
+  mv "target/release/$version" "$work/assets/"
+done
+cd "$src/public"
+scripts/build-ttms-preview "$VERSION" "$work/assets/$VERSION"
+(cd "$work/assets/$VERSION"; sha256sum -c ./*.sha256)
+
+# Relocate the same CLI into the guest without the host's installation path.
+cli=$(clojure -Sdescribe | sed -n 's/^ *:install-dir "\(.*\)".*/\1/p')
+test -f "$cli/deps.edn"
+mkdir "$work/cli"
+cp -R "$cli"/{libexec,deps.edn,tools.edn,example-deps.edn} "$work/cli/"
+sed 's/^install_dir=.*/install_dir="$LAIN_CLI"/' "$(command -v clojure)" > "$work/cli/clojure"
+chmod +x "$work/cli/clojure"

@@ -1,0 +1,76 @@
+name: Verify preview
+on:
+  push:
+    branches: [main, 'ci/preview-*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Executable documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@3fe9b3ae632c6758d0b7757b0838606ef4287b08 # 13.4
+        with:
+          cli: 1.12.4.1618
+      - run: python3 scripts/test-check-docs.py
+      - run: scripts/check-docs --jobs 2
+
+  deployment:
+    name: NixOS deployment (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    # Some ARM runners use QEMU software emulation.
+    timeout-minutes: 120
+    env:
+      STAGE: ${{ github.workspace }}/../lain-stage
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@3fe9b3ae632c6758d0b7757b0838606ef4287b08 # 13.4
+        with:
+          cli: 1.12.4.1618
+      - name: Build archives and test Java extension and TTMS examples
+        id: stage
+        run: |
+          scripts/stage-preview "$STAGE"
+          source scripts/preview.env
+          echo "candidate=$(realpath "$STAGE/assets/$VERSION")" >> "$GITHUB_OUTPUT"
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Install, upgrade, run the REPL and reject a corrupt update
+        run: scripts/verify-preview "$STAGE" install
+      - name: Rebuild in NixOS and compare the tested TTMS archive
+        run: scripts/verify-preview "$STAGE" rebuild
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lain-preview-${{ matrix.arch }}
+          path: ${{ steps.stage.outputs.candidate }}/
+          if-no-files-found: error
+          retention-days: 7

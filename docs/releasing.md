@@ -1,20 +1,49 @@
 # Preparing a release
 
-The public repository publishes one integrated research preview per tag.
-The runtime's [build and install scripts](https://github.com/Semi-0/lain-runtime-clojure)
-and Preview archives workflow own assembly and portability testing. Keep
-implementation changes and tests in their component repositories.
+[Verify preview](https://github.com/Semi-0/lain/actions/workflows/preview.yml)
+runs on pull requests, pushes to `main` and `ci/preview-*`, and manual
+dispatch. A successful run stages downloads for seven days. Publication
+requires separate approval.
+
+## Automated checks
+
+The documentation job runs the checker tests and the Markdown programs.
+Each Linux job (x86_64 and ARM64) starts with empty dependency caches,
+tests a Java extension, and runs the pinned runtime's build scripts. A
+NixOS guest with no system Java installs the earlier version and upgrades
+to the candidate. It checks project preservation, clock output, pause and
+resume, topology export, the REPL, and recovery from a corrupt update.
+Both version labels currently use the same runtime revision. This tests
+the update mechanism. Switch the older fixture to a published archive
+once one exists.
+
+A second guest rebuilds the terminal and the TTMS companion using the
+prefetched dependencies. The companion build runs both examples from
+the extracted archive and compares the archive byte for byte with the
+host build. Each architecture uploads only its candidate directory after
+both VM tests pass. Check all three jobs before selecting artifacts.
+
+To reproduce the deployment checks on Linux, use Git, Bash, GNU tools,
+curl, Java 21 with `JAVA_HOME` set, Clojure CLI 1.12.4.1618 and Nix.
+The staging script builds the committed checkout at `HEAD`.
+
+```bash
+stage="$(mktemp -d)/preview"
+scripts/stage-preview "$stage"
+scripts/verify-preview "$stage" install
+scripts/verify-preview "$stage" rebuild
+```
 
 ## Assemble and verify
 
 1. Select the runtime commit and record it with the compiler and infrastructure
    SHAs from its `deps.edn`. Record the exact Temurin build and the pinned
-   Nixpkgs revision from the runtime workflow. The archive's `BUILD-INFO` records
+   Nixpkgs revision in [preview.env](../scripts/preview.env). The archive's `BUILD-INFO` records
    the runtime commit, dependency pins, and JRE metadata.
 2. Run the compiler, infrastructure, and runtime component suites at the
-   selected revisions. Use the existing runtime Preview archives workflow for
-   the Java extension check, assembly, and checksum generation on both Linux
-   architectures. Its local entry points are `release/build.sh` and
+   selected revisions. Use Verify preview for the Java extension check,
+   assembly, and checksum generation on both Linux architectures. Its runtime
+   entry points are `release/build.sh` and
    `release/install-test.nix`.
 3. Check that the Nix guest installs the earlier archive, preserves the project
    during the update, runs the candidate's live starter, and exports its graph.
@@ -22,8 +51,8 @@ implementation changes and tests in their component repositories.
    examples and extension template using the candidate runtime. Keep the GitHub
    Actions run IDs with the release record.
 4. Review the distribution terms and source material below. Select the exact
-   verified archives and their checksum files. Attach `install.sh` from the
-   `lain-preview-installer` artifact in the same workflow run. Record the public
+   verified archives and their checksum files. Attach `install.sh` from a
+   verified candidate in the same workflow run. Record the public
    repo commit, component pins, artifact hashes, and verification runs in the
    release notes.
 

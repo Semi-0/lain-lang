@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/preview.env
+work=$(realpath "${1:?pass the staged directory}")
+nixpkgs="import (builtins.fetchTarball \"https://github.com/NixOS/nixpkgs/archive/$NIXPKGS_SHA.tar.gz\") {}"
+case ${2:?choose install or rebuild} in
+  install)
+    nix-build "$work/source/runtime/release/install-test.nix" --no-out-link \
+      --arg pkgs "$nixpkgs" --arg releaseAssets "$work/assets" \
+      --argstr previousVersion "$PREVIOUS" --argstr candidateVersion "$VERSION"
+    ;;
+  rebuild)
+    nix-build scripts/rebuild-test.nix --no-out-link \
+      --arg pkgs "$nixpkgs" --arg stage "$work" --argstr version "$VERSION" \
+      --arg jdk "$(realpath "${JAVA_HOME:?set JAVA_HOME to a Java 21 JDK}")"
+    ;;
+  *) exit 2 ;;
+esac
