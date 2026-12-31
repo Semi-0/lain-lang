@@ -15,44 +15,53 @@ This runs [upstream.lain](upstream.lain). You can also give the command an
 explicit file, for example `clojure -M:solve upstream.lain`.
 
 ```lain
-(ddb:solve
-  '[(define a
-      ((hypo-net 'plus-one) [x]
-        (+ x 1)))
+(define result
+  (c (b (a 5))))
 
-    (define a
-      ((hypo-net 'plus-ten) [x]
-        (+ x 10)))
+(<-> result 41)
 
-    (define b
-      ((hypo-net 'double) [x]
-        (* x 2)))
+(ddb:solve result)
 
-    (define b
-      ((hypo-net 'triple) [x]
-        (* x 3)))
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
 
-    (define c
-      ((hypo-net 'minus-one) [x]
-        (- x 1)))
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
 
-    (define c
-      ((hypo-net 'minus-four) [x]
-        (- x 4)))
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
 
-    (require (= (c (b (a 5))) 41))])
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
 ```
 
 ```text
 {:status :completed, :answers [[plus-ten triple minus-four]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
 ```
 
-The quote groups the definitions and the requirement into one search
-question. Each premise names one implementation. The repeated definitions
-give Lain alternatives at the same input. A structural fact records which
-value a candidate can produce from a particular input.
+Each `hypo-net` names one hypothetical implementation. The output of
+the third application is the `result` cell. `(<-> result 41)` supplies the
+observation. `(ddb:solve result)` asks which definitions support it.
+The observation alone cannot count as an answer. The chain has to
+produce the same value with the chosen premises as evidence.
 
-For example, the last stage can reach 41 from 42 or 45. The first two
+A structural fact records which value a candidate can produce from a
+particular input. For example, `plus-ten` takes 5 to 15. The solver
+checks those facts upstream, at each choice.
+
+The last stage can reach 41 from 42 or 45. The first two
 stages together can produce 12, 18, 30 or 45. Only 45 works, so the
 solver can discard `minus-one` before trying that definition in a world.
 Working back through the remaining stages leaves one path.
@@ -69,7 +78,7 @@ the premises supporting the conflict.
 
 ### Change the goal
 
-Edit just the final constant in `upstream.lain` and rerun `clojure -M:solve`.
+Change `41` in the wire to `44` and rerun `clojure -M:solve`.
 With 44, the first two definitions still work.
 
 ```text
@@ -82,18 +91,58 @@ With 42, neither initial choice can lead to the target. No child is needed.
 {:status :unsatisfiable, :answers [], :tells 0, :recoveries 0, :pruned 2, :strategy :upstream}
 ```
 
-The [research launcher](https://github.com/Semi-0/datalog-research/blob/77cf28d4210ddd09956b40ab54dd7b917c2e92f0/dev/skills/lain-performance-research/scripts/ddb-default.clj)
+The [research launcher](https://github.com/Semi-0/datalog-research/blob/cf99130b0b7caa96e8fdc8a855604d8d56392e45/dev/skills/lain-performance-research/scripts/ddb-default.clj)
 recognizes bounded arithmetic chains and supported finite numerical
 questions. It leaves ordinary World search in place when it cannot derive
 useful exclusions. Check `:strategy` to see which path ran. This project
 uses a separate source build from the terminal preview.
+
+### Give Lain another hypothesis
+
+Keep the target at `42`. Leave the constraint and solver exactly where
+they are. Append this definition to `upstream.lain` and run
+`clojure -M:solve` again.
+
+```lain
+(define c
+  ((hypo-net 'minus-three) [x]
+    (- x 3)))
+```
+
+Now there is a path. Lain can reach 45 and subtract 3.
+
+```text
+{:status :completed, :answers [[plus-ten triple minus-three]], :tells 3, :recoveries 0, :pruned 4, :strategy :upstream}
+```
+
+Append one more definition and run the same command.
+
+```lain
+(define c
+  ((hypo-net 'plus-twelve) [x]
+    (+ x 12)))
+```
+
+This time she can also reach 30 and add 12. Both answers survive.
+
+```text
+{:status :completed, :answers [[plus-ten double plus-twelve] [plus-ten triple minus-three]], :tells 5, :recoveries 0, :pruned 7, :strategy :upstream}
+```
+
+An agent can keep the question fixed and propose a new definition after
+a failed search. Each run reads the complete file, reserves the finite
+set of names, wires the solver and then supplies the implementations.
+A new name needs a fresh run. The old conclusion that no answer exists
+applies only to the old set of choices. A previously sampled World keeps
+its original domain. [How we tested the boundary](https://github.com/Semi-0/heuristic/blob/330a0d4d8228c8f2644a50cb9934ca6738aef91a/docs/2026-12-31-ddb-cell.md#solver-before-hypotheses)
 
 ## Run the model
 
 For comparison, `:trace` uses the full World search on the model-file
 syntax below. This lets you inspect the failures that the upstream run
 avoided. The project REPL and the remaining examples use this comparison
-driver. Keep `upstream.lain` for `:solve` and `model.lain` for `:trace`.
+driver. Run `clojure -M:trace upstream.lain` to compare the same wired
+question, or use `model.lain` below to explore the report and tree.
 
 From the public checkout, run the file with Java 21 and Clojure CLI.
 [model.lain](model.lain) defines the alternatives, solves the Boolean goal

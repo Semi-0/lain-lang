@@ -1,0 +1,19 @@
+(define reading
+  (struct
+    'station 'west
+    'value 7))
+
+(define readings
+  (cons reading more))
+
+(define sum-first
+  (network [xs n total]
+    (if (= n 0)
+      total
+      (sum-first (cdr xs)
+                 (- n 1)
+                 (+ total (p:slot 'value (car xs)))))))
+
+(|> (sum-first readings 1 0) console:out)
+
+(|> (sum-first readings 2 0) console:out)

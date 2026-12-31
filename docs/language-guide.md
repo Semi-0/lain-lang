@@ -290,6 +290,148 @@ Lists also carry partial information. `(list)` supplies a known end.
 `car` and `cdr` observe those ports. Use `(list)` when constructing
 a known empty tail.
 
+## Sum an unfinished list
+
+From the repository root, use the [terminal setup](../examples/README.md#run-from-source)
+and run [partial-sum.lain](../examples/guide/partial-sum.lain).
+
+```bash
+lain run examples/guide/partial-sum.lain
+```
+
+```lain
+(define reading
+  (struct
+    'station 'west
+    'value 7))
+
+(define readings
+  (cons reading more))
+
+(define sum-first
+  (network [xs n total]
+    (if (= n 0)
+      total
+      (sum-first (cdr xs)
+                 (- n 1)
+                 (+ total (p:slot 'value (car xs)))))))
+
+(|> (sum-first readings 1 0) console:out)
+
+(|> (sum-first readings 2 0) console:out)
+```
+
+The first fact is a reading from the west station. We represent it as an
+ordinary struct. A fact here means something we know about the world.
+The quoted symbols name its fields and the station. The `more` binding is
+still open, so the network knows the first item without knowing the length.
+
+The first call prints `7`. The second call has the same head but needs
+one more reading. With the session still open, enter this definition.
+
+```lain
+(define more
+  (list
+    (struct
+      'station 'east
+      'value 5)))
+```
+
+The second call now prints `12`.
+
+| Call | What the network needs |
+| --- | --- |
+| `(sum-first readings 1 0)` | Read 7, then return the total at zero. The open tail can stay open. |
+| `(sum-first readings 2 0)` | Read 7, then wait for the next head. When 5 arrives, return 12. |
+
+For a nonnegative count, the recursive call is in tail position. It passes
+the new total directly to the next call. The lazy `if` builds only the
+selected branch, so at zero the network never asks for another head.
+An unknown tail and a known empty list carry different information.
+
+With [Lain Renderer](https://github.com/Semi-0/lain-renderer) on `PATH`,
+inspect both calls from their shared list in the same session.
+
+```lain
+(|> (tracer:high-level readings)
+    (visualize)
+    console:out)
+```
+
+<details>
+<summary>Full CLI drawing after the second reading</summary>
+
+```text
+                                                               +------+       +-------+                     +----------+
+                                                               | more |^      | 'east |·····+              || 'station |
+                                                               +------+|      +-------+     |              |+----------+
+                                                                   |   |                    |              |
+                                                                   |   |                    |              |
+                                                                   |   |                    |              |
+                 +-------+        +---+                            |   |                    |              |                 +--------+
+                 | 'west |·····+  | 7 |                            |   |                    |          +···+·················| 'value |
+                 +-------+     |  +---+                            |   |                    |          |   |                 +--------+
+                               |    |                              |   |                    |          |   |
+                               |    |                              |   |                    |          |   |
+                               |    |                              |   |                    |          |   |
+                               |    |                              |   |                    |          |   |
+                               |    |                              |   |                    |          |   |
+                               |    |                              |   |      +------+      |+--------+|   |
+                               |    |                              |   +······| list |<·····v| struct |^···+
+                               |    |                              |          +------+       +--------+|
+                               |    |                              |                                   |
+                               |    |                              |                                   |
+                               |    |                              |                                   |
+                               |    |                              |                                   |
+                               |    +>                             |                                   |
++----------+                   |+--------+                         |                                   |                       +---+
+| 'station |···················v| struct |···+                     |                                   +·······················| 5 |
++----------+                   |+--------+   |                     |                                                           +---+
+                               |             |                     |
+                               |             |                     |
+                               |             |                     |
+                               |             |                     |
+                               |             |                     |
+                               |             |                     |
+                               |             |                     v
+ +--------+                    |             |+---------+      +------+
+ | 'value |····················+             v| reading |·····>| cons |
+ +--------+                                   +---------+      +------+
+                                                                   |
+                                                                   |
+                                                                   v
+                                                             +----------+
+                                                            || readings ||
+                                                            |+----------+|
+                                                            |            |
+                                                            |            |
+                                                            |            |
+                                                            |            |                  +-----------+
+                                                            |            +·················>| sum-first |^················+
+                                                            |                               +-----------+|                |
+                                                            |                                     ^      |                |
+                                                            |                                     |      |                |
+                                                            |                                     |      |                |
+                                                            |                                     |      |                |
+                                                            |                                     |      |                |
+                                                            |                                     |      |     +---+      |+------------+
+                                                            |                                     |      +·····| 0 |      || console:ou |
+                                                            |                                     |            +---+      v|     t      |
+                                                            |                                     |                        +------------+
+                                                            |                                     |
+                                                            |                                     |
+                                                            |                                     |
+               +------------+     +---+      +-----------+  |   +---+                           +---+
+               | console:ou |     | 1 |·····>| sum-first |<·+···| 0 |                           | 2 |
+               |     t      |^    +---+     |+-----------+      +---+                           +---+
+               +------------++··············+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 0]
+```
+
+</details>
+
+End the session with `(session:quit)`.
+
 ## Lazy branches, delayed calls, and tail recursion
 
 A `network` declares a callable before its body is needed. Application can
@@ -632,7 +774,8 @@ sample reads the resulting value from `west`.
 
 In [the canonical DDB example](../examples/hypotheses/README.md#upstream-structural-facts),
 each `hypo-net` supplies an alternative definition under a named premise.
-A requirement constrains the result of composing three of them. Run
+The wire `(<-> result 41)` constrains the chain. `(ddb:solve result)` asks
+which alternatives jointly support that observation. Run
 `clojure -M:solve` in `examples/hypotheses` to try it.
 
 The upstream solver uses structural facts about possible inputs and outputs

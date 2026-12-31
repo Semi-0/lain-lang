@@ -5,9 +5,10 @@
 What if programming was less about telling a computer what to do next, and
 more about describing a world in which computation continuously takes place?
 
-Lain is an exploration of a different way of thinking about computation. Lain
-expresses computation through networks of evolving information, relationships,
-and dependencies.
+In Lain, everything is a network. A **cell** holds what we know so far.
+A **propagator** connects cells and draws conclusions as information
+arrives. If two cells hold a price and a quantity, for instance, a
+multiplication propagator can fill in the total as soon as both are known.
 
 Built upon the propagator model introduced by Alexey Radul and Gerald Jay
 Sussman, Lain explores how partial information, multidirectional computation,
@@ -27,16 +28,18 @@ offer something different.
 Lain is an ongoing experiment. It is an invitation to explore what programming
 might become when we begin with a different set of computational assumptions.
 
+And ofc let’s all love lain
+
 ## Quickstart
 
-### Which program makes 41?
+### Give Lain a few hypotheses. Let her choose.
 
-Start with 5. Pass it through three networks. Each has two possible
-definitions. Which three should Lain use to get 41?
+You know the input is **5**. You know the output is **41**.
+Somewhere in between, three little networks did the work.
+You remember two possible definitions for each one. Which ones fit?
 
-Run the [example](examples/hypotheses/upstream.lain) with Git, Java 21
-and the Clojure CLI. The first run downloads the pinned research tools.
-You can try it before the installer is released.
+Try the [example](examples/hypotheses/upstream.lain) with Git, Java 21
+and the Clojure CLI. The first run downloads the pinned project dependencies.
 
 ```bash
 git clone https://github.com/Semi-0/lain.git
@@ -44,58 +47,83 @@ cd lain/examples/hypotheses
 clojure -M:solve
 ```
 
-Here is the whole question. Each `hypo-net` gives a possible definition
-a name. The last line says what the composition must do.
+A `hypo-net` is a **hypothetical network**. Give each possibility a name
+so Lain can tell you which ones she chose.
 
 ```lain
-(ddb:solve
-  '[(define a
-      ((hypo-net 'plus-one) [x]
-        (+ x 1)))
+(define result
+  (c (b (a 5))))
 
-    (define a
-      ((hypo-net 'plus-ten) [x]
-        (+ x 10)))
+(<-> result 41)
 
-    (define b
-      ((hypo-net 'double) [x]
-        (* x 2)))
+(ddb:solve result)
 
-    (define b
-      ((hypo-net 'triple) [x]
-        (* x 3)))
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
 
-    (define c
-      ((hypo-net 'minus-one) [x]
-        (- x 1)))
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
 
-    (define c
-      ((hypo-net 'minus-four) [x]
-        (- x 4)))
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
 
-    (require (= (c (b (a 5))) 41))])
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
 ```
+
+The first three forms give Lain the question before any of the hypotheses.
+They connect the networks, tell the result cell it must agree with `41`
+through `<->`, and ask Lain to solve at that cell.
+Look for `[[plus-ten triple minus-four]]` in the answer.
 
 ```text
-{:status :completed, :answers [[plus-ten triple minus-four]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
+5 ── plus-ten ──▶ 15 ── triple ──▶ 45 ── minus-four ──▶ 41
 ```
 
-Follow the answer from left to right. Add 10 to get 15, triple it to get
-45, then subtract 4 to get **41**.
+Change just `41` to `44` in `upstream.lain` and run `clojure -M:solve`
+again. Which choice changes? Try `42` next. Can you
+[give her a new hypothesis](examples/hypotheses/README.md#give-lain-another-hypothesis)
+that makes it work?
 
-How did Lain choose? To finish at 41, the last network needs either
-42 or 45 as its input. Only 45 can come from the first two networks.
+## The language at a glance
 
-That's the idea behind **upstream structural fact-based DDB**, Lain's
-canonical approach to dependency-directed backtracking. The solver works
-backward from the goal and checks each choice at its input. Here it skips
-three alternatives and opens just three child worlds.
+A fact can be as small as “the west station read 7.” A `struct` gives
+the parts of that observation names. A `cons` cell connects a head to a
+tail. Here the head is a reading and the tail, `more`, can arrive later.
 
-Try changing `41` to `44` in `upstream.lain` and run `clojure -M:solve`
-again. Which definition changes? [Explore the search](examples/hypotheses/README.md#upstream-structural-facts)
-or [open a live session](#live-session).
+```lain
+(define reading
+  (struct
+    'station 'west
+    'value 7))
 
-ofc, let’s all love lain
+(define readings
+  (cons reading more))
+```
+
+- `define` names a cell. `'west` is a symbol, `7` a number, `"west"` a string
+  and `true` a Boolean. [Expressions and values](docs/language-guide.md#expressions-cells-and-scope)
+- `(car readings)` gives the first reading. `(p:slot 'value reading)` gives
+  `7` even while `(cdr readings)` is waiting for the rest.
+- A function is a callable `network`. A lazy `if` can
+  [choose a function when its input arrives](docs/language-guide.md#bind-a-function-through-a-lazy-branch).
+  It can also stop a tail-recursive call as soon as enough data is known.
+
+[Try summing an unfinished list](docs/language-guide.md#sum-an-unfinished-list).
+The first sum prints immediately. Give the same network a second reading
+and the next sum appears.
 
 ## Live session
 
@@ -202,29 +230,10 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Run the examples](examples/README.md)
 - [Language, libraries, and host API reference](docs/reference/README.md)
 - [Inspection and project extensions](docs/projects.md)
+- [Choosing hypotheses and inspecting the search tree](examples/hypotheses/README.md)
 - [World API and situation calculus](docs/world-api.md)
 - [Architecture and research status](docs/architecture.md)
 - [Open problems and research questions](docs/open-problems.md)
-
-## Dependency-directed backtracking
-
-Start with the [upstream solver](examples/hypotheses/README.md#upstream-structural-facts).
-For comparison, the [World trace](examples/hypotheses/README.md#run-the-model)
-visits all eight combinations for the same goal. Its seven red leaves
-show the failures the upstream example avoids.
-
-[![Comparison trace with seven conflicts and one answer.](examples/hypotheses/search-tree.png)](examples/hypotheses/search-tree.png)
-
-| Try it | What the solver chooses |
-| --- | --- |
-| [Upstream structural DDB](examples/hypotheses/upstream.lain) | Which chain can reach 41 after the input choices have been narrowed. |
-| [Choose locally and connect outputs](examples/hypotheses/README.md#choose-locally-and-connect-outputs) | Which implementation agrees with both fixed observations through `<->`. |
-| [One choice shared by two calls](examples/hypotheses/README.md#share-a-choice-across-calls) | Which definition satisfies both calls to `transform`. |
-| [Full World trace for comparison](examples/hypotheses/README.md#run-the-model) | One definition at each of three stages. |
-| [A definition and an input](examples/hypotheses/README.md#choose-a-definition-and-an-input) | Which function and which number together yield 15. |
-| [Reuse a learned nogood](examples/hypotheses/README.md#when-can-ddb-skip-a-branch) | Which function applies across two numeric batches, and when a failed premise can skip a later choice. |
-| [Pythagorean triples](examples/hypotheses/README.md#search-a-finite-domain) | Three integers whose squares satisfy a constraint. |
-| [File-premise AMB search](examples/file-premises/README.md) | Which source file supplies a procedure that meets a goal. |
 
 ## Project
 

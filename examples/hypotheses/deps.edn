@@ -1,18 +1,13 @@
-{:deps {io.github.Semi-0/lain-runtime-clojure
-        {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-         :git/sha "622dc45b4ed0420ef378a5453f27204bc9df55a8"}
-        io.github.Semi-0/heuristic
+{:deps {io.github.Semi-0/heuristic
         {:git/url "https://github.com/Semi-0/heuristic.git"
-         :git/sha "2b4df2992a5312c1243decb63fb790d39a2ad7cd"
-         :deps/root "experiments/world-search"}}
- :aliases {:solve {:replace-deps
-                   {io.github.Semi-0/heuristic
-                    {:git/url "https://github.com/Semi-0/heuristic.git"
-                     :git/sha "5231c0357620e9e2ec4f70316664dc9a99bea56f"
-                     :deps/root "experiments/world-search"}
-                    io.github.Semi-0/datalog-research
-                    {:git/url "https://github.com/Semi-0/datalog-research.git"
-                     :git/sha "77cf28d4210ddd09956b40ab54dd7b917c2e92f0"}}
-                   :main-opts ["solve.clj"]}
+         :git/sha "330a0d4d8228c8f2644a50cb9934ca6738aef91a"
+         :deps/root "experiments/world-search"}
+        io.github.Semi-0/datalog-research
+        {:git/url "https://github.com/Semi-0/datalog-research.git"
+         :git/sha "cf99130b0b7caa96e8fdc8a855604d8d56392e45"}}
+ :aliases {:solve {:main-opts ["solve.clj"]}
            :trace {:main-opts ["-m" "search.render"]}
-           :repl {:main-opts ["-m" "propagators.runtime.cli"]}}}
+           :repl {:extra-deps {io.github.Semi-0/lain-runtime-clojure
+                               {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
+                                :git/sha "622dc45b4ed0420ef378a5453f27204bc9df55a8"}}
+                  :main-opts ["-m" "propagators.runtime.cli"]}}}

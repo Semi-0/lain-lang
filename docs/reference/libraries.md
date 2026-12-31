@@ -268,8 +268,12 @@ provenance-aware search have a separate research environment.
 ## Dependency-directed backtracking
 
 The [canonical upstream structural DDB example](../../examples/hypotheses/README.md#upstream-structural-facts)
-uses `clojure -M:solve` from `examples/hypotheses`. In its quoted question,
-`hypo-net` labels a candidate definition and `require` states the goal.
+uses `clojure -M:solve` from `examples/hypotheses`. In this project,
+`hypo-net` labels an alternative definition. Connect a named result to its
+observed value with `(<-> result 41)` and pass the cell to `(ddb:solve result)`.
+Declare constraints before solving. Other constraints remain active.
+The candidate definitions can [follow the solve](../../examples/hypotheses/README.md#give-lain-another-hypothesis).
+Each run considers the complete set of candidates in the source file.
 The solver derives exclusions from finite transitions and checks them at
 the last input needed to establish each exclusion. Its summary reports
 the chosen premises, child worlds, recoveries, pruning and strategy.
