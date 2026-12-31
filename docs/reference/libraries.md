@@ -269,6 +269,45 @@ side with a full-width timeline below. [Live dashboard layout](live-dashboard.md
         (list "timeline")))
 ```
 
+#### Compose a trace with dashboard views
+
+Bind the tracer output to `diagram`. Arrange the panels with
+`dashboard-layout` and use `dashboard-cells` to choose which cells share a
+timeline. The headless publisher reads those bindings directly. The browser
+renderer draws the views from that feed.
+
+**Inspect a compound result.** Use `(tracer:high-level beat)` with `beat` as
+the primary cell. Arrange `"value"` and `"chart"` together, with
+`"timeline"` underneath. Selecting an observation pins its compound slots
+and chart while the trace continues updating.
+[Compound result example](../../examples/reference/live-compound-dashboard.lain)
+
+**Follow an intermediate cell in both directions.** This example traces
+around `adjusted` and shows its upstream input `raw` and downstream output
+`result` on the same timeline. The graph and upstream tree use the trace
+topology. Selecting a timeline block opens that cell’s chart and recorded
+evidence. [Dependency timeline example](../../examples/reference/live-dependency-dashboard.lain)
+
+```lain
+(define raw (time:forever))
+(define adjusted (+ raw 10))
+(define result (* adjusted 2))
+
+(define diagram (trace:observe-live adjusted 'both))
+(define dashboard-cells (list "raw" "adjusted" "result"))
+(define dashboard-layout
+  (list (list "topology" "tree")
+        (list "timeline")
+        (list "chart" "dependency")))
+```
+
+Run the publisher with `adjusted` as the cell binding and `diagram` as the
+trace binding, then open the web dashboard. Point the publisher at
+`live-dependency-dashboard.lain` in the setup command. The standalone renderer
+uses the `dashboard-layout` panel names. The experimental declarations above
+are consumed by the relationships browser host.
+[Publisher and dashboard setup](live-dashboard.md#run-a-live-example)
+
 The DDB Observatory has its own `view:beside`, `view:below`, and `view:tabs`
 operators for arranging trace views. Its `view:link` shares the current job
 and timeline position across panels. The DDB example shows how it builds
