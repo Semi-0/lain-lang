@@ -1,0 +1,33 @@
+(load-lain "lain:ddb")
+
+(define outward
+  ((hypo-net 'hop) [t]
+    (+ t 1)))
+
+(define outward
+  ((hypo-net 'bypass) [t]
+    (* t 2)))
+
+(define homeward
+  ((hypo-net 'hop) [t]
+    (+ t 1)))
+
+(define homeward
+  ((hypo-net 'bypass) [t]
+    (* t 2)))
+
+(define trip
+  (network [first-leg second-leg t]
+    (second-leg (first-leg t))))
+
+(define fits
+  (= (trip (ddb:choice outward) (ddb:choice homeward) 2) 6))
+
+(ddb:close fits)
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)

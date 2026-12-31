@@ -1,0 +1,41 @@
+(load-lain "lain:ddb")
+
+(define parcels
+  (cons (struct
+          'weight 3
+          'count 2)
+        tail))
+
+(define load
+  ((hypo-net 'mass) [xs n]
+    (if (= n 0)
+      0
+      (+ ((slot 'weight) (car xs))
+         (load (cdr xs) (- n 1))))))
+
+(define load
+  ((hypo-net 'units) [xs n]
+    (if (= n 0)
+      0
+      (+ ((slot 'count) (car xs))
+         (load (cdr xs) (- n 1))))))
+
+(define load
+  ((hypo-net 'estimate) [xs n]
+    (* 3 n)))
+
+(define fits
+  (= (load parcels 2) 8))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)
+
+;; --- tail
+(define tail
+  (list (struct
+          'weight 5
+          'count 2)))

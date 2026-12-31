@@ -1,0 +1,33 @@
+(load-lain "lain:ddb")
+
+;; Reserve the family before any contributor has defined it.
+(ddb:open estimate)
+
+(define arrival
+  (estimate 5))
+
+(define on-time
+  (= arrival 7))
+
+(define report
+  (ddb:solve-all on-time))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)
+
+;; --- proposals
+(define estimate
+  ((hypo-net 'fixed) [n]
+    (+ n 2)))
+
+(define estimate
+  ((hypo-net 'sensor) [n]
+    (+ n lag)))
+
+(define estimate
+  ((hypo-net 'slow) [n]
+    (+ n 4)))
+
+;; --- reading
+(define lag 2)

@@ -1,0 +1,50 @@
+[exhaustive start {:carried 0, :fields nil, :checks 0, :nogoods [], :root nil, :domain [], :blocked [], :relation [], :offered []}]
+[replay nil]
+
+[exhaustive proposals {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed]] 1]], :status [[pending 1]]}, :checks 1, :nogoods [], :root [665 307 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2]}
+{:path [sensor], :step pending, :checks [[:pending []]], :delta [18 25 3 1], :shared [660 307], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2], :on [[estimate slow]]}
+[replay [[[fixed] answer [[true [[estimate fixed 1 true 1]]]]] [[sensor] pending [[:pending []]]] [[slow] conflict [[false [[estimate slow 1 true 1]]]]]]]
+
+[exhaustive reading {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed] [sensor]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [], :root [680 322 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [sensor], :step answer, :checks [[true [[estimate sensor 1 true 1]]]], :delta [17 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2], :on [[estimate slow]]}
+[replay [[[fixed] answer [[true [[estimate fixed 1 true 1]]]]] [[sensor] answer [[true [[estimate sensor 1 true 1]]]]] [[slow] conflict [[false [[estimate slow 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields nil, :checks 0, :nogoods [], :root nil, :domain [], :blocked [], :relation [], :offered []}]
+
+[chronological proposals {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed]] 1]], :status [[pending 1]]}, :checks 1, :nogoods [], :root [665 307 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2]}
+{:path [sensor], :step pending, :checks [[:pending []]], :delta [18 25 3 1], :shared [660 307], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2], :on [[estimate slow]]}
+
+[chronological reading {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed] [sensor]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [], :root [680 322 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [sensor], :step answer, :checks [[true [[estimate sensor 1 true 1]]]], :delta [17 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2], :on [[estimate slow]]}
+
+[ddb start {:carried 0, :fields nil, :checks 0, :nogoods [], :root nil, :domain [], :blocked [], :relation [], :offered []}]
+
+[ddb proposals {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed]] 1]], :status [[pending 1]]}, :checks 1, :nogoods [{:literals [[estimate slow]], :observed [false], :expected true}], :root [665 307 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2]}
+{:path [sensor], :step pending, :checks [[:pending []]], :delta [18 25 3 1], :shared [660 307], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2], :on [[estimate slow]]}
+
+[ddb reading {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed] [sensor]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [{:literals [[estimate slow]], :observed [false], :expected true}], :root [680 322 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [sensor], :step answer, :checks [[true [[estimate sensor 1 true 1]]]], :delta [17 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2], :on [[estimate slow]]}
+
+[upstream start {:carried 0, :fields nil, :checks 0, :nogoods [], :root nil, :domain [], :blocked [], :relation [], :offered []}]
+
+[upstream proposals {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed]] 1]], :status [[pending 1]]}, :checks 1, :nogoods [{:literals [[estimate slow]], :observed [false], :expected true}], :root [665 307 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2]}
+{:path [sensor], :step pending, :checks [[:pending []]], :delta [18 25 3 1], :shared [660 307], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [657 307], :degree [2 2], :on [[estimate slow]]}
+
+[upstream reading {:carried 0, :fields {:answer [[[fixed] 1]], :answers [[[[fixed] [sensor]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [{:literals [[estimate slow]], :observed [false], :expected true}], :root [680 322 16 0], :domain [[estimate [fixed sensor slow]]], :blocked [], :relation [], :offered []}]
+{:path [fixed], :step answer, :checks [[true [[estimate fixed 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [sensor], :step answer, :checks [[true [[estimate sensor 1 true 1]]]], :delta [17 19 3 1], :shared [672 322], :degree [2 2]}
+{:path [slow], :step conflict, :checks [[false [[estimate slow 1 true 1]]]], :delta [18 19 3 1], :shared [672 322], :degree [2 2], :on [[estimate slow]]}

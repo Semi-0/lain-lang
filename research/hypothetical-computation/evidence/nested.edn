@@ -1,0 +1,145 @@
+[exhaustive start {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [701 334 22 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel boost direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2]}
+[replay [[[relay eco direct] answer [[true [[route relay 1 true 1] [policy direct 1 true 1]]]]] [[relay eco assisted] answer [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]]] [[relay boost direct] answer [[true [[route relay 1 true 1] [policy direct 1 true 1]]]]] [[relay boost assisted] conflict [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]]] [[tunnel eco direct] conflict [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]]] [[tunnel eco assisted] conflict [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]]] [[tunnel boost direct] conflict [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]]] [[tunnel boost assisted] answer [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]]]]]
+
+[exhaustive retry {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [719 351 23 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted retry]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2]}
+{:path [relay eco retry], :step conflict, :checks [[false [[route relay 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route relay] [policy retry]]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [relay boost retry], :step conflict, :checks [[false [[route relay 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route relay] [policy retry]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel eco retry], :step conflict, :checks [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy retry]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel boost direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2]}
+{:path [tunnel boost retry], :step conflict, :checks [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy retry]]}
+[replay [[[relay eco direct] answer [[true [[route relay 1 true 1] [policy direct 1 true 1]]]]] [[relay eco assisted] answer [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]]] [[relay eco retry] conflict [[false [[route relay 1 true 2] [policy retry 1 true 1]]]]] [[relay boost direct] answer [[true [[route relay 1 true 1] [policy direct 1 true 1]]]]] [[relay boost assisted] conflict [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]]] [[relay boost retry] conflict [[false [[route relay 1 true 2] [policy retry 1 true 1]]]]] [[tunnel eco direct] conflict [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]]] [[tunnel eco assisted] conflict [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]]] [[tunnel eco retry] conflict [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]]] [[tunnel boost direct] conflict [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]]] [[tunnel boost assisted] answer [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]]] [[tunnel boost retry] conflict [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [701 334 22 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel boost direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2]}
+
+[chronological retry {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [719 351 23 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted retry]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2]}
+{:path [relay eco retry], :step conflict, :checks [[false [[route relay 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route relay] [policy retry]]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [relay boost retry], :step conflict, :checks [[false [[route relay 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route relay] [policy retry]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel eco retry], :step conflict, :checks [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy retry]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel boost direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2]}
+{:path [tunnel boost retry], :step conflict, :checks [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy retry]]}
+
+[ddb start {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[route relay] [motor boost] [policy assisted]], :observed [false], :expected true} {:literals [[route tunnel] [policy direct]], :observed [false], :expected true} {:literals [[route tunnel] [motor eco] [policy assisted]], :observed [false], :expected true}], :root [701 334 22 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel boost direct], :step learned, :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2]}
+
+[ddb retry {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[route relay] [policy retry]], :observed [false], :expected true} {:literals [[route relay] [motor boost] [policy assisted]], :observed [false], :expected true} {:literals [[route tunnel] [policy direct]], :observed [false], :expected true} {:literals [[route tunnel] [motor eco] [policy assisted]], :observed [false], :expected true} {:literals [[route tunnel] [policy retry]], :observed [false], :expected true}], :root [719 351 23 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted retry]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2]}
+{:path [relay eco retry], :step conflict, :checks [[false [[route relay 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route relay] [policy retry]]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [relay boost retry], :step learned, :on [[route relay] [policy retry]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel eco retry], :step conflict, :checks [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy retry]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel boost direct], :step learned, :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2]}
+{:path [tunnel boost retry], :step learned, :on [[route tunnel] [policy retry]]}
+
+[upstream start {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[route relay] [motor boost] [policy assisted]], :observed [false], :expected true} {:literals [[route tunnel] [policy direct]], :observed [false], :expected true} {:literals [[route tunnel] [motor eco] [policy assisted]], :observed [false], :expected true}], :root [701 334 22 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [692 334], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [691 334], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [699 334], :degree [2 2]}
+{:path [tunnel boost direct], :step learned, :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [691 334], :degree [2 2]}
+
+[upstream retry {:carried 0, :fields {:answer [[[relay eco direct] 1]], :answers [[[[relay eco direct] [relay eco assisted] [relay boost direct] [tunnel boost assisted]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[route relay] [policy retry]], :observed [false], :expected true} {:literals [[route relay] [motor boost] [policy assisted]], :observed [false], :expected true} {:literals [[route tunnel] [policy direct]], :observed [false], :expected true} {:literals [[route tunnel] [motor eco] [policy assisted]], :observed [false], :expected true} {:literals [[route tunnel] [policy retry]], :observed [false], :expected true}], :root [719 351 23 1], :domain [[route [relay tunnel]] [motor [eco boost]] [policy [direct assisted retry]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay eco direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay eco assisted], :step answer, :checks [[true [[route relay 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2]}
+{:path [relay eco retry], :step conflict, :checks [[false [[route relay 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route relay] [policy retry]]}
+{:path [relay boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [relay boost direct], :step answer, :checks [[true [[route relay 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2]}
+{:path [relay boost assisted], :step conflict, :checks [[false [[route relay 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2], :on [[route relay] [motor boost] [policy assisted]]}
+{:path [relay boost retry], :step learned, :on [[route relay] [policy retry]]}
+{:path [tunnel], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel eco direct], :step conflict, :checks [[false [[route tunnel 1 true 1] [policy direct 1 true 1]]]], :delta [33 37 6 2], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy direct]]}
+{:path [tunnel eco assisted], :step conflict, :checks [[false [[route tunnel 1 true 1] [motor eco 1 true 1] [policy assisted 1 true 1]]]], :delta [49 55 9 3], :shared [709 351], :degree [2 2], :on [[route tunnel] [motor eco] [policy assisted]]}
+{:path [tunnel eco retry], :step conflict, :checks [[false [[route tunnel 1 true 2] [policy retry 1 true 1]]]], :delta [51 59 10 3], :shared [710 351], :degree [2 2], :on [[route tunnel] [policy retry]]}
+{:path [tunnel boost], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [717 351], :degree [2 2]}
+{:path [tunnel boost direct], :step learned, :on [[route tunnel] [policy direct]]}
+{:path [tunnel boost assisted], :step answer, :checks [[true [[route tunnel 1 true 1] [motor boost 1 true 1] [policy assisted 1 true 1]]]], :delta [53 59 10 3], :shared [709 351], :degree [2 2]}
+{:path [tunnel boost retry], :step learned, :on [[route tunnel] [policy retry]]}

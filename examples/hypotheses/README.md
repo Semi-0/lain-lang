@@ -499,6 +499,82 @@ Both calls must agree on one definition. The only assignment is
 [choose-reuse.lain](choose-reuse.lain) combines that shared call with
 a numeric choice and finds `[2 double]`. [Tree](choose-reuse-tree.html)
 
+## Can a hypothesis call another hypothesis?
+
+A parcel left at time 2 and arrived at 4. Did it take one bypass or
+two hops? Let Lain choose both a route and a policy. The policy takes
+a network as its argument. Both calls in `twice` use the same choice.
+
+Run `lain` and paste this first part. The answer columns follow the
+order of the families, `[route policy]`.
+
+<!-- lain: session=dispatch -->
+```lain
+(load-lain "lain:ddb")
+
+(define route
+  ((hypo-net 'hop) [t]
+    (+ t 1)))
+
+(define route
+  ((hypo-net 'bypass) [t]
+    (* t 2)))
+
+(define policy
+  ((hypo-net 'once) [path t]
+    (path t)))
+
+(define policy
+  ((hypo-net 'twice) [path t]
+    (path (path t))))
+
+(define fits
+  (= (policy (ddb:choice route) 2) 4))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+```
+
+```text
+[[hop twice] [bypass once]]
+ [source: ddb, timestamp: 1]
+```
+
+Now give the same session a second observation. A parcel leaving at
+3 arrived at 5.
+
+<!-- lain: session=dispatch -->
+```lain
+(require (= (policy (ddb:choice route) 3) 5))
+```
+
+```text
+[[hop twice]]
+ [source: ddb, timestamp: 3]
+<pending>
+```
+
+The listener printed the updated answer. `<pending>` is the REPL's
+display for the `require` expression itself. It installs a check and
+has no result to print. Adding the listener was also a session change,
+so the answer field went from tick 1 to tick 3 in this run.
+
+Two hops give `3 + 1 + 1 = 5`. One bypass gives `3 × 2 = 6`.
+The second reading distinguishes the two explanations. Further
+observations could still change the answer.
+
+[dispatch.lain](dispatch.lain) loads both readings together and prints
+the final answers and topology. For live enumeration, read `answers`
+and `status` together. On alpha.2 the singular `answer` can retain an
+earlier winner after the answer set empties.
+
+[The experiments](../../research/hypothetical-computation/README.md)
+also try recursive proposals, partial lists and definitions from several
+contributors. They include cases where a returned network or record
+leaves the caller waiting.
+
 ## Choose a definition and an input
 
 The two types of choice share one query. Run

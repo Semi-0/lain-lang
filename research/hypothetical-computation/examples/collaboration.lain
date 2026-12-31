@@ -1,0 +1,31 @@
+(load-lain "lain:ddb")
+
+(ddb:open travel dispatch)
+
+(define delivered
+  (dispatch (ddb:choice travel) 3))
+
+(require (= (dispatch (ddb:choice travel) 1) 4))
+
+(define on-time
+  (= delivered 8))
+
+(define report
+  (ddb:solve-all on-time))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)
+
+;; --- proposals
+(load-lain "agents/ada.lain")
+(load-lain "agents/bo.lain")
+
+;; --- delay
+(define delay 2)
+
+;; --- new-agent
+(load-lain "agents/cy.lain")
+
+;; --- travel-budget
+(require (<= (travel 3) 6))

@@ -1,0 +1,34 @@
+(load-lain "lain:ddb")
+
+(define cost
+  ((hypo-net 'walk) [n]
+    (if (= n 0)
+      0
+      (+ 2 (cost (- n 1))))))
+
+(define cost
+  ((hypo-net 'flat) [n]
+    (* 2 n)))
+
+(define cost
+  ((hypo-net 'over) [n]
+    (if (= n 0)
+      0
+      (+ 3 (cost (- n 1))))))
+
+(define cost
+  ((hypo-net 'fare) [n]
+    6))
+
+(define hops 3)
+
+(define fits
+  (= (cost hops) (* 2 hops)))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+;; --- short-trip
+(require (= (cost 1) 2))

@@ -1,0 +1,49 @@
+[exhaustive start {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat] [fare]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [665 299 13 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]]], :delta [17 19 3 1], :shared [658 299], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step answer, :checks [[true [[cost fare 1 true 1]]]], :delta [15 15 2 1], :shared [658 299], :degree [2 2]}
+[replay [[[walk] answer [[true [[cost walk 1 true 4]]]]] [[flat] answer [[true [[cost flat 1 true 1]]]]] [[over] conflict [[false [[cost over 1 true 4]]]]] [[fare] answer [[true [[cost fare 1 true 1]]]]]]]
+
+[exhaustive short-trip {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [], :root [685 318 16 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 2]]] [true [[cost walk 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]] [true [[cost flat 1 true 1]]]], :delta [33 38 6 2], :shared [676 318], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 2]]] [false [[cost over 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step conflict, :checks [[false [[cost fare 1 true 1]]] [true [[cost fare 1 true 1]]]], :delta [29 30 4 2], :shared [676 318], :degree [2 2], :on [[cost fare]]}
+[replay [[[walk] answer [[true [[cost walk 1 true 2]]] [true [[cost walk 1 true 4]]]]] [[flat] answer [[true [[cost flat 1 true 1]]] [true [[cost flat 1 true 1]]]]] [[over] conflict [[false [[cost over 1 true 2]]] [false [[cost over 1 true 4]]]]] [[fare] conflict [[false [[cost fare 1 true 1]]] [true [[cost fare 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat] [fare]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [665 299 13 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]]], :delta [17 19 3 1], :shared [658 299], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step answer, :checks [[true [[cost fare 1 true 1]]]], :delta [15 15 2 1], :shared [658 299], :degree [2 2]}
+
+[chronological short-trip {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [], :root [685 318 16 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 2]]] [true [[cost walk 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]] [true [[cost flat 1 true 1]]]], :delta [33 38 6 2], :shared [676 318], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 2]]] [false [[cost over 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step conflict, :checks [[false [[cost fare 1 true 1]]] [true [[cost fare 1 true 1]]]], :delta [29 30 4 2], :shared [676 318], :degree [2 2], :on [[cost fare]]}
+
+[ddb start {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat] [fare]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[cost over]], :observed [false], :expected true}], :root [665 299 13 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]]], :delta [17 19 3 1], :shared [658 299], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step answer, :checks [[true [[cost fare 1 true 1]]]], :delta [15 15 2 1], :shared [658 299], :degree [2 2]}
+
+[ddb short-trip {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [{:literals [[cost over]], :observed [false], :expected true} {:literals [[cost fare]], :observed [false], :expected true}], :root [685 318 16 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 2]]] [true [[cost walk 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]] [true [[cost flat 1 true 1]]]], :delta [33 38 6 2], :shared [676 318], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 2]]] [false [[cost over 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step conflict, :checks [[false [[cost fare 1 true 1]]] [true [[cost fare 1 true 1]]]], :delta [29 30 4 2], :shared [676 318], :degree [2 2], :on [[cost fare]]}
+
+[upstream start {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat] [fare]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[cost over]], :observed [false], :expected true}], :root [665 299 13 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]]], :delta [17 19 3 1], :shared [658 299], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 4]]]], :delta [117 137 21 4], :shared [658 299], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step answer, :checks [[true [[cost fare 1 true 1]]]], :delta [15 15 2 1], :shared [658 299], :degree [2 2]}
+
+[upstream short-trip {:carried 0, :fields {:answer [[[walk] 1]], :answers [[[[walk] [flat]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [{:literals [[cost over]], :observed [false], :expected true} {:literals [[cost fare]], :observed [false], :expected true}], :root [685 318 16 0], :domain [[cost [walk flat over fare]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true [[cost walk 1 true 2]]] [true [[cost walk 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2]}
+{:path [flat], :step answer, :checks [[true [[cost flat 1 true 1]]] [true [[cost flat 1 true 1]]]], :delta [33 38 6 2], :shared [676 318], :degree [2 2]}
+{:path [over], :step conflict, :checks [[false [[cost over 1 true 2]]] [false [[cost over 1 true 4]]]], :delta [170 200 30 6], :shared [676 318], :degree [2 2], :on [[cost over]]}
+{:path [fare], :step conflict, :checks [[false [[cost fare 1 true 1]]] [true [[cost fare 1 true 1]]]], :delta [29 30 4 2], :shared [676 318], :degree [2 2], :on [[cost fare]]}

@@ -1,0 +1,52 @@
+(load-lain "lain:ddb")
+
+(define route
+  ((hypo-net 'relay) [n]
+    (+ n 1)))
+
+(define route
+  ((hypo-net 'tunnel) [n]
+    (+ n 3)))
+
+(define unpack
+  ((hypo-net 'compact) [n]
+    (* n 2)))
+
+(define unpack
+  ((hypo-net 'raw) [n]
+    (* n 3)))
+
+(define motor
+  ((hypo-net 'eco) [t]
+    t))
+
+(define motor
+  ((hypo-net 'boost) [t]
+    (- t 2)))
+
+(define journey
+  (route 4))
+
+(define decoding
+  (unpack 2))
+
+(define minutes
+  (motor journey))
+
+(require (<= minutes 5))
+
+(define on-time
+  (<= (+ minutes decoding) 10))
+
+(define report
+  (ddb:solve-all on-time))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:explain report) console:out)
+
+;; --- telemetry
+(require (= (- journey minutes) 2))
+
+;; --- payload
+(require (= decoding 6))

@@ -1,0 +1,25 @@
+(load-lain "lain:ddb")
+
+;; Expected failure on alpha.2, even with a complete input and one candidate.
+(define entries
+  (list 2 4))
+
+(define prefix
+  ((hypo-net 'increment) [xs n]
+    (if (= n 0)
+      (list)
+      (cons (+ 1 (car xs))
+            (prefix (cdr xs) (- n 1))))))
+
+(define ys
+  (prefix entries 2))
+
+(require (= (car ys) 3))
+
+(define fits
+  (= (car (cdr ys)) 5))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)

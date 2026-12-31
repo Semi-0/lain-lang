@@ -39,6 +39,7 @@ EXPECTED = {
     "hypotheses/choose-backjump": ["[3 7 2]"],
     "hypotheses/choose-chain": ["[plus-ten triple minus-four]"],
     "hypotheses/choose-numbers": ["[1 3]"], "hypotheses/choose-reuse": ["[2 double]"],
+    "hypotheses/dispatch": ["[[hop twice]]"],
     "hypotheses/finite": ["[[plus-ten triple minus-four]]"],
     "hypotheses/main": ["[[plus-ten triple minus-four]]", "    c=minus-four  answer"],
     "hypotheses/mixed": ["[[ten 5]]"], "hypotheses/model": ["[[plus-ten triple minus-four]]"],
@@ -54,7 +55,7 @@ EXPECTED = {
 }
 
 # Enumeration deliberately does not choose a value in the live root.
-UNASSIGNED = {"all": {"f"}, "bounded": {"selected"}, "mixed": {"shift"},
+UNASSIGNED = {"all": {"f"}, "bounded": {"selected"}, "dispatch": {"policy"}, "mixed": {"shift"},
               "reuse": {"shift"}, "shared": {"transform"},
               **dict.fromkeys(("finite", "main", "model"), {"a", "b", "c"})}
 

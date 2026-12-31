@@ -1,0 +1,41 @@
+[exhaustive start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 1, :nogoods [], :root [674 313 17 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [units], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [667 313], :degree [2 2], :on [[load estimate]]}
+[replay [[[mass] pending [[:pending []]]] [[units] pending [[:pending []]]] [[estimate] conflict [[false [[load estimate 1 true 1]]]]]]]
+
+[exhaustive tail {:carried 0, :fields {:answer [[[mass] 2]], :answers [[[[mass]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [], :root [696 334 18 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step answer, :checks [[true [[load mass 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2]}
+{:path [units], :step conflict, :checks [[false [[load units 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2], :on [[load units]]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [689 334], :degree [2 2], :on [[load estimate]]}
+[replay [[[mass] answer [[true [[load mass 1 true 3]]]]] [[units] conflict [[false [[load units 1 true 3]]]]] [[estimate] conflict [[false [[load estimate 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 1, :nogoods [], :root [674 313 17 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [units], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [667 313], :degree [2 2], :on [[load estimate]]}
+
+[chronological tail {:carried 0, :fields {:answer [[[mass] 2]], :answers [[[[mass]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [], :root [696 334 18 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step answer, :checks [[true [[load mass 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2]}
+{:path [units], :step conflict, :checks [[false [[load units 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2], :on [[load units]]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [689 334], :degree [2 2], :on [[load estimate]]}
+
+[ddb start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 1, :nogoods [{:literals [[load estimate]], :observed [false], :expected true}], :root [674 313 17 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [units], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [667 313], :degree [2 2], :on [[load estimate]]}
+
+[ddb tail {:carried 0, :fields {:answer [[[mass] 2]], :answers [[[[mass]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [{:literals [[load units]], :observed [false], :expected true} {:literals [[load estimate]], :observed [false], :expected true}], :root [696 334 18 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step answer, :checks [[true [[load mass 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2]}
+{:path [units], :step conflict, :checks [[false [[load units 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2], :on [[load units]]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [689 334], :degree [2 2], :on [[load estimate]]}
+
+[upstream start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 1, :nogoods [{:literals [[load estimate]], :observed [false], :expected true}], :root [674 313 17 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [units], :step pending, :checks [[:pending []]], :delta [109 144 23 3], :shared [669 313], :degree [2 2]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [667 313], :degree [2 2], :on [[load estimate]]}
+
+[upstream tail {:carried 0, :fields {:answer [[[mass] 2]], :answers [[[[mass]] 2]], :status [[completed 2]]}, :checks 1, :nogoods [{:literals [[load units]], :observed [false], :expected true} {:literals [[load estimate]], :observed [false], :expected true}], :root [696 334 18 0], :domain [[load [mass units estimate]]], :blocked [], :relation [], :offered []}]
+{:path [mass], :step answer, :checks [[true [[load mass 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2]}
+{:path [units], :step conflict, :checks [[false [[load units 1 true 3]]]], :delta [111 152 23 3], :shared [687 334], :degree [2 2], :on [[load units]]}
+{:path [estimate], :step conflict, :checks [[false [[load estimate 1 true 1]]]], :delta [20 21 3 1], :shared [689 334], :degree [2 2], :on [[load estimate]]}

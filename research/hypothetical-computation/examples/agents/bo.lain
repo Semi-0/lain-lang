@@ -1,0 +1,8 @@
+;; Bo proposes a rail service and a connection with a waiting time.
+(define travel
+  ((hypo-net 'rail) [hops]
+    (+ hops 3)))
+
+(define dispatch
+  ((hypo-net 'connect) [path hops]
+    (+ (path hops) delay)))

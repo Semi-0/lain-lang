@@ -1,0 +1,40 @@
+(load-lain "lain:ddb")
+
+(define route
+  ((hypo-net 'relay) [n]
+    (+ n 1)))
+
+(define route
+  ((hypo-net 'tunnel) [n]
+    (+ n 3)))
+
+(define motor
+  ((hypo-net 'eco) [t]
+    t))
+
+(define motor
+  ((hypo-net 'boost) [t]
+    (- t 2)))
+
+(define policy
+  ((hypo-net 'direct) [n]
+    (route n)))
+
+(define policy
+  ((hypo-net 'assisted) [n]
+    (motor (route n))))
+
+(define on-time
+  (= (policy 4) 5))
+
+(define report
+  (ddb:solve-all on-time))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:tree report) console:out)
+
+;; --- retry
+(define policy
+  ((hypo-net 'retry) [n]
+    (route (route n))))

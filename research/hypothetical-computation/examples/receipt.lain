@@ -1,0 +1,35 @@
+(load-lain "lain:ddb")
+
+;; Counterexample on alpha.2. The two projections stay pending.
+(define route
+  ((hypo-net 'relay) [n]
+    (struct
+      'minutes (+ n 1)
+      'energy 3)))
+
+(define route
+  ((hypo-net 'tunnel) [n]
+    (struct
+      'minutes (+ n 3)
+      'energy 1)))
+
+(define route
+  ((hypo-net 'link) [n]
+    (struct
+      'minutes n
+      'energy 4)))
+
+(define receipt
+  (route 4))
+
+(require (<= ((slot 'energy) receipt) 3))
+
+(define fits
+  (<= ((slot 'minutes) receipt) 5))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)

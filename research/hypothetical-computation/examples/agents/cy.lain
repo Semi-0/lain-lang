@@ -1,0 +1,4 @@
+;; Cy supplies only a new journey. All previous policies remain candidates.
+(define travel
+  ((hypo-net 'taxi) [hops]
+    (+ 2 (* 2 hops))))

@@ -1,0 +1,44 @@
+;; One live session per case. Each row gives the stage, status, ordered answers
+;; and (if present) all pending complete assignments. "waiting" is no query yet.
+[{:id arithmetic :file "../../../examples/hypotheses/model.lain"
+  :stages [[start completed [[plus-ten triple minus-four]]]]}
+ {:id partial
+  :stages [[start waiting []]
+           [proposals pending [[fixed]] [[sensor]]]
+           [reading completed [[fixed] [sensor]]]]}
+ {:id clearance
+  :stages [[start pending [] [[walk]]]
+           [cleared completed [[walk]]]
+           [conflict unsatisfiable []]]}
+ {:id repeated
+  :stages [[start completed [[one two]]]
+           [append completed [[one two]]]]}
+ {:id recursive
+  :stages [[start completed [[walk] [flat] [fare]]]
+           [short-trip completed [[walk] [flat]]]]}
+ {:id delivery
+  :stages [[start completed [[relay compact eco] [relay compact boost]
+                             [relay raw boost] [tunnel compact boost]]]
+           [telemetry completed [[relay compact boost] [relay raw boost] [tunnel compact boost]]]
+           [payload completed [[relay raw boost]]]]}
+ {:id dispatch :file "../../../examples/hypotheses/dispatch.lain"
+  :stages [[start completed [[hop twice] [bypass once]]]
+           [second-reading completed [[hop twice]]]]}
+ {:id nested
+  :stages [[start completed [[relay eco direct] [relay eco assisted]
+                             [relay boost direct] [tunnel boost assisted]]]
+           [retry completed [[relay eco direct] [relay eco assisted]
+                             [relay boost direct] [tunnel boost assisted]]]]}
+ {:id shared :stages [[start unsatisfiable []]]}
+ {:id independent :stages [[start completed [[hop bypass]]]]}
+ {:id collaboration
+  :stages [[start waiting []]
+           [proposals pending [] [[walk connect] [rail connect]]]
+           [delay completed [[walk connect]]]
+           [new-agent completed [[walk connect] [taxi direct]]]
+           [travel-budget completed [[walk connect]]]]}
+ {:id manifest
+  :stages [[start pending [] [[mass] [units]]]
+           [tail completed [[mass]]]]}
+ {:id receipt
+  :stages [[start pending [] [[relay] [tunnel] [link]]]]}]

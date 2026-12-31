@@ -1,0 +1,65 @@
+[exhaustive start {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice] [bypass once]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [665 298 13 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2]}
+{:path [bypass], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [bypass once], :step answer, :checks [[true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2], :on [[route bypass] [policy twice]]}
+[replay [[[hop once] conflict [[false [[route hop 1 true 1] [policy once 1 true 1]]]]] [[hop twice] answer [[true [[route hop 1 true 2] [policy twice 1 true 1]]]]] [[bypass once] answer [[true [[route bypass 1 true 1] [policy once 1 true 1]]]]] [[bypass twice] conflict [[false [[route bypass 1 true 2] [policy twice 1 true 1]]]]]]]
+
+[exhaustive second-reading {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [], :root [696 334 22 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]] [false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]] [true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4]}
+{:path [bypass], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [bypass once], :step conflict, :checks [[false [[route bypass 1 true 1] [policy once 1 true 1]]] [true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route bypass] [policy once]]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]] [false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4], :on [[route bypass] [policy twice]]}
+[replay [[[hop once] conflict [[false [[route hop 1 true 1] [policy once 1 true 1]]] [false [[route hop 1 true 1] [policy once 1 true 1]]]]] [[hop twice] answer [[true [[route hop 1 true 2] [policy twice 1 true 1]]] [true [[route hop 1 true 2] [policy twice 1 true 1]]]]] [[bypass once] conflict [[false [[route bypass 1 true 1] [policy once 1 true 1]]] [true [[route bypass 1 true 1] [policy once 1 true 1]]]]] [[bypass twice] conflict [[false [[route bypass 1 true 2] [policy twice 1 true 1]]] [false [[route bypass 1 true 2] [policy twice 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice] [bypass once]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [665 298 13 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2]}
+{:path [bypass], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [bypass once], :step answer, :checks [[true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2], :on [[route bypass] [policy twice]]}
+
+[chronological second-reading {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [], :root [696 334 22 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]] [false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]] [true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4]}
+{:path [bypass], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [bypass once], :step conflict, :checks [[false [[route bypass 1 true 1] [policy once 1 true 1]]] [true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route bypass] [policy once]]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]] [false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4], :on [[route bypass] [policy twice]]}
+
+[ddb start {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice] [bypass once]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[route hop] [policy once]], :observed [false], :expected true} {:literals [[route bypass] [policy twice]], :observed [false], :expected true}], :root [665 298 13 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2]}
+{:path [bypass], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [bypass once], :step answer, :checks [[true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2], :on [[route bypass] [policy twice]]}
+
+[ddb second-reading {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [{:literals [[route hop] [policy once]], :observed [false], :expected true} {:literals [[route bypass] [policy once]], :observed [false], :expected true} {:literals [[route bypass] [policy twice]], :observed [false], :expected true}], :root [696 334 22 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]] [false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]] [true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4]}
+{:path [bypass], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [bypass once], :step conflict, :checks [[false [[route bypass 1 true 1] [policy once 1 true 1]]] [true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route bypass] [policy once]]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]] [false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4], :on [[route bypass] [policy twice]]}
+
+[upstream start {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice] [bypass once]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[route hop] [policy once]], :observed [false], :expected true} {:literals [[route bypass] [policy twice]], :observed [false], :expected true}], :root [665 298 13 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2]}
+{:path [bypass], :step visit, :checks [[:pending []]], :delta [0 0 0 0], :shared [662 298], :degree [2 2]}
+{:path [bypass once], :step answer, :checks [[true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [35 38 6 2], :shared [657 298], :degree [2 2]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [53 59 10 3], :shared [657 298], :degree [2 2], :on [[route bypass] [policy twice]]}
+
+[upstream second-reading {:carried 0, :fields {:answer [[[hop twice] 1]], :answers [[[[hop twice]] 2]], :status [[completed 1]]}, :checks 2, :nogoods [{:literals [[route hop] [policy once]], :observed [false], :expected true} {:literals [[route bypass] [policy once]], :observed [false], :expected true} {:literals [[route bypass] [policy twice]], :observed [false], :expected true}], :root [696 334 22 0], :domain [[route [hop bypass]] [policy [once twice]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [hop once], :step conflict, :checks [[false [[route hop 1 true 1] [policy once 1 true 1]]] [false [[route hop 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route hop] [policy once]]}
+{:path [hop twice], :step answer, :checks [[true [[route hop 1 true 2] [policy twice 1 true 1]]] [true [[route hop 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4]}
+{:path [bypass], :step visit, :checks [[:pending []] [:pending []]], :delta [0 0 0 0], :shared [692 334], :degree [3 4]}
+{:path [bypass once], :step conflict, :checks [[false [[route bypass 1 true 1] [policy once 1 true 1]]] [true [[route bypass 1 true 1] [policy once 1 true 1]]]], :delta [68 76 12 4], :shared [686 334], :degree [3 4], :on [[route bypass] [policy once]]}
+{:path [bypass twice], :step conflict, :checks [[false [[route bypass 1 true 2] [policy twice 1 true 1]]] [false [[route bypass 1 true 2] [policy twice 1 true 1]]]], :delta [104 118 20 6], :shared [686 334], :degree [3 4], :on [[route bypass] [policy twice]]}

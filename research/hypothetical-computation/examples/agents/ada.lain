@@ -1,0 +1,10 @@
+;; Ada proposes a recursive journey and a direct connection.
+(define travel
+  ((hypo-net 'walk) [hops]
+    (if (= hops 0)
+      0
+      (+ 2 (travel (- hops 1))))))
+
+(define dispatch
+  ((hypo-net 'direct) [path hops]
+    (path hops)))

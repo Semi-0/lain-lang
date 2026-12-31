@@ -1,0 +1,31 @@
+(load-lain "lain:ddb")
+
+;; The two legs must use the same implementation.
+(define leg
+  ((hypo-net 'one) [t]
+    (+ t 1)))
+
+(define leg
+  ((hypo-net 'two) [t]
+    (+ t 2)))
+
+(define pause
+  ((hypo-net 'one) [t]
+    (+ t 1)))
+
+(define pause
+  ((hypo-net 'two) [t]
+    (+ t 2)))
+
+(define on-time
+  (= (+ (+ (leg 0) (pause 0)) (leg 0)) 4))
+
+(define report
+  (ddb:solve-all on-time))
+
+(|> report (slot 'answers) console:out)
+
+;; --- append
+(define leg
+  ((hypo-net 'three) [t]
+    (+ t 3)))

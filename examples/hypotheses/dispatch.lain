@@ -1,0 +1,32 @@
+(load-lain "lain:ddb")
+
+(define route
+  ((hypo-net 'hop) [t]
+    (+ t 1)))
+
+(define route
+  ((hypo-net 'bypass) [t]
+    (* t 2)))
+
+(define policy
+  ((hypo-net 'once) [path t]
+    (path t)))
+
+(define policy
+  ((hypo-net 'twice) [path t]
+    (path (path t))))
+
+(define fits
+  (= (policy (ddb:choice route) 2) 4))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+;; --- second-reading
+(require (= (policy (ddb:choice route) 3) 5))
+
+(|> (tracer:high-level fits)
+    (visualize)
+    console:out)

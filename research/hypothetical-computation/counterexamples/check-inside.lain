@@ -1,0 +1,35 @@
+(load-lain "lain:ddb")
+
+;; Same receipts and requirements as examples/receipt.lain.
+;; The record is read before it crosses the hypothesis boundary.
+(define fits-budget
+  (network [receipt]
+    (if (<= ((slot 'energy) receipt) 3)
+      (<= ((slot 'minutes) receipt) 5)
+      false)))
+
+(define route
+  ((hypo-net 'relay) [n]
+    (fits-budget
+      (struct
+        'minutes (+ n 1)
+        'energy 3))))
+
+(define route
+  ((hypo-net 'tunnel) [n]
+    (fits-budget
+      (struct
+        'minutes (+ n 3)
+        'energy 1))))
+
+(define route
+  ((hypo-net 'link) [n]
+    (fits-budget
+      (struct
+        'minutes n
+        'energy 4))))
+
+(define report
+  (ddb:solve-all (route 4)))
+
+(|> report (slot 'answers) console:out)

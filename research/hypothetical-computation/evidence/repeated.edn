@@ -1,0 +1,75 @@
+[exhaustive start {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [673 303 16 0], :domain [[leg [one two]] [pause [one two]]], :blocked [], :relation [], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step conflict, :checks [[false [[leg two 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause two]]}
+[replay [[[one one] conflict [[false [[leg one 1 true 2] [pause one 1 true 1]]]]] [[one two] answer [[true [[leg one 1 true 2] [pause two 1 true 1]]]]] [[two one] conflict [[false [[leg two 1 true 2] [pause one 1 true 1]]]]] [[two two] conflict [[false [[leg two 1 true 2] [pause two 1 true 1]]]]]]]
+
+[exhaustive append {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [690 318 17 0], :domain [[leg [one two three]] [pause [one two]]], :blocked [], :relation [], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step conflict, :checks [[false [[leg two 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg two] [pause two]]}
+{:path [three], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [three one], :step conflict, :checks [[false [[leg three 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg three] [pause one]]}
+{:path [three two], :step conflict, :checks [[false [[leg three 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg three] [pause two]]}
+[replay [[[one one] conflict [[false [[leg one 1 true 2] [pause one 1 true 1]]]]] [[one two] answer [[true [[leg one 1 true 2] [pause two 1 true 1]]]]] [[two one] conflict [[false [[leg two 1 true 2] [pause one 1 true 1]]]]] [[two two] conflict [[false [[leg two 1 true 2] [pause two 1 true 1]]]]] [[three one] conflict [[false [[leg three 1 true 2] [pause one 1 true 1]]]]] [[three two] conflict [[false [[leg three 1 true 2] [pause two 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [673 303 16 0], :domain [[leg [one two]] [pause [one two]]], :blocked [], :relation [], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step conflict, :checks [[false [[leg two 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause two]]}
+
+[chronological append {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [], :root [690 318 17 0], :domain [[leg [one two three]] [pause [one two]]], :blocked [], :relation [], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step conflict, :checks [[false [[leg two 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg two] [pause two]]}
+{:path [three], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [three one], :step conflict, :checks [[false [[leg three 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg three] [pause one]]}
+{:path [three two], :step conflict, :checks [[false [[leg three 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg three] [pause two]]}
+
+[ddb start {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[leg one] [pause one]], :observed [false], :expected true} {:literals [[leg two] [pause one]], :observed [false], :expected true} {:literals [[leg two] [pause two]], :observed [false], :expected true}], :root [673 303 16 0], :domain [[leg [one two]] [pause [one two]]], :blocked [], :relation [], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step conflict, :checks [[false [[leg two 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause two]]}
+
+[ddb append {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[leg one] [pause one]], :observed [false], :expected true} {:literals [[leg two] [pause one]], :observed [false], :expected true} {:literals [[leg two] [pause two]], :observed [false], :expected true} {:literals [[leg three] [pause one]], :observed [false], :expected true} {:literals [[leg three] [pause two]], :observed [false], :expected true}], :root [690 318 17 0], :domain [[leg [one two three]] [pause [one two]]], :blocked [], :relation [], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step conflict, :checks [[false [[leg two 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg two] [pause two]]}
+{:path [three], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [three one], :step conflict, :checks [[false [[leg three 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg three] [pause one]]}
+{:path [three two], :step conflict, :checks [[false [[leg three 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [713 356], :degree [2 2], :on [[leg three] [pause two]]}
+
+[upstream start {:carried 0, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[leg one] [pause one]], :observed [false], :expected true} {:literals [[leg two] [pause one]], :observed [false], :expected true}], :root [673 303 16 0], :domain [[leg [one two]] [pause [one two]]], :blocked [[[leg two] [pause two]]], :relation [6 6 2 4 2 2], :offered []}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [one one], :step conflict, :checks [[false [[leg one 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg one] [pause one]]}
+{:path [one two], :step answer, :checks [[true [[leg one 1 true 2] [pause two 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2]}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [666 303], :degree [2 2]}
+{:path [two one], :step conflict, :checks [[false [[leg two 1 true 2] [pause one 1 true 1]]]], :delta [16 19 3 1], :shared [696 341], :degree [2 2], :on [[leg two] [pause one]]}
+{:path [two two], :step structural, :on [[leg two] [pause two]]}
+
+[upstream append {:carried 2, :fields {:answer [[[one two] 1]], :answers [[[[one two]] 1]], :status [[completed 1]]}, :checks 1, :nogoods [{:literals [[leg one] [pause one]], :observed [false], :expected true} {:literals [[leg two] [pause one]], :observed [false], :expected true}], :root [690 318 17 0], :domain [[leg [one two three]] [pause [one two]]], :blocked [[[leg three] [pause one]] [[leg three] [pause two]] [[leg three]] [[leg two] [pause two]]], :relation [12 12 3 6 2 3], :offered [[one two]]}]
+{:path [one], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [one one], :step prior-proof, :on [[leg one] [pause one]]}
+{:path [one two], :step known}
+{:path [two], :step visit, :checks [[:pending []]], :delta [33 38 6 2], :shared [683 318], :degree [2 2]}
+{:path [two one], :step prior-proof, :on [[leg two] [pause one]]}
+{:path [two two], :step structural, :on [[leg two] [pause two]]}
+{:path [three], :step structural, :on [[leg three]]}

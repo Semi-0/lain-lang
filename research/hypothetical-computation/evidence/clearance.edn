@@ -1,0 +1,50 @@
+[exhaustive start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [], :root [661 306 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step pending, :checks [[:pending []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[:pending []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4], :on [[travel rail]]}
+[replay [[[walk] pending [[:pending []] [true [[travel walk 1 true 1]]]]] [[rail] conflict [[:pending []] [false [[travel rail 1 true 1]]]]]]]
+
+[exhaustive cleared {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[[walk]] 2]], :status [[completed 2]]}, :checks 2, :nogoods [], :root [674 320 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[true []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4], :on [[travel rail]]}
+[replay [[[walk] answer [[true []] [true [[travel walk 1 true 1]]]]] [[rail] conflict [[true []] [false [[travel rail 1 true 1]]]]]]]
+
+[exhaustive conflict {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[] 3]], :status [[unsatisfiable 3]]}, :checks 2, :nogoods [], :root [676 321 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step conflict, :checks [[:contradiction []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel walk]]}
+{:path [rail], :step conflict, :checks [[:contradiction []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel rail]]}
+[replay [[[walk] conflict [[:contradiction []] [true [[travel walk 1 true 1]]]]] [[rail] conflict [[:contradiction []] [false [[travel rail 1 true 1]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [], :root [661 306 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step pending, :checks [[:pending []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[:pending []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4], :on [[travel rail]]}
+
+[chronological cleared {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[[walk]] 2]], :status [[completed 2]]}, :checks 2, :nogoods [], :root [674 320 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[true []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4], :on [[travel rail]]}
+
+[chronological conflict {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[] 3]], :status [[unsatisfiable 3]]}, :checks 2, :nogoods [], :root [676 321 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step conflict, :checks [[:contradiction []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel walk]]}
+{:path [rail], :step conflict, :checks [[:contradiction []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel rail]]}
+
+[ddb start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [{:literals [[travel rail]], :observed [false], :expected true}], :root [661 306 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step pending, :checks [[:pending []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[:pending []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4], :on [[travel rail]]}
+
+[ddb cleared {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[[walk]] 2]], :status [[completed 2]]}, :checks 2, :nogoods [{:literals [[travel rail]], :observed [false], :expected true}], :root [674 320 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[true []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4], :on [[travel rail]]}
+
+[ddb conflict {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[] 3]], :status [[unsatisfiable 3]]}, :checks 2, :nogoods [{:literals [[travel walk]], :observed [], :expected true} {:literals [[travel rail]], :observed [], :expected true}], :root [676 321 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step conflict, :checks [[:contradiction []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel walk]]}
+{:path [rail], :step conflict, :checks [[:contradiction []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel rail]]}
+
+[upstream start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [{:literals [[travel rail]], :observed [false], :expected true}], :root [661 306 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step pending, :checks [[:pending []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[:pending []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [654 306], :degree [3 4], :on [[travel rail]]}
+
+[upstream cleared {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[[walk]] 2]], :status [[completed 2]]}, :checks 2, :nogoods [{:literals [[travel rail]], :observed [false], :expected true}], :root [674 320 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step answer, :checks [[true []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4]}
+{:path [rail], :step conflict, :checks [[true []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [667 320], :degree [3 4], :on [[travel rail]]}
+
+[upstream conflict {:carried 0, :fields {:answer [[[walk] 2]], :answers [[[] 3]], :status [[unsatisfiable 3]]}, :checks 2, :nogoods [{:literals [[travel walk]], :observed [], :expected true} {:literals [[travel rail]], :observed [], :expected true}], :root [676 321 16 0], :domain [[travel [walk rail]]], :blocked [], :relation [], :offered []}]
+{:path [walk], :step conflict, :checks [[:contradiction []] [true [[travel walk 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel walk]]}
+{:path [rail], :step conflict, :checks [[:contradiction []] [false [[travel rail 1 true 1]]]], :delta [18 19 3 1], :shared [669 321], :degree [3 4], :on [[travel rail]]}

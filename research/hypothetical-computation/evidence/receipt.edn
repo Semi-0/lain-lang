@@ -1,0 +1,20 @@
+[exhaustive start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [], :root [678 320 21 0], :domain [[route [relay tunnel link]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [tunnel], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [link], :step pending, :checks [[:pending []] [:pending []]], :delta [19 19 3 1], :shared [673 320], :degree [2 2]}
+[replay [[[relay] pending [[:pending []] [:pending []]]] [[tunnel] pending [[:pending []] [:pending []]]] [[link] pending [[:pending []] [:pending []]]]]]
+
+[chronological start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [], :root [678 320 21 0], :domain [[route [relay tunnel link]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [tunnel], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [link], :step pending, :checks [[:pending []] [:pending []]], :delta [19 19 3 1], :shared [673 320], :degree [2 2]}
+
+[ddb start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [], :root [678 320 21 0], :domain [[route [relay tunnel link]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [tunnel], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [link], :step pending, :checks [[:pending []] [:pending []]], :delta [19 19 3 1], :shared [673 320], :degree [2 2]}
+
+[upstream start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[pending 1]]}, :checks 2, :nogoods [], :root [678 320 21 0], :domain [[route [relay tunnel link]]], :blocked [], :relation [], :offered []}]
+{:path [relay], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [tunnel], :step pending, :checks [[:pending []] [:pending []]], :delta [23 23 4 1], :shared [673 320], :degree [2 2]}
+{:path [link], :step pending, :checks [[:pending []] [:pending []]], :delta [19 19 3 1], :shared [673 320], :degree [2 2]}

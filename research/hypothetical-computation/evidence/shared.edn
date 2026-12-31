@@ -1,0 +1,16 @@
+[exhaustive start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[unsatisfiable 1]]}, :checks 1, :nogoods [], :root [688 330 20 1], :domain [[route [hop bypass]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step conflict, :checks [[false [[route hop 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route hop]]}
+{:path [bypass], :step conflict, :checks [[false [[route bypass 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route bypass]]}
+[replay [[[hop] conflict [[false [[route hop 1 true 2]]]]] [[bypass] conflict [[false [[route bypass 1 true 2]]]]]]]
+
+[chronological start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[unsatisfiable 1]]}, :checks 1, :nogoods [], :root [688 330 20 1], :domain [[route [hop bypass]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step conflict, :checks [[false [[route hop 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route hop]]}
+{:path [bypass], :step conflict, :checks [[false [[route bypass 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route bypass]]}
+
+[ddb start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[unsatisfiable 1]]}, :checks 1, :nogoods [{:literals [[route hop]], :observed [false], :expected true} {:literals [[route bypass]], :observed [false], :expected true}], :root [688 330 20 1], :domain [[route [hop bypass]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step conflict, :checks [[false [[route hop 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route hop]]}
+{:path [bypass], :step conflict, :checks [[false [[route bypass 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route bypass]]}
+
+[upstream start {:carried 0, :fields {:answer nil, :answers [[[] 1]], :status [[unsatisfiable 1]]}, :checks 1, :nogoods [{:literals [[route hop]], :observed [false], :expected true} {:literals [[route bypass]], :observed [false], :expected true}], :root [688 330 20 1], :domain [[route [hop bypass]]], :blocked [], :relation [], :offered []}]
+{:path [hop], :step conflict, :checks [[false [[route hop 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route hop]]}
+{:path [bypass], :step conflict, :checks [[false [[route bypass 1 true 2]]]], :delta [34 39 6 2], :shared [670 330], :degree [3 4], :on [[route bypass]]}

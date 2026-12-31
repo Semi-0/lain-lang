@@ -1,0 +1,29 @@
+(load-lain "lain:ddb")
+
+(define travel
+  ((hypo-net 'walk) [hops]
+    (+ hops 1)))
+
+(define travel
+  ((hypo-net 'rail) [hops]
+    (+ hops 2)))
+
+(require clearance)
+
+(define fits
+  (= (travel 4) 5))
+
+(ddb:close fits)
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)
+
+;; --- cleared
+(define clearance true)
+
+;; --- conflict
+(define clearance false)

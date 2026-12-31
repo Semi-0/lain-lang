@@ -1,0 +1,29 @@
+(load-lain "lain:ddb")
+
+;; Both calls stay pending on alpha.2, even with a fixed route.
+(define route
+  (network [t]
+    (+ t 1)))
+
+(define policy
+  ((hypo-net 'once) [path]
+    (network [t]
+      (path t))))
+
+(define policy
+  ((hypo-net 'twice) [path]
+    (network [t]
+      (path (path t)))))
+
+(define service
+  (policy route))
+
+(define fits
+  (= (service 2) 4))
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)
