@@ -29,7 +29,7 @@ through their lookup paths.
 A source import extends the current session. The [World library](world-api.md)
 exposes immutable snapshots and situations. [Search](../examples/hypotheses/README.md)
 builds on it. The compiler lowers a named `hypo-net` to a network guarded by
-a shared choice input. The [Lain search program](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/ddb/search.lain)
+a shared choice input. The [Lain search program](https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/ddb/search.lain)
 proposes alternatives and learns from conflicts. A finite relation can rule
 out choices early. Surviving proposals must still propagate in a child
 world. Only an accepted first answer reaches the live network.

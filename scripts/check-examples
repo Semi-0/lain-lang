@@ -90,7 +90,8 @@ def main(args):
             lain = args.lain or shutil.which("lain")
         if not lain or subprocess.check_output([lain, "--version"], env=env, text=True).strip() != VERSION:
             sys.exit(f"Install {VERSION} or pass its staged --assets directory")
-        files = sorted(path for tree in ("examples", "templates") for path in (ROOT / tree).rglob("*.lain"))
+        files = sorted(path for tree in ("examples", "templates") for path in (ROOT / tree).rglob("*.lain")
+                       if not path.name.startswith(".check-docs-"))
         if not files:
             sys.exit("No examples found")
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:

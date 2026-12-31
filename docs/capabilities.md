@@ -63,7 +63,7 @@ The [TMS construction source][i108] shows both layers.
 
 ## Original audit and component baselines
 
-- **lain** (executable documentation baseline) [`7f0cbcf3f623`](https://github.com/Semi-0/lain/commit/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0).
+- **lain** (executable documentation baseline) [`7f0cbcf3f623`](https://github.com/Semi-0/lain-lang/commit/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0).
 - **lain-infrastructure** (default branch) [`1ab1a252349e`](https://github.com/Semi-0/lain-infrastructure/commit/1ab1a252349e765cfb69493e74fb8dcc546d397b).
 - **lain-compiler** (default branch) [`b35a522fcc90`](https://github.com/Semi-0/lain-compiler/commit/b35a522fcc900395961d7cd3a928b4c1f081eaf5).
 - **lain-runtime-clojure** (default branch) [`7e7f7dde4c5e`](https://github.com/Semi-0/lain-runtime-clojure/commit/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e).
@@ -74,7 +74,7 @@ The [TMS construction source][i108] shows both layers.
 - **heuristic** (default branch) [`94ed5a1388fc`](https://github.com/Semi-0/heuristic/commit/94ed5a1388fcef36898125c71cb66a682126cd03).
 - **heuristic** (public World-search research branch) [`58631ca383db`](https://github.com/Semi-0/heuristic/commit/58631ca383db771e771e04347c8b88b520aa10c5).
 
-The final agenda was reviewed against [public main `2f9abcd65344`](https://github.com/Semi-0/lain/commit/2f9abcd6534448bf68ee949cfc832c6d9da0a1f2), which adds research questions and leaves the tested examples and release pins unchanged.
+The final agenda was reviewed against [public main `2f9abcd65344`](https://github.com/Semi-0/lain-lang/commit/2f9abcd6534448bf68ee949cfc832c6d9da0a1f2), which adds research questions and leaves the tested examples and release pins unchanged.
 
 The original audit fixture resolves compiler `9f4630af0ef9` and infrastructure `a56053054539` through the preview runtime `886e9ac21f95`. The audited runtime default branch uses compiler `b35a522fcc90` and infrastructure `acd9720bcf8b`. In particular, alpha.1 contains public Lain World and checked-join operators. The audited runtime default branch has an experimental Clojure World API and does not contain those Lain operators. The preview fixture and repository test results below cover those respective code versions.
 
@@ -210,9 +210,9 @@ These are independent starting points. Dependencies identify evidence or contrac
 
 Update affected entries when adding, integrating or retiring a capability. Keep evidence and status separate, preserve useful historical references and add a concrete gap for prototypes. Before a release, review the supported environment and re-run the smallest applicable checked example or test for any promotion. See [Contributing](../CONTRIBUTING.md).
 
-[p1]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/language.md
+[p1]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/language.md
 [c2]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/test/propagators/compiler/reader_test.clj
-[p3]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/language-guide.md
+[p3]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/language-guide.md
 [c4]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/src/propagators/compiler/model/closure_value.clj
 [c5]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/test/propagators/compiler/closure_frame_test.clj
 [c6]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/src/propagators/compiler/model/application_value.clj
@@ -221,14 +221,14 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 [c9]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/src/propagators/compiler/operators/block_premise.clj
 [r10]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/test/propagators/runtime/block_premise_test.clj
 [c11]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/test/propagators/compiler/lazy_conditionals_test.clj
-[p12]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/data-structures.md
+[p12]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/data-structures.md
 [i13]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/src/propagators/infra/datastructures/compound_object/merge.clj
 [i14]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/test/propagators/infra/compound_object_network_slot_test.clj
-[p15]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/projects.md
+[p15]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/projects.md
 [r16]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/src/propagators/runtime/session/block_compiler.clj
 [r17]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/test/propagators/runtime/session/block_compiler_test.clj
 [i18]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/test/propagators/infra/dispatch_test.clj
-[p19]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/inspection.md
+[p19]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/inspection.md
 [r20]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/src/propagators/runtime/session/extension.clj
 [i21]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/test/propagators/infra/cell_protocol_test.clj
 [i22]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/test/propagators/infra/relationship_observer_test.clj
@@ -243,12 +243,12 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 [i31]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/test/propagators/infra/experimental/runner_compound_trace_test.clj
 [i32]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/src/propagators/infra/datastructures/tms.clj
 [i33]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/test/propagators/infra/tms_test.clj
-[p34]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/file-premises/README.md
+[p34]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/file-premises/README.md
 [i35]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/src/propagators/infra/datastructures/tms/distributed.clj
-[p36]: https://github.com/Semi-0/lain/tree/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/ttms
+[p36]: https://github.com/Semi-0/lain-lang/tree/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/ttms
 [d37]: https://github.com/Semi-0/datalog-research/blob/0638758d2a6dd31db67bb76774bb86bc10f37514/experiments/ttms_compound/RESULTS.md
 [d38]: https://github.com/Semi-0/datalog-research/blob/0638758d2a6dd31db67bb76774bb86bc10f37514/test/propagators/ttms_publication_test.clj
-[p39]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/libraries.md
+[p39]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/libraries.md
 [r40]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/test/propagators/runtime/clock_test.clj
 [c41]: https://github.com/Semi-0/lain-compiler/blob/b35a522fcc900395961d7cd3a928b4c1f081eaf5/src/propagators/compiler/operators/versioned_definition.clj
 [r42]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/test/propagators/runtime/session/versioned_commit_test.clj
@@ -256,8 +256,8 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 [s44]: https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/search/contradiction.lain
 [s45]: https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/search/knowledge.lain
 [s46]: https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/tests/ddb_test.clj
-[p47]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/hypotheses/README.md
-[p48]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/hypotheses/api.lain
+[p47]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/hypotheses/README.md
+[p48]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/hypotheses/api.lain
 [s49]: https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/search/ddb.lain
 [s50]: https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/observatory/deepswe/check_search_cross.clj
 [r51]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/src/propagators/runtime/inspection/graph_projection.clj
@@ -282,8 +282,8 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 [r70]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/test/propagators/runtime/session/version_history_test.clj
 [d71]: https://github.com/Semi-0/datalog-research/blob/0638758d2a6dd31db67bb76774bb86bc10f37514/test/examples/lain/static_call_graph_test.clj
 [d72]: https://github.com/Semi-0/datalog-research/blob/0638758d2a6dd31db67bb76774bb86bc10f37514/editor/test/graph/lain_editor/inspection/tracer_gallery_test.clj
-[p73]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/world-api.md
-[p74]: https://github.com/Semi-0/lain/tree/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/worlds
+[p73]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/world-api.md
+[p74]: https://github.com/Semi-0/lain-lang/tree/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/examples/worlds
 [a75]: https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/src/propagators/runtime/world/language.clj
 [a76]: https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/test/propagators/runtime/world_language_test.clj
 [r77]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/doc/world-api.md
@@ -300,7 +300,7 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 [e88]: https://github.com/Semi-0/lain-editor/blob/f7e3cde53c3b143f569b8b05e81cc3a3a394975c/scripts/gateway.test.mjs
 [r89]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/src/propagators/runtime/inspection/trace/session.clj
 [r90]: https://github.com/Semi-0/lain-runtime-clojure/blob/7e7f7dde4c5e7da9ea5ddc0bf516f8c425d81f5e/test/propagators/runtime/composable_trace_test.clj
-[p91]: https://github.com/Semi-0/lain/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/live-dashboard.md
+[p91]: https://github.com/Semi-0/lain-lang/blob/7f0cbcf3f623d5dc7716b69cf910b5a3290fb7a0/docs/reference/live-dashboard.md
 [v92]: https://github.com/Semi-0/lain-renderer/blob/80019b2c96f2a4f253f9caf79fb9aece1ad1e1d9/src/lain_renderer/main.clj
 [v93]: https://github.com/Semi-0/lain-renderer/blob/80019b2c96f2a4f253f9caf79fb9aece1ad1e1d9/test/lain_renderer/main_test.clj
 [i94]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/src/propagators/infra/network_facts/export.clj
@@ -324,10 +324,10 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 
 [newframes]: https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/doc/compiler-environment-api.md
 [newcalls]: https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/src/propagators/compiler/operators/call_graph.clj
-[newruntime]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/project.clj
-[newsearch]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/ddb/search.lain
-[newworld]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/world/language.clj
-[newttms]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/ttms.lain
-[newsearchtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/test/propagators/runtime/ddb_test.clj
-[newworldtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/test/propagators/runtime/world_language_test.clj
-[newttmstests]: https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/test/propagators/runtime/ttms_test.clj
+[newruntime]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/project.clj
+[newsearch]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/ddb/search.lain
+[newworld]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/world/language.clj
+[newttms]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/ttms.lain
+[newsearchtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/test/propagators/runtime/ddb_test.clj
+[newworldtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/test/propagators/runtime/world_language_test.clj
+[newttmstests]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/test/propagators/runtime/ttms_test.clj

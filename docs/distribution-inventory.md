@@ -1,9 +1,9 @@
 # Lain v0.1.0-alpha.1 distribution
 
-[First research preview](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1) · [SHA256SUMS](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/SHA256SUMS) · [Third-party notices](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/THIRD_PARTY_NOTICES.md)
+[First research preview](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.1) · [SHA256SUMS](https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.1/SHA256SUMS) · [Third-party notices](https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.1/THIRD_PARTY_NOTICES.md)
 
-[Release build 52980313602](https://github.com/Semi-0/lain/actions/runs/52980313602)
-tested the [tagged source](https://github.com/Semi-0/lain/tree/v0.1.0-alpha.1).
+[Release build 52980313602](https://github.com/Semi-0/lain-lang/actions/runs/52980313602)
+tested the [tagged source](https://github.com/Semi-0/lain-lang/tree/v0.1.0-alpha.1).
 On Linux x86_64 and ARM64, 601 tests and 2,232 assertions passed against
 the installed libraries. The workflow upgraded from an earlier runtime
 revision on Ubuntu and NixOS and verified the TTMS source archive by

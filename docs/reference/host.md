@@ -18,7 +18,7 @@ From the public checkout, use a Clojure CLI installation and Java. This pins
 the host runtime and lets it select its own compiler and infrastructure pins.
 
 ```bash
-preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "f503506f2c79acc5943f1f7f6840cbe8b7a20e67"}}}'
+preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "cd8111b58a012750e0d2f6dea4a608edd383e87c"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/inspect-operators.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
@@ -41,7 +41,7 @@ clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
 - `dispatch-command` takes a request map with a keyword `:op`. It returns
   a result or error envelope. Command groups include cell reads, semantic
   traces, instance export/import, and client block operations. See the
-  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/session/commands.clj)
+  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/session/commands.clj)
   for that lower-level surface.
 
 [runtime-api.clj](../../examples/reference/runtime-api.clj) loads one form
@@ -185,7 +185,7 @@ inputs, then checks that replay preserves the resulting observation. It prints
           replayed (lain/observe-situation joined 'total)))
 ```
 
-See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/doc/world-api.md)
+See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/doc/world-api.md)
 for tell types, evidence, replay constraints, and checked join outcomes.
 
 

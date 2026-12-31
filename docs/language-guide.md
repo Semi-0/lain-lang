@@ -2,7 +2,7 @@
 
 > **Research preview.** Expect bugs and inconsistencies in the language,
 > tooling and documentation. Interfaces may change between previews.
-> [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
+> [Report a problem](https://github.com/Semi-0/lain-lang/issues) with a small example and what you expected.
 
 > There is no past or future for Lain.
 >

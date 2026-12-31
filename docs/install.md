@@ -9,12 +9,12 @@ On NixOS, enable `programs.nix-ld.enable = true;` for the bundled Java
 executable. The automated clean NixOS install test uses this setting.
 [Nix-ld setup](https://wiki.nixos.org/wiki/Nix-ld)
 
-Download the [installer](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.2/install.sh)
-from [v0.1.0-alpha.2](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.2). Run these commands in a new directory.
+Download the [installer](https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.2/install.sh)
+from [v0.1.0-alpha.2](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.2). Run these commands in a new directory.
 
 ```bash
-curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.2/install.sh
-echo '775748951f806125dea3e9aedb559a831deb2766e591ea919ce8eb48d3bfbde2  install.sh' | sha256sum -c - &&
+curl -fLO https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.2/install.sh
+echo 'ce0e280e372ebffb737d270e97a442f2e288286c969b8650e69946342a7b2a8b  install.sh' | sha256sum -c - &&
   bash install.sh v0.1.0-alpha.2
 export PATH="$HOME/.local/bin:$PATH"
 lain version
@@ -57,5 +57,5 @@ The first prints `15` and `[[shift ten 1]]`, in either order. The second prints
 `1`, `2` and `3` with revisions `0`, `1` and `2`. Omit `</dev/null` to
 continue in the live session. [Explore the source imports](../examples/README.md).
 
-The separate TTMS source archive belongs to [alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1).
+The separate TTMS source archive belongs to [alpha.1](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.1).
 In this version the counter imports `lain:ttms` directly.

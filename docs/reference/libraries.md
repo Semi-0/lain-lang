@@ -30,7 +30,7 @@ commands below from the public checkout unless a directory is specified.
 | If your code uses | How to load it |
 | --- | --- |
 | Arithmetic, lists, `p:slot`, `premise-input`, `premise-retract` | Start `lain`. Its standard environment supplies the compiler basis and distributed truth maintenance. |
-| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/f503506f2c79acc5943f1f7f6840cbe8b7a20e67/src/propagators/runtime/terminal.lain). |
+| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/terminal.lain). |
 | `time:in`, `time:forever`, `event:substitute`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
 | `tracer:high-level`, `trace`, `visualize`, `observe` | Start `lain`. For drawings, add [the renderer](inspection.md#load-a-visualization-helper) to `PATH` before launch. |
 | `data:record`, `data:vector`, `world:current`, `cell:reference`, `tell`, `extend` | `(load-lain "lain:world")`. Try `lain run examples/worlds/branch.lain`. |

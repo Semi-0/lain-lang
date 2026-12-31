@@ -32,7 +32,7 @@ Expect bugs and inconsistencies. Please include a minimal example in reports.
 - Export topology as EDN for the standalone Lain Renderer.
 - Add a quickstart, a layered tutorial, and a Clojure extension template.
 - Enable the experimental World library in projects with `{:world true}`.
-- Include a separate [TTMS source project](https://github.com/Semi-0/lain/tree/v0.1.0-alpha.1/examples/ttms) with
+- Include a separate [TTMS source project](https://github.com/Semi-0/lain-lang/tree/v0.1.0-alpha.1/examples/ttms) with
   `ttms:init`, `ttms:scan`, numeric events and network-valued transitions.
 - Check documented programs in their declared runtime environments and
   [inspect unresolved operators](docs/projects.md#find-a-missing-import).

@@ -56,7 +56,7 @@ function into your shell. It starts the same terminal compiler as the installed 
 lain() {
     clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
       {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-       :git/sha "f503506f2c79acc5943f1f7f6840cbe8b7a20e67"}}}' \
+       :git/sha "cd8111b58a012750e0d2f6dea4a608edd383e87c"}}}' \
         -M -m propagators.runtime.cli "$@"
 }
 ```

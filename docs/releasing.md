@@ -1,6 +1,6 @@
 # Preparing a release
 
-[Verify preview](https://github.com/Semi-0/lain/actions/workflows/preview.yml)
+[Verify preview](https://github.com/Semi-0/lain-lang/actions/workflows/preview.yml)
 runs on pull requests, pushes to `main` and `ci/preview-*`, and manual
 dispatch. A successful run stages downloads for seven days. Publication
 requires separate approval.
@@ -105,7 +105,7 @@ host, keep its versioned assets available and give its users the new installer.
 `LAIN_RELEASE_BASE` can select an explicit mirror during staged tests or migration.
 
 After explicit approval, create the release under
-[Semi-0/lain](https://github.com/Semi-0/lain/releases) at the verified commit. Verify the
+[Semi-0/lain-lang](https://github.com/Semi-0/lain-lang/releases) at the verified commit. Verify the
 public installer and both download/checksum URLs from a clean environment
 before announcing it.
 

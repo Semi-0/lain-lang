@@ -40,6 +40,12 @@ release/build.sh "$VERSION" "$work/jre"
 mv "target/release/$VERSION" "$work/assets/"
 cd "$src/public"
 (cd "$work/assets/$VERSION"; sha256sum -c ./*.sha256)
+# The instructions users copy must match this exact install script.
+installer=$(cd "$work/assets/$VERSION" && sha256sum install.sh)
+for guide in README.md docs/install.md; do
+  grep -Fq "https://github.com/Semi-0/lain-lang/releases/download/$VERSION/install.sh" "$guide" &&
+    grep -Fq "$installer" "$guide" || { echo "Stale installer URL or checksum in $guide" >&2; exit 1; }
+done
 
 # Relocate the same CLI into the guest without the host's installation path.
 cli=$(clojure -Sdescribe | sed -n 's/^ *:install-dir "\(.*\)".*/\1/p')

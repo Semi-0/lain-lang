@@ -622,7 +622,7 @@ and [renderer setup](../../docs/reference/inspection.md#load-a-visualization-hel
 
 For a reproducible count of this search, inspect `'tells`, `'pruned` and
 `'recoveries` as [shown above](#solve-it-in-the-repl). The old
-[alpha.1 experiments](https://github.com/Semi-0/lain/blob/v0.1.0-alpha.1/examples/hypotheses/README.md#world-trace-benchmark)
+[alpha.1 experiments](https://github.com/Semi-0/lain-lang/blob/v0.1.0-alpha.1/examples/hypotheses/README.md#world-trace-benchmark)
 ran a different compiler and driver. Their timings do not measure this build.
 
 [Library reference](../../docs/reference/libraries.md#dependency-directed-backtracking)

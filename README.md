@@ -4,9 +4,9 @@
 
 > **Research preview.** Expect bugs and inconsistencies in the language,
 > tooling and documentation. Interfaces may change between previews.
-> [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
+> [Report a problem](https://github.com/Semi-0/lain-lang/issues) with a small example and what you expected.
 
-[Install on Linux](#install) · [Download v0.1.0-alpha.2](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.2) · [CLI guide](docs/cli.md)
+[Install on Linux](#install) · [Download v0.1.0-alpha.2](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.2) · [CLI guide](docs/cli.md)
 
 What if programming was less about telling a computer what to do next, and
 more about describing a world in which computation continuously takes place?
@@ -45,8 +45,8 @@ The preview bundles the compiler, runtime, libraries and Java for
 `flock`. On NixOS, [enable nix-ld](docs/install.md) first.
 
 ```bash
-curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.2/install.sh
-echo '775748951f806125dea3e9aedb559a831deb2766e591ea919ce8eb48d3bfbde2  install.sh' | sha256sum -c - &&
+curl -fLO https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.2/install.sh
+echo 'ce0e280e372ebffb737d270e97a442f2e288286c969b8650e69946342a7b2a8b  install.sh' | sha256sum -c - &&
   bash install.sh v0.1.0-alpha.2
 export PATH="$HOME/.local/bin:$PATH"
 lain version
@@ -273,7 +273,7 @@ Open your issue or pull request in the repository that owns the area:
 
 | Repository | What belongs there |
 | --- | --- |
-| [lain](https://github.com/Semi-0/lain) | Public docs, tutorials, examples, project templates, and installation or release reports. |
+| [lain-lang](https://github.com/Semi-0/lain-lang) | Public docs, tutorials, examples, project templates, and installation or release reports. |
 | [lain-compiler](https://github.com/Semi-0/lain-compiler) | Language syntax, the reader and its diagnostics, and lowering programs to propagator networks. |
 | [lain-runtime-clojure](https://github.com/Semi-0/lain-runtime-clojure) | The terminal CLI, live sessions, built-in project operators, Clojure extensions, DDB, the World API, and release build and installer code. |
 | [lain-infrastructure](https://github.com/Semi-0/lain-infrastructure) | Cells, propagators, the network runner, and truth-maintenance primitives. |
