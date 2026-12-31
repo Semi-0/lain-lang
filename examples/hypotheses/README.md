@@ -78,6 +78,78 @@ The solver returns the first successful World. A listener on `a`, `b`
 or `c` sees the actual callable in that World and its own premise. Failed
 branches never print their tentative choices.
 
+### Log the whole chain
+
+`(console:out result)` logs the answer. To follow the winning chain
+backwards, name the two intermediate cells and subscribe to all the
+values together. Run `clojure -M:solve chain.lain` or paste
+[the complete example](chain.lain) into `clojure -M:solve -`.
+
+```lain
+(ddb:open a b c)
+
+(define after-a
+  (a 5))
+
+(define after-b
+  (b after-a))
+
+(define result
+  (c after-b))
+
+(<-> result 41)
+
+(ddb:solve result)
+
+(console:out (data:vector result after-b after-a 5))
+
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
+
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
+
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
+
+(ddb:close result)
+```
+
+```text
+[41 45 15 5]
+[[a plus-ten 1] [b triple 1] [c minus-four 1] [observation 41 1]]
+{:status :satisfied}
+```
+
+The vector puts the output of `c` first, then the outputs of `b` and
+`a`, then the input. Reading back from 41, `minus-four` needed 45,
+`triple` needed 15, and `plus-ten` needed 5. The evidence line lists
+the chosen definitions and the observation with their logical timestamps.
+One subscription keeps the values together even if independent listeners
+would run in a different order.
+
+**Dependency-directed backtracking (DDB)** remembers which assumptions
+jointly caused a contradiction. That set of assumptions is a *nogood*.
+When those assumptions recur, the solver can skip the combination even
+if an unrelated choice has changed. Here the arithmetic shortcut can
+also rule out branches before a contradiction occurs. See the [finite
+search counters](#compare-finite-searches) for the distinction.
+
 ### Give Lain another hypothesis
 
 In the same directory, start the solver with standard input.
@@ -192,13 +264,20 @@ the list stays quiet. Adding ten works. Tripling also works. The
 report collects both tuples without merging incompatible callables
 into one cell. Closing the domain ends enumeration.
 
-The driver adds each new definition through a session extension.
-The same solver, constraint and cell identities survive. Each proposal
-gets a fresh World snapshot and a fresh proof table. A failure under the
-old set of choices cannot exclude a newly proposed label. This still
-costs a new finite search per revision. Declare family names up front,
-use distinct premise names within each family, and keep arity fixed.
-Run only trusted code. [Experiment and tests](https://github.com/Semi-0/heuristic/blob/b4dcdd0c0aa12dd9325a5e52f77e3e66d91b8f3f/docs/2026-12-31-open-hypotheses.md)
+Each new definition extends the same session. Lain keeps the solver,
+constraints and cell identities. On this example, adding `triple` leaves
+`ten` in the answer list and explores just the new possibility.
+The inspector can still see every label. With several families, the
+solver can also reuse a contradiction when its supporting choices
+and observations still hold.
+
+Declare family names up front, use a distinct name for each hypothesis
+within a family and keep its arity fixed. The [incremental search
+experiment](https://github.com/Semi-0/datalog-research/blob/27ffd2b6c68300a83f636fd2b947fed6a019ec53/propagators/doc/2026-12-31-ddb-general.md)
+covers a subset of value operations in the pinned launcher. Unknown
+operations, topology queries, listeners on work counters and closing
+the stream use a fresh search. Only run trusted code.
+[World driver](https://github.com/Semi-0/heuristic/blob/c5df62bde9012387c57207854ada4d163a4108c4/docs/2026-12-31-ddb-general.md)
 
 ### Compare finite searches
 
@@ -229,7 +308,7 @@ A pruned proposal can exclude several complete chains. If inference leaves
 an impossible combination, the World solver can still learn a nogood from
 the premises supporting the conflict.
 
-The [research launcher](https://github.com/Semi-0/datalog-research/blob/24c53ad765aab3493eb633ef836cc474bb76def7/dev/skills/lain-performance-research/scripts/ddb-default.clj)
+The [research launcher](https://github.com/Semi-0/datalog-research/blob/27ffd2b6c68300a83f636fd2b947fed6a019ec53/dev/skills/lain-performance-research/scripts/ddb-default.clj)
 derives exclusions for bounded arithmetic chains and supported finite
 numerical questions. It uses ordinary World search when it cannot
 derive useful exclusions. The finite report includes the strategy.

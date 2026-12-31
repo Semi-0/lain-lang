@@ -104,8 +104,16 @@ Read the second line from left to right. Lain chose `plus-ten` for `a`,
 **41**, which agrees with your observation. The final number in each
 entry is its logical timestamp.
 
-Try `(console:out b)` in place of `(console:out result)` to see which
-definition of `b` she chose. You can also [give her a new hypothesis
+**Dependency-directed backtracking (DDB)** uses the reasons a choice
+failed to decide what to change. Here, `minus-one` would need 42 from
+`b`. None of the combinations of `a` and `b` can produce 42, so Lain
+can rule out that whole branch.
+
+To see the intermediate values from `c` back to the input, run
+`clojure -M:solve chain.lain`. The [console example](examples/hypotheses/README.md#log-the-whole-chain)
+prints `[41 45 15 5]` and the premises that explain it.
+
+You can also [give her a new hypothesis
 in a running session](examples/hypotheses/README.md#give-lain-another-hypothesis)
 or [ask for every answer](examples/hypotheses/README.md#watch-the-answer-list-grow).
 

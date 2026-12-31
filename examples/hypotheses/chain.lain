@@ -1,0 +1,42 @@
+(ddb:open a b c)
+
+(define after-a
+  (a 5))
+
+(define after-b
+  (b after-a))
+
+(define result
+  (c after-b))
+
+(<-> result 41)
+
+(ddb:solve result)
+
+(console:out (data:vector result after-b after-a 5))
+
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
+
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
+
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
+
+(ddb:close result)
