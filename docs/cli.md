@@ -26,6 +26,11 @@ later. A bare `lain` uses the current directory. Use `(load-lain "lain:world")`,
 `(load-lain "lain:reflection")` to install a bundled package once per session.
 [Import table](reference/libraries.md#load-a-library)
 
+When a cell is waiting for information, the prompt shows `<pending>`.
+For incompatible values, enter the cell's name or attach `console:out`.
+Lain shows the conflict and the available supporting premises with their
+revisions. [Follow a conflict and its resolution](language-guide.md#explain-a-contradiction).
+
 ## 1. Print to the console
 
 Run `lain` and paste these forms. `lain>` awaits a new form, and `...>`

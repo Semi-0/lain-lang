@@ -54,6 +54,11 @@ the other two. For a clock, ask which ticks count, which premises support them,
 and what should happen when a premise is withdrawn. The same network can
 receive information after its declarations have settled.
 
+Each propagator has a direction. `(* price 3)` computes a total from a
+price. Giving the total alone leaves the price pending until you connect
+the reverse operation, `(-> (/ total 3) price)`. A multidirectional network
+combines these paths.
+
 This guide adapts the relationship-first approach to the compiler and
 libraries in the terminal preview. Start with the clock tutorial for a first
 run. [How to Think in Lain](https://github.com/Semi-0/heuristic/blob/main/docs/how-to-think-in-lain.md) · [Clock tutorial](tutorial.md)
@@ -153,6 +158,45 @@ Captured from `expressions.lain`.
 
 Run `lain run examples/guide/expressions.lain`. The console emits values
 `5`, `8`, `7`, `:freezing`, and `available`. Enter `(session:quit)` to finish.
+
+### Explain a contradiction
+
+Run `lain run examples/guide/contradiction.lain`. The first reading comes
+from the east sensor at revision 3. Attach a listener, add a conflicting
+reading, then withdraw just the west sensor's premise at revision 4.
+
+```lain
+(define reading
+  (premise-input 10 'east 3))
+
+(console:out reading)
+
+(premise-input 20 'west 2 reading)
+
+(premise-retract 'west 4 reading)
+```
+
+```text
+10
+ [premises: east@3]
+Contradiction in reading
+  10 [premises: east@3]
+  20 [premises: west@2]
+10
+ [premises: east@3]
+```
+
+The listener stays connected. The east reading survives because its support
+is still active. Enter `(premise-believe 'west 5 reading)` to bring back
+the conflict with `west@5`. The revision belongs to its own premise. A higher
+revision on one sensor cannot overrule another sensor.
+
+An unfilled cell shows `<pending>` at the prompt. A contradiction means the
+cell has incompatible information. `(contradiction? reading)` tests for that
+state. Direct definitions can supply conflicting values without named
+premises. Where the network retains only the conflict marker, the terminal
+reports the contradiction without guessing its causes.
+[Source](../examples/guide/contradiction.lain) · [Full graph](../examples/rendered.md#explaining-a-contradiction)
 
 ## Compose directional and multidirectional relationships
 
@@ -517,70 +561,72 @@ inspect both calls from their shared list in the same session.
 <summary>Full CLI drawing after the second reading</summary>
 
 ```text
-                                                               +------+       +-------+                     +----------+
-                                                               | more |^      | 'east |·····+              || 'station |
-                                                               +------+|      +-------+     |              |+----------+
-                                                                   |   |                    |              |
-                                                                   |   |                    |              |
-                                                                   |   |                    |              |
-                 +-------+        +---+                            |   |                    |              |                 +--------+
-                 | 'west |·····+  | 7 |                            |   |                    |          +···+·················| 'value |
-                 +-------+     |  +---+                            |   |                    |          |   |                 +--------+
-                               |    |                              |   |                    |          |   |
-                               |    |                              |   |                    |          |   |
-                               |    |                              |   |                    |          |   |
-                               |    |                              |   |                    |          |   |
-                               |    |                              |   |                    |          |   |
-                               |    |                              |   |      +------+      |+--------+|   |
-                               |    |                              |   +······| list |<·····v| struct |^···+
-                               |    |                              |          +------+       +--------+|
-                               |    |                              |                                   |
-                               |    |                              |                                   |
-                               |    |                              |                                   |
-                               |    |                              |                                   |
-                               |    +>                             |                                   |
-+----------+                   |+--------+                         |                                   |                       +---+
-| 'station |···················v| struct |···+                     |                                   +·······················| 5 |
-+----------+                   |+--------+   |                     |                                                           +---+
-                               |             |                     |
-                               |             |                     |
-                               |             |                     |
-                               |             |                     |
-                               |             |                     |
-                               |             |                     |
-                               |             |                     v
- +--------+                    |             |+---------+      +------+
- | 'value |····················+             v| reading |·····>| cons |
- +--------+                                   +---------+      +------+
-                                                                   |
-                                                                   |
-                                                                   v
-                                                             +----------+
-                                                            || readings ||
-                                                            |+----------+|
-                                                            |            |
-                                                            |            |
-                                                            |            |
-                                                            |            |                  +-----------+
-                                                            |            +·················>| sum-first |^················+
-                                                            |                               +-----------+|                |
-                                                            |                                     ^      |                |
-                                                            |                                     |      |                |
-                                                            |                                     |      |                |
-                                                            |                                     |      |                |
-                                                            |                                     |      |                |
-                                                            |                                     |      |     +---+      |+------------+
-                                                            |                                     |      +·····| 0 |      || console:ou |
-                                                            |                                     |            +---+      v|     t      |
-                                                            |                                     |                        +------------+
-                                                            |                                     |
-                                                            |                                     |
-                                                            |                                     |
-               +------------+     +---+      +-----------+  |   +---+                           +---+
-               | console:ou |     | 1 |·····>| sum-first |<·+···| 0 |                           | 2 |
-               |     t      |^    +---+     |+-----------+      +---+                           +---+
-               +------------++··············+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 0]
+                                   +---+                                              +-------+      +----------+
+                          +········| 7 |                                              | 'east | +····| 'station |
+                          |        +---+                                              +-------+ |    +----------+
+                          |                                                               |     |
+                          |                                                               |     |
+                          |                                                               |     |
+                 +-------+|                                                               |     |                   +--------+
+                 | 'west ||                                                               |     |                  || 'value |
+                 +-------+|                                                               |     |                  |+--------+
+                     |    |                                                               |     |                  |
+                     |    |                                                               |     |                  |
+                     |    |                                                               |     |                  |
+                     |    |                                                               |     |                  |
+                     |    |                                                               +<····+··················+
++----------+         |    |                                                           +--------+|
+| 'station ||        |    |                                                           | struct |v···················+
++----------+|        |    |                                                           +--------+|                   |
+            |        |    |                                                                     |                   |
+            |        |    |                                                                     |                   |
+            |        |    |                                                                     |                   |
+            |        |    |                                                                     |                   |
+            |        |    |                                                                     |                   |
+            |        |    |                                                                     |                   |
+            |        v    |                                                                     |                   |
+ +--------+ |   +--------+|     +---------+                                                     |                   | +---+
+ | 'value |·+··>| struct |v····>| reading |·········+                                           +···················+·| 5 |
+ +--------+     +--------+      +---------+         |                                                               | +---+
+                                                    |                                                               |
+                                                    |                                                               |
+                                                    |                                                               |
+                                                    |                                                               |
+                                                    |                                                               |
+                                                    |+------+           +------+                                    |+------+
+                                                    v| cons |<··········| more |<···································v| list |
+                                                     +------+           +------+                                     +------+
+                                                         |
+                                                         |
+                                                         |
+                                                         |
+                                                         v
+                                                   +----------+
+                            +·····················+| readings |
+                            |                     |+----------+
+                            |                     |
+                            |                     |
+                            |                     |
+                   +---+    |  +------------+     |
+                   | 0 |    |  | console:ou |     |
+                   +---+    | ^|     t      |     |
+                     |      | |+------------+     |
+                     |      | |                   |
+                     |      | |                   |
+                     |      | |                   |
+                     |      | |                   |
+                     v      | |                   |
+               +-----------+| |                   |    +---+
+               | sum-first |v·+                   |    | 1 |
+               +-----------+|                     |    +---+
+                            |                     |      |
+                            |                     |      |
+                            |                     |      v      +··························
+                            |      +---+          |+-----------+|    +------------+     +---+
+                            +······| 2 |          v| sum-first |v···+| console:ou |     | 0 |
+                                   +---+           +-----------+    v|     t      |     +---+
+                                                                     +------------+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 9]
 ```
 
 </details>

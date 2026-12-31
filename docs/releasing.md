@@ -16,6 +16,13 @@ resume, topology export, the REPL, and recovery from a corrupt update.
 The previous fixture uses the published runtime revision pinned in
 `scripts/preview.env`. The Ubuntu test checks both revision IDs, help
 aliases and the original project files, then runs the extension again.
+The Ubuntu upgrade check runs a copy of `rewrite.lain` without a project
+manifest, an external compiler or any terminal input. It must print `[11 8 10]`
+and exit within 60 seconds. The NixOS test checks a conflicting definition
+in the live prompt and rejects startup reflection warnings. The build compiles
+Meander's utility namespace using the bundled JVM. Developers can still see
+its reflection warning when compiling directly from source.
+
 The installed-file job executes the examples from outside the checkout,
 checks selected results and scans for missing calls. The NixOS test
 also runs a hypothetical network from the installation.

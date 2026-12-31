@@ -29,3 +29,16 @@ cp -R templates/session-extension "$home/project"
 )
 diff -r templates/session-extension "$home/project"
 test "$("$versions/$PREVIOUS/lain" --version)" = "$PREVIOUS"
+
+# A copied World example must finish without the checkout, a manifest or
+# a command on stdin. The original preview could stall before printing.
+cp examples/worlds/rewrite.lain "$home/rewrite.lain"
+(
+  cd "$home"
+  timeout 60 lain run rewrite.lain </dev/null >rewrite.out || {
+    cat rewrite.out >&2
+    echo 'Standalone World rewrite failed or exceeded 60 seconds' >&2
+    exit 1
+  }
+  grep -Fx '[11 8 10]' rewrite.out || { cat rewrite.out >&2; exit 1; }
+)

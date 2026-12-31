@@ -19,12 +19,12 @@ is needed for the [public examples](../examples/README.md).
 | `(load-lain "lain:ttms")` | [Send a step to a cell](../examples/ttms/README.md) | [Temporal networks][newttms], [update tests][newttmstests]. |
 | `(load-lain "lain:reflection")` | [Inspect a running network](reference/inspection.md) | [Package registration][newruntime], [executable examples](../examples/guide/reflection). |
 
-The alpha.2 verification on Linux ARM64 covered 65 installed source files,
-85 Markdown examples in 71 sessions and 635 component tests with 2,480
-assertions in an installed NixOS guest. See [the pinned components](../scripts/preview.env)
-and the [reproduction steps](releasing.md). The earlier audit below records
-the evidence for its own revisions. Its research and default-branch results
-are independent of these release checks.
+[Verify preview](https://github.com/Semi-0/lain-lang/actions/workflows/preview.yml)
+tests the Markdown sessions, runs every source file with the installed command
+and runs all three component suites. See the [build pins](../scripts/preview.env)
+and [reproduction steps](releasing.md). The earlier audit below records evidence
+for its own revisions. Its research and default-branch results are independent
+of these release checks.
 
 ## How to read the catalog
 
@@ -322,12 +322,12 @@ Update affected entries when adding, integrating or retiring a capability. Keep 
 [i111]: https://github.com/Semi-0/lain-infrastructure/blob/1ab1a252349e765cfb69493e74fb8dcc546d397b/src/propagators/infra/datastructures/compound_object/reduce.clj
 [s112]: https://github.com/Semi-0/heuristic/blob/58631ca383db771e771e04347c8b88b520aa10c5/experiments/world-search/search/proof.clj
 
-[newframes]: https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/doc/compiler-environment-api.md
-[newcalls]: https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/src/propagators/compiler/operators/call_graph.clj
-[newruntime]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/project.clj
-[newsearch]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/ddb/search.lain
-[newworld]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/world/language.clj
-[newttms]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/ttms.lain
-[newsearchtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/test/propagators/runtime/ddb_test.clj
-[newworldtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/test/propagators/runtime/world_language_test.clj
-[newttmstests]: https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/test/propagators/runtime/ttms_test.clj
+[newframes]: https://github.com/Semi-0/lain-compiler/blob/26d57a4b79f394a22b03334b4f3e8d89fabe30a4/doc/compiler-environment-api.md
+[newcalls]: https://github.com/Semi-0/lain-compiler/blob/26d57a4b79f394a22b03334b4f3e8d89fabe30a4/src/propagators/compiler/operators/call_graph.clj
+[newruntime]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/src/propagators/runtime/project.clj
+[newsearch]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/src/propagators/runtime/ddb/search.lain
+[newworld]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/src/propagators/runtime/world/language.clj
+[newttms]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/src/propagators/runtime/ttms.lain
+[newsearchtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/test/propagators/runtime/ddb_test.clj
+[newworldtests]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/test/propagators/runtime/world_language_test.clj
+[newttmstests]: https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/test/propagators/runtime/ttms_test.clj

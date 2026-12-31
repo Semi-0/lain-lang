@@ -22,6 +22,7 @@ on `PATH`. Without it, `visualize` prints the graph as EDN.
 | --- | --- | --- |
 | [A clock](hello.lain) | `lain run examples/hello.lain` | A greeting on each tick with the premise and timestamp |
 | [Two clocks](clocks.lain) | `lain run examples/clocks.lain` | Withdraw one premise and watch the other clock continue |
+| [A contradiction](guide/contradiction.lain) | `lain run examples/guide/contradiction.lain` | Inspect the conflicting values and see which premise still supports the answer after a retraction |
 | [A missing addend](constraints.lain) | `lain run examples/constraints.lain` | Propagation in reverse finds 3 |
 | [Tail recursion](guide/recursion.lain) | `lain run examples/guide/recursion.lain` | An accumulator reaches 15 |
 | [An unfinished list](guide/partial-sum.lain) | `lain run examples/guide/partial-sum.lain` | The first sum is 7, then the second reaches 12 |
@@ -56,7 +57,7 @@ function into your shell. It starts the same terminal compiler as the installed 
 lain() {
     clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
       {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-       :git/sha "cd8111b58a012750e0d2f6dea4a608edd383e87c"}}}' \
+       :git/sha "0a1b5055443c6e03ee4cf7062deade4ecf2a84b3"}}}' \
         -M -m propagators.runtime.cli "$@"
 }
 ```

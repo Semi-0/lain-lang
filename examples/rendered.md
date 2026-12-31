@@ -47,7 +47,7 @@ also traces the network and draws the search tree.
 | time:forev |  |
 |     er     |··+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "122218e6-079c-310a-abcf-8199d512ec3d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "122218e6-079c-310a-abcf-8199d512ec3d"}], timestamp: 5]
 let's all love lain
  [source: clock-1, timestamp: 1, premises: clock-1-enabled]
 ```
@@ -108,7 +108,7 @@ let's all love lain
       +------+                          +------+                                  |+---------+
       | 1800 |                          | 1000 |··································>| time:in |
       +------+                          +------+                                   +---------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7d48d4d6-745c-3d91-a553-b58fc8f58ddc"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7d48d4d6-745c-3d91-a553-b58fc8f58ddc"}], timestamp: 8]
 let's all love lain
  [source: clock-1, timestamp: 1, premises: clock-1-enabled]
 let's all love lain
@@ -157,7 +157,7 @@ let's all love lain
       +-----+       +---------+   |
       | 500 |······>| time:in |···+
       +-----+       +---------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "122218e6-079c-310a-abcf-8199d512ec3d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "122218e6-079c-310a-abcf-8199d512ec3d"}], timestamp: 5]
 ["sample"]
 ["sample" "sample"]
 ["sample" "sample" "sample"]
@@ -197,7 +197,7 @@ let's all love lain
                        +------+         +---------+|
                        | fast |<········| time:in |v
                        +------+         +---------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 6]
 let's all love lain
  [source: clock-1, timestamp: 1, premises: clock-1-enabled]
 ```
@@ -236,7 +236,7 @@ let's all love lain
                                         +---+
                                         | 5 |
                                         +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 6]
 ```
 
 </details>
@@ -282,7 +282,7 @@ let's all love lain
                 +--------+|
                 | double ||
                 +--------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 ```
 
 </details>
@@ -331,7 +331,7 @@ let's all love lain
                     +----+      |
                     | -4 |······+
                     +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 ```
 
 </details>
@@ -380,7 +380,7 @@ available
         | add ||                             |  | console:ou |
         +-----+                              +·>|     t      |
                                                 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7ea60d51-ec7e-3b1d-a758-170a0e757af3"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7ea60d51-ec7e-3b1d-a758-170a0e757af3"}], timestamp: 12]
 ```
 
 </details>
@@ -416,7 +416,7 @@ available
                                       +---+
                                       | 0 |
                                       +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 6]
 ```
 
 </details>
@@ -456,7 +456,7 @@ available
                                         +---+
                                         | 5 |
                                         +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "ab7b9629-f688-3c84-b79b-3747951d90c8"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "ab7b9629-f688-3c84-b79b-3747951d90c8"}], timestamp: 13]
 ```
 
 </details>
@@ -506,7 +506,7 @@ available
  +-------+       |+--------+   |
  | 'unit |·······v| struct |···+
  +-------+        +--------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7d48d4d6-745c-3d91-a553-b58fc8f58ddc"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7d48d4d6-745c-3d91-a553-b58fc8f58ddc"}], timestamp: 8]
 ```
 
 </details>
@@ -569,7 +569,7 @@ east
                                                      +-------+  |          |   +----------+                       +----+    |
                                                      | 'east |··+          +···| 'station |                       | 12 |····+
                                                      +-------+                 +----------+                       +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 9]
 ```
 
 </details>
@@ -650,7 +650,7 @@ east
                                                     | 'west |                           |                  | console:ou |
                                                     +-------+                           +·················>|     t      |
                                                                                                            +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 10]
 ```
 
 </details>
@@ -684,7 +684,7 @@ east
 +-------+  |
 | total |<·+
 +-------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "cb0fb72a-c5f3-30fa-aaf3-b882328a3ef8"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "cb0fb72a-c5f3-30fa-aaf3-b882328a3ef8"}], timestamp: 6]
 ```
 
 </details>
@@ -720,7 +720,7 @@ east
 | console:ou |  |
 |     t      |<·+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 9]
 ```
 
 </details>
@@ -756,7 +756,7 @@ east
 | console:ou |  |
 |     t      |<·+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "152c3c03-2d17-3e3f-8728-e4e75682a094"}], timestamp: 10]
 ```
 
 </details>
@@ -788,7 +788,7 @@ east
       | console:ec |      | "heartbeat |
       |     ho     |<·····|     "      |
       +------------+      +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 6]
 heartbeat
  [source: clock-1, timestamp: 1, premises: clock-1-enabled]
 ```
@@ -840,7 +840,7 @@ heartbeat
                               |  session   ||
                               | extended"  |
                               +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 live session extended
  [source: clock-1, timestamp: 1, premises: clock-1-enabled]
 ```
@@ -907,7 +907,7 @@ revised estimate accepted
                  +---+   |                    |+---+                         +----+
                  | 0 |···+                    || 1 |                         | 20 |
                  +---+                         +---+                         +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "122218e6-079c-310a-abcf-8199d512ec3d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "122218e6-079c-310a-abcf-8199d512ec3d"}], timestamp: 5]
 ```
 
 </details>
@@ -945,7 +945,7 @@ revised estimate accepted
 | console:ou |  |
 |     t      |<·+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 ```
 
 </details>
@@ -981,7 +981,7 @@ revised estimate accepted
                                        +----------+
                                        | quantity |
                                        +----------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 9]
 ```
 
 </details>
@@ -1032,7 +1032,7 @@ revised estimate accepted
 |  network   |                   |
 |   [used]   |···················+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 ```
 
 </details>
@@ -1088,7 +1088,7 @@ revised estimate accepted
                                                | reports |+···+                ^| data:count ||  | console:ou |
                                                +---------++····················++------------++·>|     t      |
                                                                                                  +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7c450b07-dfb6-3a2b-a7a6-010106f53bf5"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7c450b07-dfb6-3a2b-a7a6-010106f53bf5"}], timestamp: 35]
 ```
 
 </details>
@@ -1115,7 +1115,7 @@ revised estimate accepted
                                |  | console:ou |
                                +·>|     t      |
                                   +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "56f9f22f-77af-3059-9365-27fb54577470"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "56f9f22f-77af-3059-9365-27fb54577470"}], timestamp: 33]
 [11 8 11 :pending 2]
 ```
 
@@ -1185,7 +1185,7 @@ revised estimate accepted
 | world:curr ||                                    | "baseline" ||
 |    ent     ||                                    +------------+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e71f0869-94ca-3c8e-ab3c-11fe810b3158"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e71f0869-94ca-3c8e-ab3c-11fe810b3158"}], timestamp: 36]
 [11 8 10]
 ```
 
@@ -1224,7 +1224,7 @@ hello from the project
 | console:ou |  |
 |     t      |<·+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 ```
 
 </details>
@@ -1270,7 +1270,7 @@ hello from the project
                                                        +---+
                                                        | 7 |
                                                        +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "882c60c8-5873-3aee-bf6f-e75ac196e664"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "882c60c8-5873-3aee-bf6f-e75ac196e664"}], timestamp: 34]
 ```
 
 </details>
@@ -1306,7 +1306,7 @@ hello from the project
 | console:ou |  |
 |     t      |<·+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c3e2317f-7476-3e5a-99b9-09c3dc4e2c9f"}], timestamp: 6]
 ```
 
 </details>
@@ -1342,7 +1342,7 @@ hello from the project
 | console:ou |  |
 |     t      |<·+
 +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7d48d4d6-745c-3d91-a553-b58fc8f58ddc"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7d48d4d6-745c-3d91-a553-b58fc8f58ddc"}], timestamp: 8]
 ```
 
 </details>
@@ -1357,6 +1357,8 @@ hello from the project
 ```text
 20
  [premises: west-reading@3]
+25
+ [premises: east-reading@7]
 25
  [premises: east-reading@7]
                         +----+                                              +------------+   +------------+
@@ -1414,7 +1416,7 @@ hello from the project
                     | 'west-read |
                     |    ing     |
                     +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "93ef90d5-55a1-33d3-b431-62fb528f217c"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "93ef90d5-55a1-33d3-b431-62fb528f217c"}], timestamp: 11]
 ```
 
 </details>
@@ -1494,7 +1496,7 @@ hello from the project
                             +······| 2 |          v| sum-first |v···+| console:ou |     | 0 |
                                    +---+           +-----------+    v|     t      |     +---+
                                                                      +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "373e1a8d-3905-311a-bcb1-c8442eda493e"}], timestamp: 9]
 ```
 
 </details>
@@ -1560,7 +1562,7 @@ shift=one | [false] expected true
 | console:ou |                        || ddb:explai |    || goal |v
 |     t      |<·······················v|     n      |     +------+
 +------------+                         +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "a1bce205-6831-3e3f-a61a-07b32b57b15d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "a1bce205-6831-3e3f-a61a-07b32b57b15d"}], timestamp: 58]
 ```
 
 </details>
@@ -1577,25 +1579,25 @@ shift=one | [false] expected true
  [dependencies: a@1, b@1]
 10
  [dependencies: a@1, b@1]
-8
- [dependencies: a@2, b@1]
 20
  [dependencies: a@2, b@1]
 8
- [dependencies: a@2, b@2]
+ [dependencies: a@2, b@1]
 15
  [dependencies: a@2, b@2]
-10
- [dependencies: a@2, b@3]
+8
+ [dependencies: a@2, b@2]
 9
  [dependencies: a@2, b@3]
-20
- [dependencies: a@2, b@4]
+10
+ [dependencies: a@2, b@3]
 8
  [dependencies: a@2, b@4]
-10
- [dependencies: a@3, b@4]
+20
+ [dependencies: a@2, b@4]
 7
+ [dependencies: a@3, b@4]
+10
  [dependencies: a@3, b@4]
     +---------+
     | largest |
@@ -1607,7 +1609,7 @@ shift=one | [false] expected true
    | console:ou |
    |     t      |
    +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c7c18d6c-4858-36e1-b9ba-85ca7e4ca3cb"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c7c18d6c-4858-36e1-b9ba-85ca7e4ca3cb"}], timestamp: 16]
 ```
 
 </details>
@@ -1628,14 +1630,14 @@ shift=one | [false] expected true
  [source: counter, timestamp: 8]
 14
  [dependencies: counter@8]
-13
- [source: counter, timestamp: 9]
 26
  [dependencies: counter@9]
-9
- [source: counter, timestamp: 10]
+13
+ [source: counter, timestamp: 9]
 18
  [dependencies: counter@10]
+9
+ [source: counter, timestamp: 10]
 +-----------+   +---+        +---+                 +---+         +---+
 | ttms:send |^··| 1 |        | 3 |············+    | 2 |         | 1 ||
 +-----------+|  +---+        +---+            |    +---+         +---+|
@@ -1705,7 +1707,7 @@ shift=one | [false] expected true
                                                                                                                                      || console:ou |
                                                                                                                                      v|     t      |
                                                                                                                                       +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "6d715777-6915-3b65-9114-a67c89ffa213"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "6d715777-6915-3b65-9114-a67c89ffa213"}], timestamp: 17]
 ```
 
 </details>
@@ -1801,7 +1803,7 @@ shift=one | [false] expected true
                                                                     | console:ou |   |           +···········| ttms:init |v
                                                                     |     t      |<··+                       +-----------+
                                                                     +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "9ab59324-1e64-3997-9153-a26ddbaaa63d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "9ab59324-1e64-3997-9153-a26ddbaaa63d"}], timestamp: 18]
 ```
 
 </details>
@@ -1837,7 +1839,7 @@ shift=one | [false] expected true
                                    +------+
                                    | east |
                                    +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 9]
 ```
 
 </details>
@@ -1860,7 +1862,7 @@ shift=one | [false] expected true
       +------+
       | beat |
       +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "3ff26e72-a25b-374f-876a-4ebc2486d78d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "3ff26e72-a25b-374f-876a-4ebc2486d78d"}], timestamp: 6]
 ```
 
 </details>
@@ -1924,7 +1926,7 @@ shift=one | [false] expected true
                                                |  +------+                                                        +----+
                                                +·>| beat |                                                        | 10 |
                                                   +------+                                                        +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 9]
 ```
 
 </details>
@@ -1968,7 +1970,7 @@ shift=one | [false] expected true
                                +---+                       |+---+
                                | 2 |·······················>| * |
                                +---+                        +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "e0b60e36-10e9-35e6-9bf0-fe08ee374627"}], timestamp: 9]
 ```
 
 </details>
@@ -1981,8 +1983,8 @@ shift=one | [false] expected true
 <summary>Full CLI output</summary>
 
 ```text
-[[a plus-ten 1] [b triple 1] [c minus-four 1]]
 41
+[[a plus-ten 1] [b triple 1] [c minus-four 1]]
                                            +-----------+   +------+   +------------+
                                            | 'premises |··>| slot |··+| console:ou |
                                            +-----------+  |+------+  v|     t      |
@@ -2026,7 +2028,7 @@ shift=one | [false] expected true
                  +---+        +---+|         +------+
                  | 5 |·······>| a ||         | cell |
                  +---+        +---+          +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "b06f64f0-4097-3249-911e-5418675e5d52"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "b06f64f0-4097-3249-911e-5418675e5d52"}], timestamp: 57]
 ```
 
 </details>
@@ -2039,8 +2041,8 @@ shift=one | [false] expected true
 <summary>Full CLI output</summary>
 
 ```text
-[[f ten 1]]
 15
+[[f ten 1]]
                  +------+                                     +------------+
                  | 'ten ||                                    |  network   |
                  +------+|              +·····················|    [x]     |
@@ -2094,7 +2096,7 @@ shift=one | [false] expected true
               |               +------+|                       +-----------+                       +------+ |
               +···············| slot |<·······················| 'premises |                       | cell |·+
                               +------+                        +-----------+                       +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "f0fbcaae-2e09-34cf-81af-4e6d8a7805da"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "f0fbcaae-2e09-34cf-81af-4e6d8a7805da"}], timestamp: 54]
 ```
 
 </details>
@@ -2153,7 +2155,7 @@ shift=one | [false] expected true
                         +--------+               +-----------+
                         | report |<··············| ddb:solve |
                         +--------+               +-----------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "76c111e3-6f3f-3367-8316-7cb0859342bb"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "76c111e3-6f3f-3367-8316-7cb0859342bb"}], timestamp: 59]
 ```
 
 </details>
@@ -2166,8 +2168,8 @@ shift=one | [false] expected true
 <summary>Full CLI output</summary>
 
 ```text
-[[a plus-ten 1] [b triple 1] [c minus-three 1]]
 42
+[[a plus-ten 1] [b triple 1] [c minus-three 1]]
                                            +-----------+   +------+   +------------+
                                            | 'premises |··>| slot |··+| console:ou |
                                            +-----------+  |+------+  v|     t      |
@@ -2211,7 +2213,7 @@ shift=one | [false] expected true
                  +---+        +---+|         +------+
                  | 5 |·······>| a ||         | cell |
                  +---+        +---+          +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "a1bce205-6831-3e3f-a61a-07b32b57b15d"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "a1bce205-6831-3e3f-a61a-07b32b57b15d"}], timestamp: 58]
 ```
 
 </details>
@@ -2261,7 +2263,7 @@ shift=one | [false] expected true
                                      +----+|    |
                                      | 15 |<····+
                                      +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -2327,7 +2329,7 @@ a=plus-ten  visit
                       |                   +---+                     +---+         |
                       +··················>| b |····················>| c |·········+
                                           +---+                     +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "b06f64f0-4097-3249-911e-5418675e5d52"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "b06f64f0-4097-3249-911e-5418675e5d52"}], timestamp: 57]
 ```
 
 </details>
@@ -2390,7 +2392,7 @@ transform=double  answer
                               +····| 'double |   ||  network   |
                                    +---------+   ||    [x]     |
                                                   +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -2447,7 +2449,7 @@ a=plus-ten  visit
                             |    |+------+
                             +····v| cell |
                                   +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "d6eb738b-729a-35ed-8cdc-0800d9effaf5"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "d6eb738b-729a-35ed-8cdc-0800d9effaf5"}], timestamp: 60]
 ```
 
 </details>
@@ -2532,7 +2534,7 @@ x=1  visit
                             +--------+                                   |         +------+
                             | choose |<··································+         | cell |
                             +--------+                                             +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -2597,7 +2599,7 @@ batch=2  visit
              |   +------------+                                +---------+
              +···| 'increment |                                | 'double |
                  +------------+                                +---------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "f0fbcaae-2e09-34cf-81af-4e6d8a7805da"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "f0fbcaae-2e09-34cf-81af-4e6d8a7805da"}], timestamp: 54]
 ```
 
 </details>
@@ -2678,7 +2680,7 @@ x=3  visit
                                                         | cell |<····v| cell |
                                                         +------+      +------+
                                                             ··············>
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -2741,7 +2743,7 @@ transform=double  answer
                                                  |+----+
                                                  || 16 |
                                                   +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "384017c5-62d9-38a3-9c52-d71a3535c22a"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "384017c5-62d9-38a3-9c52-d71a3535c22a"}], timestamp: 55]
 ```
 
 </details>
@@ -2754,13 +2756,13 @@ transform=double  answer
 <summary>Full CLI output</summary>
 
 ```text
-[[ten 5]]
- [source: ddb, timestamp: 1]
 shift=one  pruned
 shift=ten  visit
   input=5  answer
   input=6  pruned
  [dependencies: ddb@1]
+[[ten 5]]
+ [source: ddb, timestamp: 1]
                     +------------+                                                             +---+
                     | console:ou |                                                        +····| 6 |
                     |     t      |                                                        |    +---+
@@ -2807,7 +2809,7 @@ shift=ten  visit
                                      +------+  |                        |+----+
                                      | goal |··+                        || 15 |
                                      +------+                            +----+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -2822,9 +2824,9 @@ shift=ten  visit
 ```text
 shift=one  answer
  [dependencies: ddb@1]
-[one]
- [source: ddb, timestamp: 1]
 branch-limit
+ [source: ddb, timestamp: 1]
+[one]
  [source: ddb, timestamp: 1]
                                             +---------+                    +------------+
                                             | 'status |·····+              | console:ou |
@@ -2877,7 +2879,7 @@ branch-limit
                                                                +---+                                       |  +---+
                                                                | 1 |                                       +··| 5 |
                                                                +---+                                          +---+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "384017c5-62d9-38a3-9c52-d71a3535c22a"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "384017c5-62d9-38a3-9c52-d71a3535c22a"}], timestamp: 55]
 ```
 
 </details>
@@ -2890,8 +2892,6 @@ branch-limit
 <summary>Full CLI output</summary>
 
 ```text
-[[3 4 5] [4 3 5]]
- [source: ddb, timestamp: 1]
 a=1  pruned
 a=2  pruned
 a=3  visit
@@ -2918,6 +2918,8 @@ a=4  visit
   b=5  pruned
 a=5  pruned
  [dependencies: ddb@1]
+[[3 4 5] [4 3 5]]
+ [source: ddb, timestamp: 1]
                                                                                                          +---+
                                                                                                          | 1 |
                                                                                                          +---+
@@ -2985,7 +2987,7 @@ a=5  pruned
                     | console:ou | ++·>| slot |<·+                                    | console:ou |
                     |     t      |<·+  +------++·····································>|     t      |
                     +------------+                                                    +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -2998,8 +3000,6 @@ a=5  pruned
 <summary>Full CLI output</summary>
 
 ```text
-[[1 one] [2 one]]
- [source: ddb, timestamp: 1]
 batch=1  visit
   shift=one  answer
   shift=ten  pruned
@@ -3007,6 +3007,8 @@ batch=2  visit
   shift=one  answer
   shift=ten  pruned
  [dependencies: ddb@1]
+[[1 one] [2 one]]
+ [source: ddb, timestamp: 1]
                                +------------+
                                | console:ou |
                                |     t      |<···················+
@@ -3043,7 +3045,7 @@ batch=2  visit
 | 5 |··>| shift ||                                               | console:ou |
 +---+   +-------+                                                |     t      |
                                                                  +------------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "919234df-3ba8-3fe4-8dd9-21a1daa2fd20"}], timestamp: 53]
 ```
 
 </details>
@@ -3110,7 +3112,71 @@ a=plus-ten  visit
                                  |+----+                   |+------+  |
                                  || 41 |                   v| goal |··+
                                   +----+                    +------+
- [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "76c111e3-6f3f-3367-8316-7cb0859342bb"}], timestamp: 0]
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "76c111e3-6f3f-3367-8316-7cb0859342bb"}], timestamp: 59]
+```
+
+</details>
+
+## Explaining a contradiction
+
+[`guide/contradiction.lain`](guide/contradiction.lain) · `lain run examples/guide/contradiction.lain`
+
+<details>
+<summary>Full CLI output</summary>
+
+```text
+10
+ [premises: east@3]
+Contradiction in reading
+  10 [premises: east@3]
+  20 [premises: west@2]
+10
+ [premises: east@3]
+                                 +---+                                           +----+       +-------+
+                                 | 4 |                                           | 20 |    +··| 'west |
+                                 +---+                                           +----+    |  +-------+
+                                   |                                                |      |
+                                   |                                                |      |
+                                   |                                                v      |
++-------+                          |                            +---+        +------------+|
+| 'west ||                         |                            | 2 |·······+| premise-in ||
++-------+|                         |                            +---+       v|    put     |v
+         |                         |                                        |+------------+
+         |                         |                                        |
+         |                         |                                        |
+         |                         +>                                       |
+         |                   +------------+                                 |
+         |                   | premise-re |                                 |
+         +··················>|   tract    |··+                              |
+                             +------------+  |                              |
+                                             |                              |
+                                             |                              |
+                                             |                              |
+                                             |                              |
+                                             |                              |
+                                             |+---------+                   |
+                          +··················>| reading |<··················+
+                          |                   +---------+|
+                          |                              |
+                          |                              |
+                          |                              |
+ +----+                   |                              |
+ | 10 ||                  |                              |
+ +----+|                  |                              |
+       |                  |                              |
+       |                  |                              |
+       |                  |                              |
+  +---+|    +------------+|                              |  +------------+
+  | 3 |+···+| premise-in ||                              |  | console:ou |
+  +---++···v|    put     ||                              +·>|     t      |
+           |+------------+                                  +------------+
+           |
+           |
+           |
++-------+  |
+| 'east |··+
++-------+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "c5919060-911b-399a-9d93-f5978504708d"}], timestamp: 7]
 ```
 
 </details>

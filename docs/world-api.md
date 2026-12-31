@@ -5,6 +5,11 @@ action creates a child that can settle independently. An observation can
 report a value, a pending or contradictory cell, and evidence supporting the
 result. A situation pairs a world with the action and parent that produced it.
 
+With the installed preview, use `(load-lain "lain:world")` in your file
+or at the `lain` prompt. The [rewrite example](#evaluate-a-candidate-definition)
+runs on its own with `lain run examples/worlds/rewrite.lain </dev/null`.
+Leave off the redirection to keep the session open after it prints.
+
 ## Clojure host API
 
 The preview runtime provides the World and situation-calculus API
@@ -21,7 +26,7 @@ library is included by `lain:ddb`. The first use of `(world:current)`
 requests a snapshot after the current group of declarations settles.
 Later forms share that root. Restart to capture a new one.
 
-[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/world)
+[Run the installed examples](../examples/README.md) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/src/propagators/runtime/world)
 
 [Branch example](../examples/worlds/branch.lain)
 
@@ -129,7 +134,7 @@ a revised candidate, and the original baseline.
 ```
 
 ```bash
-printf '(session:quit)\n' | lain run examples/worlds/rewrite.lain
+lain run examples/worlds/rewrite.lain </dev/null
 ```
 
 ```text

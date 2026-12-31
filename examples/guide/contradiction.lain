@@ -1,0 +1,12 @@
+(define reading
+  (premise-input 10 'east 3))
+
+(console:out reading)
+
+(premise-input 20 'west 2 reading)
+
+(premise-retract 'west 4 reading)
+
+(|> (tracer:high-level reading)
+    (visualize)
+    console:out)

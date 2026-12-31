@@ -15,6 +15,10 @@ In Lain, everything is a network. A **cell** holds what we know so far.
 A **propagator** connects cells and draws conclusions as information
 arrives. If two cells hold a price and a quantity, for instance, a
 multiplication propagator can fill in the total as soon as both are known.
+The directions come from the connections you make. `(* price 3)` computes
+the total. If you know the total and need the price, wire the reverse
+operation too, `(-> (/ total 3) price)`. The [constraints guide](docs/language-guide.md#compose-directional-and-multidirectional-relationships)
+shows how to combine several directions in one network.
 
 Built upon the propagator model introduced by Alexey Radul and Gerald Jay
 Sussman, Lain explores how partial information, multidirectional computation,
@@ -124,6 +128,61 @@ The [complete example](examples/hypotheses/upstream.lain) also draws the
 network. Try [a later hypothesis](examples/hypotheses/README.md#give-lain-another-hypothesis)
 or [watch the list of answers grow](examples/hypotheses/README.md#watch-the-answer-list-grow).
 Enter `(session:quit)` when you are done.
+
+### When two answers disagree
+
+What happens if two sources give the same cell different values? Try
+this in a fresh `lain` session.
+
+```lain
+(define a 1)
+
+(define a 2)
+
+(console:out a)
+```
+
+```text
+Contradiction in a
+  1
+  2
+```
+
+Both definitions still belong to the network. With named premises, Lain
+can also show [which source supports each value](docs/language-guide.md#explain-a-contradiction)
+and update the answer when you withdraw one.
+
+### What if the rule itself changed?
+
+Try a different definition in a child world. Start a fresh `lain` session
+and paste these forms, or save them as `rewrite.lain` and run
+`lain run rewrite.lain </dev/null`.
+
+```lain
+(load-lain "lain:world")
+
+(define baseline 10)
+
+(define root (world:current))
+
+(define original
+  (world:define root "candidate" "(+ baseline 1)"))
+
+(define revised
+  (world:rewrite original "candidate" "(- baseline 2)"))
+
+(|> (data:vector (world:evaluate original "candidate")
+                 (world:evaluate revised "candidate")
+                 (world:evaluate root "baseline"))
+    console:out)
+```
+
+```text
+[11 8 10]
+```
+
+The original rule still gives `11`. The revision gives `8`. Both worlds
+share the starting value `10`. [Run the example with its network diagram](docs/world-api.md#evaluate-a-candidate-definition).
 
 ## The language at a glance
 

@@ -18,6 +18,8 @@ EXPECTED = {
     "cold-readings": ["-4"], "composition": ["42"], "constraints": ["3"],
     "file-premises/main": ["[[shift ten 1]]", "shift=one | [false] expected true"],
     "guide/bidirectional-ttms": ["20", "25", " [premises: east-reading@7]"],
+    "guide/contradiction": ["Contradiction in reading", "  10 [premises: east@3]",
+                            "  20 [premises: west@2]", " [premises: east@3]"],
     "guide/expressions": ["5", "8", "7", ":freezing"],
     "guide/import/main": ["42"], "guide/import/lazy": ["42"],
     "guide/late-binding": ["42"], "guide/lazy-binding": ["42"],
@@ -63,7 +65,7 @@ def check(entry, lain, env, cwd):
     except subprocess.TimeoutExpired:
         return f"{name} timed out"
     errors = [line for line in r.stderr.splitlines()
-              if not line.startswith(("Picked up JAVA_TOOL_OPTIONS:", "Reflection warning,"))]
+              if not line.startswith("Picked up JAVA_TOOL_OPTIONS:")]
     allowed = UNASSIGNED.get(entry.stem, set()) if key.startswith("hypotheses/") else set()
     operators = set(re.findall(r":operator ([^,]+), :status :waiting-for-operator", r.stderr))
     if (r.returncode or len(errors) != 1 or operators != allowed or

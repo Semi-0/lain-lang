@@ -30,7 +30,7 @@ commands below from the public checkout unless a directory is specified.
 | If your code uses | How to load it |
 | --- | --- |
 | Arithmetic, lists, `p:slot`, `premise-input`, `premise-retract` | Start `lain`. Its standard environment supplies the compiler basis and distributed truth maintenance. |
-| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/cd8111b58a012750e0d2f6dea4a608edd383e87c/src/propagators/runtime/terminal.lain). |
+| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/0a1b5055443c6e03ee4cf7062deade4ecf2a84b3/src/propagators/runtime/terminal.lain). |
 | `time:in`, `time:forever`, `event:substitute`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
 | `tracer:high-level`, `trace`, `visualize`, `observe` | Start `lain`. For drawings, add [the renderer](inspection.md#load-a-visualization-helper) to `PATH` before launch. |
 | `data:record`, `data:vector`, `world:current`, `cell:reference`, `tell`, `extend` | `(load-lain "lain:world")`. Try `lain run examples/worlds/branch.lain`. |
@@ -77,7 +77,7 @@ is a quoted symbol. An unquoted name resolves to a cell.
 
 Predicate operators accept an optional explicit output cell. For
 definitions, lexical cells, and lazy branches, see the [language guide](../language-guide.md).
-[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/2bd421261e317933326c6f62b3de00e549303cdc/src/propagators/compiler/compiler/basis.clj)
+[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/26d57a4b79f394a22b03334b4f3e8d89fabe30a4/src/propagators/compiler/compiler/basis.clj)
 
 ## Combinators
 
@@ -115,7 +115,7 @@ change premise activity. See [two independent clocks](../../examples/clocks.lain
 
 | Primitive | Meaning |
 | --- | --- |
-| `console:out` | A unary sink. It prints a ready value or an active event's payload, followed by any provenance. It also displays a graph prepared by `visualize`. |
+| `console:out` | Listen to a cell. Print its value or an active event with provenance, explain [conflicting claims](../language-guide.md#explain-a-contradiction) with their premises, or display a graph prepared by `visualize`. |
 | `(console:echo message)` | Create a sink endpoint that prints the given message on each arrival. Connect a source to that endpoint with `->`. Event provenance follows the message. |
 | `(event:substitute replacement)` | Build a stage that substitutes a new payload for each event while carrying its source, stamp, state, and evidence. Connect it to `console:out` if you want to print the new payload. |
 
