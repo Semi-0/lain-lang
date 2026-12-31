@@ -279,6 +279,8 @@ Lain draws on Alexey Radul and Gerald Jay Sussman's
 ## Where to contribute
 
 Researchers, artists, and programmers are welcome to [contribute](CONTRIBUTING.md).
+Join the [Lain Discord](https://discord.gg/VnGD9TZZE) to ask questions and share what you're building.
+
 Open your issue or pull request in the repository that owns the area:
 
 | Repository | What belongs there |
