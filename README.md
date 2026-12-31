@@ -131,127 +131,168 @@ Enter `(session:quit)` when you are done.
 
 ## The language at a glance
 
-Can we find Fibonacci term 9 without calling `(fib 9)`? Count from zero.
-In a fresh `lain` session, give the list its first seed, `0`. Leave
-its tail, `more`, open. All the primitives here come with the terminal.
+### Grow a Fibonacci list on demand
 
-<!-- lain: session=fibonacci -->
+How long is the list? That depends on how much of it you read.
+
+A Lain function is a **network that returns a cell**. You can connect
+that cell to another network while part of the answer is still missing.
+Here the first number is ready immediately. The rest of the list waits
+for a reader.
+
+Start a fresh `lain` session and paste these blocks in order. Everything
+here comes with the terminal.
+
+<!-- lain: session=lazy-fibonacci -->
 ```lain
-(define seeds (cons 0 more))
+(define fibonacci
+  (network [a b]
+    (let-cell [more]
+      (let [xs (cons a more)]
+        (when ((slot 'requested) xs)
+          (-> (fibonacci b (+ a b)) more))
+        xs))))
 
-(define advance
-  (network [n a b]
-    (if (= n 0)
-      a
-      (advance (- n 1) b (+ a b)))))
+(define tail
+  (network [xs]
+    (p:slot 'requested true xs)
+    (cdr xs)))
 
-(define fib
-  (network [n]
-    (advance n (car seeds) (car (cdr seeds)))))
+(define numbers (fibonacci 0 1))
 
-(|> (fib 0) console:out)
-
-(constraint:+ (fib 8) ninth (fib 10))
-
-(|> ninth console:out)
+(|> numbers car console:out)
 ```
 
 ```text
 0
-<pending>
-<pending>
 ```
 
-`(fib 0)` prints `0` right away. The two other expressions are waiting
-on the second seed. Give the list a tail.
+`cons` joins the current number `a` to an open tail called `more`.
+`car` reads the number. Try `(car (cdr numbers))` at the prompt now.
+It says `<pending>` because `cdr` only reads the tail.
 
-<!-- lain: session=fibonacci -->
+Our `tail` network asks for the next pair. The [`p:slot` propagator](docs/language-guide.md#explicit-propagators)
+connects `true` to this pair’s `requested` slot. That wakes `when`, which
+builds the next pair from `b` and `a + b` and wires it to `more`. Each
+pair gets its own request.
+
+### Read five numbers, then eight
+
+`show-first` formats a prefix for the console. It asks for another pair
+only when it needs another number.
+
+<!-- lain: session=lazy-fibonacci -->
 ```lain
-(define more (list 1))
+(define show-first
+  (network [n xs]
+    (cond [(<= n 0) ""
+           (= n 1) (car xs)
+           else (str (car xs) " " (show-first (- n 1) (tail xs)))])))
+
+(|> (show-first 5 numbers) console:out)
+
+(|> (show-first 8 numbers) console:out)
+
+(|> (show-first 3 numbers) console:out)
 ```
 
 ```text
-34
+0 1 1 2 3
+0 1 1 2 3 5 8 13
+0 1 1
 ```
 
-A Lain function is a **network that returns a cell**. You can use
-`(fib 8)` in an expression just as you use the primitive `(+ a b)`.
-Each call gives you a cell you can connect before its value is known.
+All three readers use the same `numbers`. The second grows the list by
+three pairs. The third reuses the start. Try `(car (cdr numbers))` again.
+Now it gives you `1`. The pairs you’ve requested stay in the network.
 
-Here `cons` joins `0` to an unfinished list. `car` reads its head and
-`cdr` reads its tail. Each recursive step moves from `a, b` to `b, a + b`.
-At zero, `if` returns `a`. Once the second seed arrives, `(fib 8)` supplies
-`21` and `(fib 10)` supplies `55`.
+The network `tail` and the primitive `car` both return cells. You can
+use either in an expression, just as you can use a constraint. See how
+[`constraint:+` finds a missing Fibonacci number](docs/language-guide.md#the-missing-fibonacci-number).
 
-`constraint:+` is itself [a network written in Lain](https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/terminal.lain#L7-L12).
-It wires addition and both subtractions between three cells. This time
-`ninth` is missing, so the subtraction `55 - 21` supplies `34`. The listener
-you attached earlier prints the answer.
+### See the readers share the list
 
-Run the [complete example](examples/guide/fibonacci.lain) from this
-checkout with `lain run examples/guide/fibonacci.lain`.
-[Primitives and libraries](docs/reference/libraries.md) · [Named slots, structs and lists](docs/language-guide.md#structures-and-partial-lists)
+Ask Lain for the graph around `numbers`. The trace itself is a value
+you can pass to another network.
 
-### Inspect the network that found 34
-
-A trace is data that another network can use. In the same session, ask
-for the graph around `ninth` and send it to the console.
-
-<!-- lain: session=fibonacci -->
+<!-- lain: session=lazy-fibonacci -->
 ```lain
-(|> (tracer:high-level ninth)
+(|> (tracer:high-level numbers)
     (visualize)
     console:out)
 ```
 
-The terminal prints the graph as EDN. With the optional
+The terminal prints the graph as EDN. The optional
 [renderer](docs/reference/inspection.md#load-a-visualization-helper)
-on `PATH`, it draws the two calls to `fib` and the constraint between them.
-Each `fib` call appears as one node. The arrows show which cells the calls
-use. Information can flow back to `ninth` through the [reverse wires](docs/language-guide.md#compose-directional-and-multidirectional-relationships).
+draws it in the console. Look for three `show-first` calls sharing the
+same `numbers` cell. This view hides the recursion inside each call.
+
+The drawing below comes from the file. If you also tried `(car (cdr numbers))`
+at the prompt, you’ll see those extra connections in your graph.
 
 <details>
 <summary>Full CLI drawing</summary>
 
 ```text
-                                      +----+
-                                     || 10 |
-                                     |+----+
-                                     |
-                                     |
-                                     |
-                        +-----+      |
-                        | fib |<·····+
-                        +-----+
-                           |
-                           |
-                           |
-                           |
-                           |
-                           +>
-+---+      +-----+   +------------+
-| 8 |·····>| fib |··+| constraint |
-+---+      +-----+  v|     :+     |
-                     +------------+
-                            ^
-                            |
-                           ·+
-                       +-------+
-                       | ninth |··············+
-                       +-------+              |
-                                              |
-                                              |
-                                              |
-                                              |+------------+
-                                              || console:ou |
-                                              v|     t      |
-                                               +------------+
++---+                     +------------+   +------------+
+| 1 |····+         +·····>| show-first |^·+| console:ou |
++---+    |         |      +------------+| v|     t      |
+         |         |                    |  +------------+
+         |         |                    +··+
+         |         |                       |
+         |         |                       |
+         |         |                       |
+         |         |                       |
+         |    +---+|                       |                                 +------------+       +---+
+         |    | 5 ||                       |                                 | console:ou |      || 8 |
+         |    +---+                        |                              +·>|     t      |      |+---+
+         |                                 |                              |  +------------+      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                +------------+|                      |
+         |                                 |           +···>| show-first |<······················+
+         |                                 |           |    +------------+
+         |                                 |           |
+         |                                 |           |
+         |                                 |           |
+         |+-----------+                    |+---------+|
+     +···v| fibonacci |····················>| numbers |+·······················+
+     |    +-----------+                     +---------+                        |
+     |                                           |                             |
+     |                                           |                             |
+     |                                           |                             |
+     |                                           |                             |
+     |                                           +>                            |
+     |                                     +------------+                      |+-----+       +------------+
+     |                                    ^| show-first |                      v| car |······+| console:ou |
+     |                                    |+------------+                       +-----+      v|     t      |
+     |                                    |       |                                           +------------+
+     |                                    |       |
+     |                                    |       |
+     |                                    |       v
++---+|                                    |+------------+
+| 0 ||                                    || console:ou |
++---+                                     ||     t      |
+                                          |+------------+
+                                          |
+                                          |
+                                          |
+                              +---+       |
+                              | 3 |·······+
+                              +---+
 ```
 
 </details>
 
-[Full output](examples/rendered.md#the-missing-fibonacci-number) ·
-[Follow a connection from a cell to its producer and back in Lain](docs/reference/inspection.md#inspect-a-frozen-network-snapshot)
+[Run the whole file](examples/guide/lazy-fibonacci.lain) with
+`lain run examples/guide/lazy-fibonacci.lain` from this checkout.
+[Full output](examples/rendered.md#a-lazy-fibonacci-list) ·
+[Lists and slots](docs/language-guide.md#structures-and-partial-lists) ·
+[Primitives and libraries](docs/reference/libraries.md) ·
+[Inspect a network snapshot](docs/reference/inspection.md#inspect-a-frozen-network-snapshot)
 
 ## Live session
 

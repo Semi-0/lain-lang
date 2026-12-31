@@ -1,0 +1,24 @@
+(define make-adder
+  (network [x]
+    (network [y]
+      (+ x y))))
+
+(define add-two (make-adder 2))
+
+(define add-eight (make-adder 8))
+
+(define add-later (make-adder later))
+
+(define x 4)
+
+(|> (add-two x) console:out)
+
+(|> (add-eight x) console:out)
+
+(|> (add-later x) console:out)
+
+(define later 30)
+
+(|> (tracer:high-level x)
+    (visualize)
+    console:out)

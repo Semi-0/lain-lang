@@ -40,7 +40,7 @@ of the network when its definition arrived. That’s **late binding**.
 build a computation? A [lazy branch](#bind-a-function-through-a-lazy-branch)
 can wait for a condition before building the selected function. You can
 even [sum the beginning of a list](#sum-an-unfinished-list) while its
-tail is unknown.
+tail is unknown. Try [growing a Fibonacci list on demand](../README.md#grow-a-fibonacci-list-on-demand).
 
 The present still carries history. Clocks tick, effects happen in order,
 and [truth maintenance](#reactivity-and-temporal-truth-maintenance)
@@ -158,6 +158,132 @@ Captured from `expressions.lain`.
 
 Run `lain run examples/guide/expressions.lain`. The console emits values
 `5`, `8`, `7`, `:freezing`, and `available`. Enter `(session:quit)` to finish.
+
+### Sibling calls and lexical scope
+
+A network remembers the cells in the scope where you defined it. Here
+`make-adder` returns a network. Each call gives its parameter `x` a
+separate cell. The three returned networks all receive the same input,
+which we’ve also called `x` to show which name each expression uses.
+
+In a fresh `lain` session, enter these forms.
+
+<!-- lain: session=lexical-scope -->
+```lain
+(define make-adder
+  (network [x]
+    (network [y]
+      (+ x y))))
+
+(define add-two (make-adder 2))
+
+(define add-eight (make-adder 8))
+
+(define add-later (make-adder later))
+
+(define x 4)
+
+(|> (add-two x) console:out)
+
+(|> (add-eight x) console:out)
+
+(|> (add-later x) console:out)
+```
+
+```text
+6
+12
+<pending>
+```
+
+At the prompt, `x` is `4`. Inside `(+ x y)`, `y` receives that `4` and
+`x` comes from the particular call to `make-adder`. The third call has
+its own `x` even while `later` is missing. Give it a value in the same session.
+
+<!-- lain: session=lexical-scope -->
+```lain
+(define later 30)
+```
+
+```text
+34
+```
+
+Trace the shared input to see the three readers.
+
+<!-- lain: session=lexical-scope -->
+```lain
+(|> (tracer:high-level x)
+    (visualize)
+    console:out)
+```
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                                                     +------------+
+                                                                     | console:ou |
+                                                                  +·>|     t      |
+                                                                  |  +------------+
+                                                                  |
+                                                                  |
+                                                                  |
+                                                     +-----------+|
+                                             +······>| add-later ||
+                                             |       +-----------+
+                                             |
+                                             |
+                                             |
+                                        +---+|
+                                       || x |+·······+
+                                       |+---+        |
+                                       |             |
+                                       |             |
+                                       |             |
++------------+   +-----------+         |             |
+| console:ou |+··| add-eight |<········+             |
+|     t      |v  +-----------+                       |
++------------+                                       |
+                                                     |
+                                                     |
+                                                     |
+                                                     |+---------+
+                                                     v| add-two |
+                                                     |+---------+
+                                                     |
+                                                     |
+                                                     |
+                                    +------------+   |
+                                    | console:ou |   |
+                                    |     t      |<··+
+                                    +------------+
+```
+
+</details>
+
+Try `(add-two x)` and `(add-eight x)` again. They still give `6` and `12`.
+
+Each call creates a **frame**, a scope with its own identity. The compiler
+uses the frame ID and the name to find the binding’s cell. Here are the
+four addresses for `x`, using readable names for the frame IDs.
+
+| Frame | Name | Value before `(define later 30)` | Value after |
+| --- | --- | --- | --- |
+| Session | `x` | 4 | 4 |
+| `(make-adder 2)` | `x` | 2 | 2 |
+| `(make-adder 8)` | `x` | 8 | 8 |
+| `(make-adder later)` | `x` | Pending | 30 |
+
+Sibling frames can share storage. Lookup starts locally and follows
+enclosing scopes, never siblings. A declared local shadows an outer
+binding even before its value arrives. A known binding connects directly
+to its cell. An unresolved name can wait for a later definition in the
+captured scope.
+
+[Run the file](../examples/guide/lexical-scope.lain) ·
+[Full console output](../examples/rendered.md#sibling-calls-and-lexical-scope) ·
+[Compiler tests for lexical lookup and reflection](https://github.com/Semi-0/lain-compiler/blob/26d57a4b79f394a22b03334b4f3e8d89fabe30a4/test/propagators/compiler/live_environment_test.clj#L142-L222)
 
 ### Explain a contradiction
 
@@ -719,6 +845,134 @@ network after a condition changes.
 For reuse across files, see [imports and project extensions](projects.md#import-source-and-host-extensions).
 Manifest sources load during project startup. An explicit `load-lain`
 inside a lazy branch waits until the branch is selected.
+
+## The missing Fibonacci number
+
+The [lazy Fibonacci list](../README.md#grow-a-fibonacci-list-on-demand)
+builds each pair on request. Here we’ll use just two seeds and a
+constraint. Can we find Fibonacci term 9 without calling `(fib 9)`?
+Count from zero.
+
+In a fresh `lain` session, give the list its first seed, `0`. Leave
+its tail, `more`, open. All the primitives here come with the terminal.
+
+<!-- lain: session=fibonacci -->
+```lain
+(define seeds (cons 0 more))
+
+(define advance
+  (network [n a b]
+    (if (= n 0)
+      a
+      (advance (- n 1) b (+ a b)))))
+
+(define fib
+  (network [n]
+    (advance n (car seeds) (car (cdr seeds)))))
+
+(|> (fib 0) console:out)
+
+(constraint:+ (fib 8) ninth (fib 10))
+
+(|> ninth console:out)
+```
+
+```text
+0
+<pending>
+<pending>
+```
+
+`(fib 0)` prints `0` right away. The two other expressions are waiting
+on the second seed. Give the list a tail.
+
+<!-- lain: session=fibonacci -->
+```lain
+(define more (list 1))
+```
+
+```text
+34
+```
+
+A Lain function is a **network that returns a cell**. You can use
+`(fib 8)` in an expression just as you use the primitive `(+ a b)`.
+Each call gives you a cell you can connect before its value is known.
+
+Here `cons` joins `0` to an unfinished list. `car` reads its head and
+`cdr` reads its tail. Each recursive step moves from `a, b` to `b, a + b`.
+At zero, `if` returns `a`. Once the second seed arrives, `(fib 8)` supplies
+`21` and `(fib 10)` supplies `55`.
+
+`constraint:+` is itself [a network written in Lain](https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/terminal.lain#L7-L12).
+It wires addition and both subtractions between three cells. This time
+`ninth` is missing, so the subtraction `55 - 21` supplies `34`. The listener
+you attached earlier prints the answer.
+
+Run the [complete example](../examples/guide/fibonacci.lain) from this
+checkout with `lain run examples/guide/fibonacci.lain`.
+[Primitives and libraries](reference/libraries.md) · [Named slots, structs and lists](#structures-and-partial-lists)
+
+### Inspect the network that found 34
+
+A trace is data that another network can use. In the same session, ask
+for the graph around `ninth` and send it to the console.
+
+<!-- lain: session=fibonacci -->
+```lain
+(|> (tracer:high-level ninth)
+    (visualize)
+    console:out)
+```
+
+The terminal prints the graph as EDN. With the optional
+[renderer](reference/inspection.md#load-a-visualization-helper)
+on `PATH`, it draws the two calls to `fib` and the constraint between them.
+Each `fib` call appears as one node. The arrows show which cells the calls
+use. Information can flow back to `ninth` through the [reverse wires](#compose-directional-and-multidirectional-relationships).
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                      +----+
+                                     || 10 |
+                                     |+----+
+                                     |
+                                     |
+                                     |
+                        +-----+      |
+                        | fib |<·····+
+                        +-----+
+                           |
+                           |
+                           |
+                           |
+                           |
+                           +>
++---+      +-----+   +------------+
+| 8 |·····>| fib |··+| constraint |
++---+      +-----+  v|     :+     |
+                     +------------+
+                            ^
+                            |
+                           ·+
+                       +-------+
+                       | ninth |··············+
+                       +-------+              |
+                                              |
+                                              |
+                                              |
+                                              |+------------+
+                                              || console:ou |
+                                              v|     t      |
+                                               +------------+
+```
+
+</details>
+
+[Full output](../examples/rendered.md#the-missing-fibonacci-number) ·
+[Follow a connection from a cell to its producer and back in Lain](reference/inspection.md#inspect-a-frozen-network-snapshot)
 
 ## Bind a function through a lazy branch
 

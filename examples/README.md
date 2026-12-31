@@ -24,6 +24,8 @@ on `PATH`. Without it, `visualize` prints the graph as EDN.
 | [Two clocks](clocks.lain) | `lain run examples/clocks.lain` | Withdraw one premise and watch the other clock continue |
 | [A contradiction](guide/contradiction.lain) | `lain run examples/guide/contradiction.lain` | Inspect the conflicting values and see which premise still supports the answer after a retraction |
 | [A missing addend](constraints.lain) | `lain run examples/constraints.lain` | Propagation in reverse finds 3 |
+| [A lazy Fibonacci list](guide/lazy-fibonacci.lain) | `lain run examples/guide/lazy-fibonacci.lain` | Three readers ask for five, eight and three terms from the same list. [Trace](rendered.md#a-lazy-fibonacci-list) |
+| [Sibling calls](guide/lexical-scope.lain) | `lain run examples/guide/lexical-scope.lain` | Three networks capture different cells named `x`. One waits for its input. [Trace](rendered.md#sibling-calls-and-lexical-scope) |
 | [The missing Fibonacci number](guide/fibonacci.lain) | `lain run examples/guide/fibonacci.lain` | An unfinished list supplies the first seed. A constraint fills in 34 after the second arrives. [Trace](rendered.md#the-missing-fibonacci-number) |
 | [Tail recursion](guide/recursion.lain) | `lain run examples/guide/recursion.lain` | An accumulator reaches 15 |
 | [An unfinished list](guide/partial-sum.lain) | `lain run examples/guide/partial-sum.lain` | The first sum is 7, then the second reaches 12 |

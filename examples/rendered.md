@@ -385,6 +385,124 @@ available
 
 </details>
 
+## A lazy Fibonacci list
+
+[`guide/lazy-fibonacci.lain`](guide/lazy-fibonacci.lain) · `lain run examples/guide/lazy-fibonacci.lain`
+
+<details>
+<summary>Full CLI output</summary>
+
+```text
+0
+0 1 1 2 3
+0 1 1 2 3 5 8 13
+0 1 1
++---+                     +------------+   +------------+
+| 1 |····+         +·····>| show-first |^·+| console:ou |
++---+    |         |      +------------+| v|     t      |
+         |         |                    |  +------------+
+         |         |                    +··+
+         |         |                       |
+         |         |                       |
+         |         |                       |
+         |         |                       |
+         |    +---+|                       |                                 +------------+       +---+
+         |    | 5 ||                       |                                 | console:ou |      || 8 |
+         |    +---+                        |                              +·>|     t      |      |+---+
+         |                                 |                              |  +------------+      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                              |                      |
+         |                                 |                +------------+|                      |
+         |                                 |           +···>| show-first |<······················+
+         |                                 |           |    +------------+
+         |                                 |           |
+         |                                 |           |
+         |                                 |           |
+         |+-----------+                    |+---------+|
+     +···v| fibonacci |····················>| numbers |+·······················+
+     |    +-----------+                     +---------+                        |
+     |                                           |                             |
+     |                                           |                             |
+     |                                           |                             |
+     |                                           |                             |
+     |                                           +>                            |
+     |                                     +------------+                      |+-----+       +------------+
+     |                                    ^| show-first |                      v| car |······+| console:ou |
+     |                                    |+------------+                       +-----+      v|     t      |
+     |                                    |       |                                           +------------+
+     |                                    |       |
+     |                                    |       |
+     |                                    |       v
++---+|                                    |+------------+
+| 0 ||                                    || console:ou |
++---+                                     ||     t      |
+                                          |+------------+
+                                          |
+                                          |
+                                          |
+                              +---+       |
+                              | 3 |·······+
+                              +---+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "93ef90d5-55a1-33d3-b431-62fb528f217c"}], timestamp: 11]
+```
+
+</details>
+
+## Sibling calls and lexical scope
+
+[`guide/lexical-scope.lain`](guide/lexical-scope.lain) · `lain run examples/guide/lexical-scope.lain`
+
+<details>
+<summary>Full CLI output</summary>
+
+```text
+6
+12
+34
+                                                                     +------------+
+                                                                     | console:ou |
+                                                                  +·>|     t      |
+                                                                  |  +------------+
+                                                                  |
+                                                                  |
+                                                                  |
+                                                     +-----------+|
+                                             +······>| add-later ||
+                                             |       +-----------+
+                                             |
+                                             |
+                                             |
+                                        +---+|
+                                       || x |+·······+
+                                       |+---+        |
+                                       |             |
+                                       |             |
+                                       |             |
++------------+   +-----------+         |             |
+| console:ou |+··| add-eight |<········+             |
+|     t      |v  +-----------+                       |
++------------+                                       |
+                                                     |
+                                                     |
+                                                     |
+                                                     |+---------+
+                                                     v| add-two |
+                                                     |+---------+
+                                                     |
+                                                     |
+                                                     |
+                                    +------------+   |
+                                    | console:ou |   |
+                                    |     t      |<··+
+                                    +------------+
+ [source: [:trace/observe #propagators.infra.ids.NodeId{:uuid #uuid "7ea60d51-ec7e-3b1d-a758-170a0e757af3"}], timestamp: 12]
+```
+
+</details>
+
 ## The missing Fibonacci number
 
 [`guide/fibonacci.lain`](guide/fibonacci.lain) · `lain run examples/guide/fibonacci.lain`

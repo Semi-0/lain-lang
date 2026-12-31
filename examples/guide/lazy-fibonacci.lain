@@ -1,0 +1,32 @@
+(define fibonacci
+  (network [a b]
+    (let-cell [more]
+      (let [xs (cons a more)]
+        (when ((slot 'requested) xs)
+          (-> (fibonacci b (+ a b)) more))
+        xs))))
+
+(define tail
+  (network [xs]
+    (p:slot 'requested true xs)
+    (cdr xs)))
+
+(define numbers (fibonacci 0 1))
+
+(|> numbers car console:out)
+
+(define show-first
+  (network [n xs]
+    (cond [(<= n 0) ""
+           (= n 1) (car xs)
+           else (str (car xs) " " (show-first (- n 1) (tail xs)))])))
+
+(|> (show-first 5 numbers) console:out)
+
+(|> (show-first 8 numbers) console:out)
+
+(|> (show-first 3 numbers) console:out)
+
+(|> (tracer:high-level numbers)
+    (visualize)
+    console:out)
