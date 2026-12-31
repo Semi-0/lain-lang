@@ -1,10 +1,11 @@
 # Changelog
 
-## v0.1.0-alpha.1 (unreleased research preview)
+## v0.1.0-alpha.1 (research preview)
 
 Expect bugs and inconsistencies. Please include a minimal example in reports.
 
-- Prepare the first integrated terminal preview for Linux x86_64 and ARM64.
+- Ship the first integrated terminal preview for Linux x86_64 and ARM64.
+- Show commands with `lain help`, `lain -h` or `lain --help` and the installed version with `lain version` or `lain --version`.
 - Include the compiler, runtime, clock inputs, truth maintenance, inspection,
   and project-local session extensions.
 - Use `time:in` and `time:forever` for periodic inputs and `console:echo` to

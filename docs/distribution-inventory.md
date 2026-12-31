@@ -1,6 +1,7 @@
-# Audited preview bundle
+# Audited preview baseline
 
-This inventory describes the current core candidate from
+For the released archives and checksums, see [v0.1.0-alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1).
+This inventory records the earlier dependency audit from
 [runtime build 52619812244](https://github.com/Semi-0/lain-runtime-clojure/actions/runs/52619812244).
 Both architectures passed fresh install, upgrade, project preservation, graph
 export, and corrupt-update tests in clean NixOS guests. Both archives passed

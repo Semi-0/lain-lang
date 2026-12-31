@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Exercise the old launcher's updater in a temporary Linux user directory.
+set -euo pipefail
+assets=$(realpath "${1:?pass the staged assets directory}")
+cd "$(dirname "$0")/.."
+source scripts/preview.env
+export LAIN_RELEASE_BASE="file://$assets"
+home=$(mktemp -d)
+trap 'rm -rf -- "$home"' EXIT
+export HOME=$home XDG_DATA_HOME=$home/.local/share PATH="$home/.local/bin:$PATH"
+versions="$XDG_DATA_HOME/lain/versions"
+bash "$assets/$PREVIOUS/install.sh" "$PREVIOUS"
+test "$(lain --version)" = "$PREVIOUS"
+test "$(head -1 "$versions/$PREVIOUS/BUILD-INFO")" = "$PREVIOUS_RUNTIME_SHA"
+cp -R templates/session-extension "$home/project"
+(
+  cd "$home/project"
+  lain update "$VERSION"
+  test "$(lain version)" = "$VERSION"
+  test "$(head -1 "$versions/$VERSION/BUILD-INFO")" = "$RUNTIME_SHA"
+  test "$(readlink -f "$(command -v lain)")" = "$versions/$VERSION/lain"
+  lain help > "$home/help"
+  lain --help | cmp - "$home/help"
+  lain -h | cmp - "$home/help"
+  grep -F 'lain update VERSION' "$home/help"
+  grep -F '(session:help)' "$home/help"
+  printf '%s\n' '(session:quit)' | lain run main.lain | tee "$home/greeting"
+  grep -Fx 'hello from the project' "$home/greeting"
+)
+diff -r templates/session-extension "$home/project"
+test "$("$versions/$PREVIOUS/lain" --version)" = "$PREVIOUS"

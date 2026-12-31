@@ -122,7 +122,7 @@ outgoing edge and checks that it reaches `total` again.
 You can implement a tracer on the same primitives by keeping a list of visited
 IDs and following `'node/inputs` or `'node/outputs` until the worklist is empty.
 Each snapshot describes topology at the time it was taken.
-[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/src/propagators/runtime/lain/network_trace.lain)
+[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/src/propagators/runtime/lain/network_trace.lain)
 
 ## Pass a transition as a message
 
@@ -405,7 +405,7 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `block`, `be:block`, and `%`, and low-level integration operators such as
 `block-at`, `be:block-at`, `be:event-block-at`, `instance`, `trace-target`,
 `runtime:list-text-events`, and `translate` belong to the
-[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/doc/live-runtime-surface.md).
+[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/990c8ca074c2bdd60316341ec9820c2b2da085af/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.
 
 ## Inspect a late-bound call
