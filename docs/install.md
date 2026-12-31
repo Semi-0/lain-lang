@@ -51,7 +51,7 @@ examples of event-driven state updates. From a public checkout, enter
 `examples/ttms` and run `clojure -Srepro -M:counter` or `clojure -Srepro -M:inputs`.
 
 Download `lain-ttms-v0.1.0-alpha.1.tar.gz`
-and its `.sha256` file from the same GitHub prerelease. Verify both
+and its `.sha256` file from the same GitHub release. Verify both
 filenames before running these commands from the download directory.
 
 ```bash

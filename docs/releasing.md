@@ -95,7 +95,7 @@ texts, notices, and corresponding source arrangements for the Maven dependencies
 in the archive, including transitive dependencies. Use the actual candidate
 asset for this review. A root MIT license describes the independent Lain code.
 
-## Publish an integrated prerelease
+## Publish an integrated release
 
 The runtime preview installer already defaults to this repository's release
 downloads. Keep the existing archive names and checksums so the installer
@@ -104,11 +104,11 @@ host, keep its versioned assets available and give its users the new installer.
 `LAIN_RELEASE_BASE` can select an explicit mirror during staged tests or migration.
 
 After explicit approval, create the release under
-[Semi-0/lain](https://github.com/Semi-0/lain/releases) as a prerelease. Verify the
+[Semi-0/lain](https://github.com/Semi-0/lain/releases) at the verified commit. Verify the
 public installer and both download/checksum URLs from a clean environment
 before announcing it.
 
-See the [audited bundle inventory](distribution-inventory.md) for the baseline
+See the [audited bundle inventory](distribution-inventory.md) for the released
 artifact versions, source references, and license evidence.
 
 ## Stage the TTMS companion
