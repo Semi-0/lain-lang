@@ -1,5 +1,47 @@
 # How to write Lain
 
+> There is no past or future for Lain.
+>
+> Everything is a network. Everything is in the present.
+
+Try calling a function you haven’t written yet. In a [live session](cli.md),
+enter these two forms.
+
+```lain
+(define answer (later 41))
+
+(|> answer console:out)
+```
+
+The call is already there. So is the connection to the console. The only
+thing missing is the meaning of `later`. Give it one in the same session.
+
+```lain
+(define later
+  (network [value]
+    (+ value 1)))
+```
+
+```text
+42
+```
+
+You never called `later` a second time. The original call was still part
+of the network when its definition arrived. That’s **late binding**.
+[Inspect the waiting call and its graph](reference/inspection.md#inspect-a-late-bound-call).
+
+**Lazy evaluation** answers a related question. When does Lain need to
+build a computation? A [lazy branch](#bind-a-function-through-a-lazy-branch)
+can wait for a condition before building the selected function. You can
+even [sum the beginning of a list](#sum-an-unfinished-list) while its
+tail is unknown.
+
+The present still carries history. Clocks tick, effects happen in order,
+and [truth maintenance](#reactivity-and-temporal-truth-maintenance)
+records which version of a premise supports a value.
+
+## Think in relationships
+
 Start with the relationship you want the network to maintain. For a sum, ask
 which of its three ports can supply information and what can be inferred from
 the other two. For a clock, ask which ticks count, which premises support them,
