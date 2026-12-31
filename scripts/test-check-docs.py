@@ -42,6 +42,22 @@ class CheckDocs(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("escapes checkout", result.stderr)
 
+    def test_ttms_runners_use_the_extracted_import(self):
+        guide = Path(__file__).resolve().parents[1] / "examples/guide"
+        runners = {"ttms": "ttms-counter.lain", "ttms-input": "ttms-input.lain"}
+        doc = "".join(f"<!-- lain: runner={runner} -->\n```lain\n{(guide / file).read_text()}\n```\n"
+                      for runner, file in runners.items())
+        self.doc.write_text(doc)
+        result = run_checker(self.doc)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for runner in runners:
+            self.assertIn(f"{runner} driver ran {self.doc}:", result.stdout)
+
+        self.doc.write_text(doc.replace("../guide/ttms.lain", "../guide/missing-ttms.lain"))
+        result = run_checker(self.doc)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr.count("Lain import failed"), len(runners), result.stderr)
+
     def test_imports_and_independent_sessions(self):
         self.doc.write_text("""```lain
 (missing 1)

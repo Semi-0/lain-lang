@@ -35,6 +35,10 @@ scripts/check-docs
 python3 scripts/test-check-docs.py
 ```
 
+Put imports of project libraries in the example's `.lain` source with
+`load-lain` so readers can see and reuse them. Keep host setup in the
+project when an operator needs native support.
+
 A plain block starts in a fresh terminal project at the repository root.
 Use the following HTML comments immediately above the opening fence when
 the example needs another environment. Keep the setup instructions visible
@@ -47,6 +51,7 @@ in the prose too.
 | `<!-- lain: runner=entry project=examples/worlds -->` | Load the first block as an entry file before the World snapshot is taken. |
 | `<!-- lain: runner=solve -->` | Use the live hypotheses project driver. Add `after=all.lain` for the final command of the enumeration example. |
 | `<!-- lain: runner=trace -->` | Run the finite World model with its trace driver. |
+| `<!-- lain: runner=ttms -->` or `<!-- lain: runner=ttms-input -->` | Check the TTMS counter or the two-input branching example with its research driver. |
 | `<!-- lain: runner=amb -->` | Compare with the file-premise project's search expression and run its host. |
 
 The [runtime scanner](docs/reference/host.md#inspect-operator-bindings)

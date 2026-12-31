@@ -1,0 +1,13 @@
+(load-lain "../guide/ttms.lain")
+
+(define reading (let-cell [port] port))
+
+(define counter (ttms:init 1 7))
+
+(define accumulate
+  (network [previous delta]
+    (+ previous delta)))
+
+(ttms:scan (* reading 2) accumulate counter)
+
+(define doubled (* counter 2))

@@ -38,6 +38,7 @@ commands below from the public checkout unless a directory is specified.
 | `network:once`, `neighbors`, `node-info` | Use `lain run examples/guide/reflection/main.lain`. Copy the [manifest](../../examples/guide/reflection/lain.edn) and [extension](../../examples/guide/reflection/reflection.clj) together to reuse these operators. |
 | `hypo-net`, live `ddb:solve` | From `examples/hypotheses`, run `clojure -M:solve -`. For an exported goal and `ddb:tree`, use [the project REPL](../../examples/hypotheses/README.md#solve-it-in-the-repl). |
 | `amb`, `learn`, `backtrack` in the file selection example | From `examples/file-premises`, run [`clojure -M run.clj`](../../examples/file-premises/README.md). |
+| `ttms:init`, `ttms:scan`, `ttms:apply-step` | In a research program run from `examples/hypotheses`, use `(load-lain "../guide/ttms.lain")`. See [the counter example](../data-structures.md#turn-a-ttms-reading-into-a-state-update). |
 | Your own Lain network | Call `(load-lain "examples/guide/import/math.lain")` for one file, or add `:sources` to [the project manifest](../projects.md#import-source-and-host-extensions). |
 | Your own Clojure primitive | Add a factory under `:extensions` in `lain.edn`. See [the independent project template](../../templates/session-extension/README.md). |
 

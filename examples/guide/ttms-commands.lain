@@ -1,0 +1,9 @@
+(load-lain "../guide/ttms.lain")
+
+(load-lain "../guide/steps.lain")
+
+(define incoming (let-cell [port] port))
+
+(define counter (ttms:init 1 0))
+
+(ttms:scan incoming ttms:apply-step counter)

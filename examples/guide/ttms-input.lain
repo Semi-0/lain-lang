@@ -1,0 +1,13 @@
+(load-lain "../guide/ttms.lain")
+
+(define a (ttms:init 2 1))
+
+(define b (ttms:init 5 1))
+
+(define largest
+  (if (< a b) b a))
+
+(define band
+  (cond [(< a b) 10
+         (= a b) 15
+         else 20]))

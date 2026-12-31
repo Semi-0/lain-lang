@@ -223,25 +223,25 @@ cd examples/hypotheses
 clojure -Srepro -M ../reference/ttms-input.clj
 ```
 
-The host creates two source cells and installs the TTMS primitives.
-Here is the input operation from the example. It publishes one active
-observation, then runs the scheduled propagators to settlement.
+The [Lain program](../examples/guide/ttms-input.lain) imports the research
+library and initializes two independent sources. The host publishes the
+updates below to those sources. Both branches observe the same inputs.
 
-```clojure
-(defn publish [network id timestamp value]
-  (let [support #{{:source id :timestamp timestamp :premises-status :active}}
-        update (collection/content {:base value :support support})
-        [tasks next-net] (core/eval-cell id (message id update) network)]
-    (nb/run-propagators next-net tasks)))
-```
-
-Both expressions below run on the same sequence of inputs, each in its
-own network. They are the Lain expressions compiled by the host example.
-The host supplies the cells `a` and `b`.
-
+<!-- lain: runner=ttms-input -->
 ```lain
-(if (< a b) b a)
-(cond [(< a b) 10 (= a b) 15 else 20])
+(load-lain "../guide/ttms.lain")
+
+(define a (ttms:init 2 1))
+
+(define b (ttms:init 5 1))
+
+(define largest
+  (if (< a b) b a))
+
+(define band
+  (cond [(< a b) 10
+         (= a b) 15
+         else 20]))
 ```
 
 | Update | a | b | `if` | `cond` |
@@ -306,6 +306,63 @@ of this network. Replacing the branch with
 direction active in a separate run. Changing a selected value and
 removing a relationship are distinct operations.
 
+## Turn a TTMS reading into a state update
+
+Open [ttms-counter.lain](../examples/guide/ttms-counter.lain). The import
+belongs in the Lain program. The [library](../examples/guide/ttms.lain)
+loads [trusted Clojure primitives](../examples/reference/ttms-steps.clj)
+in the pinned research environment. The launcher supplies no extension
+bundle. Run from `examples/hypotheses` so the relative imports resolve.
+
+<!-- lain: runner=ttms -->
+```lain
+(load-lain "../guide/ttms.lain")
+
+(define reading (let-cell [port] port))
+
+(define counter (ttms:init 1 7))
+
+(define accumulate
+  (network [previous delta]
+    (+ previous delta)))
+
+(ttms:scan (* reading 2) accumulate counter)
+
+(define doubled (* counter 2))
+```
+
+`(ttms:init 1 7)` starts an ordinary TTMS source at value 1, revision 7.
+It waits for both arguments and takes their values once. The initial
+revision must be a nonnegative integer. The cell owns its support.
+
+`(ttms:scan event step state)` connects an incoming TTMS value to a
+state cell initialized before wiring the scanner. An existing reading
+counts as the first event. Each new supported reading triggers one application
+of `step` to the previous state and the event payload. Here the network
+doubles the reading **before** the step. The first 3 contributes 6, so
+the counter becomes 7. A second 3 at a newer revision takes it to 13.
+The independent `doubled` consumer follows both updates.
+
+With Java 21 and Clojure CLI, run the [example driver](../examples/reference/triggered-steps.clj)
+from the public checkout. It sends readings 3, 3, 3, 3 and −2 at input
+revisions 1, 2, 2, 1 and 3. Each row begins with the initial state.
+
+```bash
+cd examples/hypotheses
+clojure -Srepro -M ../reference/triggered-steps.clj
+```
+
+```text
+counter [1 7 13 13 13 9]
+doubled [2 14 26 26 26 18]
+revisions [7 8 9 9 9 10]
+```
+
+The counter advances its own revision once per accepted step. The repeated
+revision 2 and the stale revision 1 leave it unchanged. State updates
+can wake the scanner again. A separate cell records the input support
+already consumed, so waking up alone cannot rerun that step.
+
 ## Trigger a step with a network
 
 Suppose an input carries the transition itself. A step takes one argument,
@@ -314,20 +371,15 @@ a snapshot of the previous state, and returns the next state. For instance,
 a number. You can [try them in the terminal](reference/inspection.md#pass-a-transition-as-a-message)
 without the research dependencies.
 
-To try actual deliveries, run [the research example](../examples/reference/triggered-steps.clj)
-from the public checkout with Java 21 and Clojure CLI.
-
-```bash
-cd examples/hypotheses
-clojure -Srepro -M ../reference/triggered-steps.clj
-```
-
-The first row shows the state after each delivery, starting with 1.
-The second shows the revision on the output TTMS cell.
+The [same driver](#turn-a-ttms-reading-into-a-state-update) also runs
+[ttms-commands.lain](../examples/guide/ttms-commands.lain). The file imports
+the two networks and wires `(ttms:scan incoming ttms:apply-step counter)`.
+The library defines `ttms:apply-step` in Lain. It receives the previous
+state and an incoming network, then calls the network with that state.
 
 ```text
-[1 2 4 4 5 5 6]
-[0 1 2 2 3 3 4]
+commands [1 2 4 4 5 5 6]
+revisions [0 1 2 2 3 3 4]
 ```
 
 | Received revision | Network | State | Reason |
@@ -339,12 +391,11 @@ The second shows the revision on the output TTMS cell.
 | 1 | `advance` | 5 | Replay of an older publication. |
 | 4 | `advance` | 6 | Same callable, new publication. |
 
-The host publishes a callable into a TTMS cell. When that cell's strongest
-information changes, the host applies the callable once in a temporary
-network and publishes the answer on a separate state cell. The state cell
-has its own source and revision. Its support does not record the full
-history of steps. The example checks the values, revisions and unchanged
-set of permanent network node IDs.
+The host supplies the external messages. The scan propagator applies each
+accepted transition in a temporary network and publishes the answer on
+the state cell. Its support records the state's current revision. It
+does not retain the full causal history of the steps. The example checks
+the values, revisions and unchanged set of permanent network node IDs.
 
 This prototype assumes one ordered source, one payload per revision and
 pure numeric transitions. A TTMS cell holds current information. It can
