@@ -59,18 +59,25 @@ def blocks(path):
         i += 1
 
 
+def classpath(runner):
+    if runner == "terminal":
+        return ["-Sdeps", RUNTIME, "-M"]
+    if runner == "amb":
+        return ["-M"]
+    return [RESEARCH.get(runner, f"-M:{runner}")]
+
+
 def check(task):
     project, runner, groups = task
-    cmd = CLOJURE.copy()
+    cmd = CLOJURE + classpath(runner)
     stdin = ""
     if runner == "terminal":
-        cmd += ["-Sdeps", RUNTIME, "-M", str(ROOT / "scripts/inspect-docs.clj")]
+        cmd.append(str(ROOT / "scripts/inspect-docs.clj"))
         stdin = json.dumps(groups, ensure_ascii=False)
     elif runner == "amb":
-        cmd += ["-M", "run.clj"]
+        cmd.append("run.clj")
     else:
         source = groups[0][1][0][1]
-        cmd.append(RESEARCH.get(runner, f"-M:{runner}"))
         if runner == "views":
             cmd.append(str(ROOT / "scripts/check-views.clj"))
         cmd.append(source)
@@ -117,6 +124,12 @@ def main(args, dest):
             Path(parts[0][1]).write_text(text)
             tasks.append((project, runner, [[runner, parts]]))
     tasks = [(project, "terminal", groups) for project, groups in terminals.items()] + tasks
+    # Two cold JVMs can race to clone the same Git dependency. Prepare each
+    # project and alias once before running their examples concurrently.
+    if args.jobs > 1 and len(tasks) > 1:
+        for project, runner in dict.fromkeys((p, r) for p, r, _ in tasks):
+            subprocess.run(CLOJURE + ["-P"] + classpath(runner), cwd=ROOT / project,
+                           check=True, timeout=360)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         failures = 0
         for passed, message in pool.map(check, tasks):
