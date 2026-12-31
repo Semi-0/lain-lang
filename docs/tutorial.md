@@ -1,5 +1,9 @@
 # Cells, constraints, and live sessions
 
+> **Research preview.** Expect bugs and inconsistencies in the language,
+> tooling and documentation. Interfaces may change between previews.
+> [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
+
 Use [the pinned source build](../examples/README.md#run-from-source) while
 the [installer](install.md) is pending. The terminal loads every library
 used here at startup. [Library setup](reference/libraries.md#load-a-library)

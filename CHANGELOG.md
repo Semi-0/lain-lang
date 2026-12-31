@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-alpha.1 (unreleased research preview)
+
+Expect bugs and inconsistencies. Please include a minimal example in reports.
 
 - Prepare the first integrated terminal preview for Linux x86_64 and ARM64.
 - Include the compiler, runtime, clock inputs, truth maintenance, inspection,
@@ -9,5 +11,8 @@
   print a message on each arrival.
 - Export topology as EDN for the standalone Lain Renderer.
 - Add a quickstart, a layered tutorial, and a Clojure extension template.
-- Document the experimental World API and the work needed to port it into the
-  preview runtime.
+- Enable the experimental World library in projects with `{:world true}`.
+- Include a separate [TTMS source project](examples/ttms/README.md) with
+  `ttms:init`, `ttms:scan`, numeric events and network-valued transitions.
+- Check documented programs in their declared runtime environments and
+  [inspect unresolved operators](docs/projects.md#find-a-missing-import).

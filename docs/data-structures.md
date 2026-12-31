@@ -215,12 +215,12 @@ its original epoch. [Bidirectional example](language-guide.md#propagate-truth-ma
 
 The research TTMS environment tracks the sources, timestamps and
 activity behind a value. The following [runnable host example](../examples/reference/ttms-input.clj)
-uses the same project dependencies as the open hypothesis solver.
-Run it from the public checkout.
+uses the [TTMS source project](../examples/ttms/README.md) included in the
+first preview. Run it from the public checkout.
 
 ```bash
-cd examples/hypotheses
-clojure -Srepro -M ../reference/ttms-input.clj
+cd examples/ttms
+clojure -Srepro -M:inputs
 ```
 
 The [Lain program](../examples/guide/ttms-input.lain) imports the research
@@ -312,7 +312,7 @@ Open [ttms-counter.lain](../examples/guide/ttms-counter.lain). The import
 belongs in the Lain program. The [library](../examples/guide/ttms.lain)
 loads [trusted Clojure primitives](../examples/reference/ttms-steps.clj)
 in the pinned research environment. The launcher supplies no extension
-bundle. Run from `examples/hypotheses` so the relative imports resolve.
+bundle. Run from `examples/ttms` so the relative imports resolve.
 
 <!-- lain: runner=ttms -->
 ```lain
@@ -348,8 +348,8 @@ from the public checkout. It sends readings 3, 3, 3, 3 and −2 at input
 revisions 1, 2, 2, 1 and 3. Each row begins with the initial state.
 
 ```bash
-cd examples/hypotheses
-clojure -Srepro -M ../reference/triggered-steps.clj
+cd examples/ttms
+clojure -Srepro -M:counter
 ```
 
 ```text

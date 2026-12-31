@@ -18,9 +18,9 @@ RUNTIME = """{:deps {io.github.Semi-0/lain-runtime-clojure
  {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
   :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}}"""
 CLOJURE = ["clojure", "-Srepro", "-J-Xmx2800m", "-J-XX:ActiveProcessorCount=2"]
-TTMS_DRIVERS = {"ttms": "triggered-steps.clj", "ttms-input": "ttms-input.clj"}
-PROJECTS = dict.fromkeys(("solve", "trace", *TTMS_DRIVERS), "examples/hypotheses")
-PROJECTS["amb"] = "examples/file-premises"
+RESEARCH = {"ttms": "-M:counter", "ttms-input": "-M:inputs", "views": "-M"}
+PROJECTS = {"solve": "examples/hypotheses", "trace": "examples/hypotheses",
+            "amb": "examples/file-premises", **dict.fromkeys(RESEARCH, "examples/ttms")}
 
 
 def blocks(path):
@@ -70,10 +70,10 @@ def check(task):
         cmd += ["-M", "run.clj"]
     else:
         source = groups[0][1][0][1]
-        if runner in TTMS_DRIVERS:
-            cmd += ["-M", "../reference/" + TTMS_DRIVERS[runner], source]
-        else:
-            cmd += [f"-M:{runner}", source]
+        cmd.append(RESEARCH.get(runner, f"-M:{runner}"))
+        if runner == "views":
+            cmd.append(str(ROOT / "scripts/check-views.clj"))
+        cmd.append(source)
     locations = ", ".join(where for _, parts in groups for where, _ in parts)
     result = subprocess.run(cmd, input=stdin, text=True, capture_output=True,
                             cwd=ROOT / project, timeout=360)

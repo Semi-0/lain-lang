@@ -2,6 +2,10 @@
 
 **An experimental programming language and a slightly excessive love letter.**
 
+> **Research preview.** Expect bugs and inconsistencies in the language,
+> tooling and documentation. Interfaces may change between previews.
+> [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
+
 What if programming was less about telling a computer what to do next, and
 more about describing a world in which computation continuously takes place?
 
@@ -166,6 +170,11 @@ lain --version
 
 [Run from the pinned source build](examples/README.md#run-from-source) while the installer release is pending.
 
+The first preview also includes a [TTMS source project](examples/ttms/README.md)
+for experiments with state updates. Run it from this checkout with Java 21
+and Clojure CLI. It has its own dependencies and runs separately from
+the terminal installer.
+
 ### 1. Print to the console
 
 In a terminal, run:
@@ -249,6 +258,7 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Language and runtime tutorial](docs/tutorial.md)
 - [How to write Lain](docs/language-guide.md)
 - [Run the examples](examples/README.md)
+- [Turn a reading into a state update](docs/data-structures.md#turn-a-ttms-reading-into-a-state-update) with the [TTMS companion](examples/ttms/README.md)
 - [Language, libraries, and host API reference](docs/reference/README.md)
 - [Load a library](docs/reference/libraries.md#load-a-library) or [find a missing import](docs/projects.md#find-a-missing-import)
 - [Inspection and project extensions](docs/projects.md)
@@ -259,9 +269,8 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 
 ## Project
 
-Lain is an independently maintained research preview for experimentation.
-Production use is outside the scope of this preview. Language and tooling
-interfaces can change between previews.
+Lain is independently maintained. This preview is intended for experiments
+and is unsuitable for production use.
 
 Lain draws on Alexey Radul and Gerald Jay Sussman's
 [*The Art of the Propagator*](https://dspace.mit.edu/entities/publication/295b4ade-7ab5-4787-b5d1-417905fe7ab0).

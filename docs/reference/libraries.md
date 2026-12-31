@@ -38,7 +38,7 @@ commands below from the public checkout unless a directory is specified.
 | `network:once`, `neighbors`, `node-info` | Use `lain run examples/guide/reflection/main.lain`. Copy the [manifest](../../examples/guide/reflection/lain.edn) and [extension](../../examples/guide/reflection/reflection.clj) together to reuse these operators. |
 | `hypo-net`, live `ddb:solve` | From `examples/hypotheses`, run `clojure -M:solve -`. For an exported goal and `ddb:tree`, use [the project REPL](../../examples/hypotheses/README.md#solve-it-in-the-repl). |
 | `amb`, `learn`, `backtrack` in the file selection example | From `examples/file-premises`, run [`clojure -M run.clj`](../../examples/file-premises/README.md). |
-| `ttms:init`, `ttms:scan`, `ttms:apply-step` | In a research program run from `examples/hypotheses`, use `(load-lain "../guide/ttms.lain")`. See [the counter example](../data-structures.md#turn-a-ttms-reading-into-a-state-update). |
+| `ttms:init`, `ttms:scan`, `ttms:apply-step` | In a research program run from `examples/ttms`, use `(load-lain "../guide/ttms.lain")`. See [the counter example](../data-structures.md#turn-a-ttms-reading-into-a-state-update). |
 | Your own Lain network | Call `(load-lain "examples/guide/import/math.lain")` for one file, or add `:sources` to [the project manifest](../projects.md#import-source-and-host-extensions). |
 | Your own Clojure primitive | Add a factory under `:extensions` in `lain.edn`. See [the independent project template](../../templates/session-extension/README.md). |
 
@@ -213,8 +213,8 @@ composition pattern appears in section 2.2.4 of SICP. [SICP HTML edition](https:
 
 | Operator | Result |
 | --- | --- |
-| `(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")` | Import the composition operators from a `.lain` file in the experimental compiler-2 session. Put this form before calls to those operators. [Import instructions](#import-the-composition-api) |
-| `(load-lain "../lain/examples/reference/compose-views.lain")` | Load a Lain program that uses the imported operators. The example publishes a selectable list and a linked detail view. |
+| `(load-primitive-environment "../reference/visualizer_primitives.clj")` | Import the composition operators from a `.lain` file in the experimental compiler-2 session. Put this form before calls to those operators. [Import instructions](#import-the-composition-api) |
+| `(load-lain "../reference/compose-views.lain")` | Load a Lain program that uses the imported operators. The example publishes a selectable list and a linked detail view. |
 | `(juxtapose view-a view-b …)` | Group two or more views in argument order. A group can be passed as a child of another group. |
 | `(transpose collection :list)` | Present a collection declaration as list rows, retaining each entry’s identity, value reference, and source links. `:list` is the supported target. |
 | `(selectable collection selection)` | Publish the collection with a selection control. When the browser selects a row, the host updates `selection`. |
@@ -228,14 +228,22 @@ In [the runnable example](../../examples/reference/compose-views.lain),
 `selectable` displays two rows. Clicking a row changes the shared `selection`
 cell, which updates the source values in the adjacent view.
 
+Run from `examples/ttms` in the public checkout to use the pinned research
+compiler. This example uses its experimental `:list` target. The terminal
+compiler has a different reader and library environment.
+
+<!-- lain: runner=views -->
 ```lain
+(load-primitive-environment "../reference/visualizer_primitives.clj")
+
 (define selection (let-cell [port] port))
 (define values (map (network [item] (tracked+ item 1)) (list 2 3)))
 (define rows (transpose values :list))
 (define list-view (selectable rows selection))
 (define sources (sources-of (focus rows selection)))
 (define detail-view (map (network [ref] (strongest-of ref)) sources))
-(xr:io (juxtapose list-view detail-view))
+(define dashboard (juxtapose list-view detail-view))
+(xr:io dashboard)
 ```
 
 #### Import the composition API
@@ -245,18 +253,14 @@ any calls to `juxtapose`, `transpose`, or the selection operators. The
 provided adapter exports the operators from the experimental visualizer.
 [Visualizer import adapter](../../examples/reference/visualizer_primitives.clj)
 
-```lain
-(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")
-```
+From `examples/ttms`, load the adapter and the file into one research
+session. Only load trusted modules. The headless check verifies the
+two-child view declaration. Browser interaction needs the demo host below.
 
-Start the session from the `datalog-research` checkout. Adjust `../lain`
-to your public Lain checkout. `load-primitive-environment` executes a trusted
-Clojure module. Use `load-lain` to load a Lain file that calls the operators
-after the import. For example, add this as the next form to run the example.
-[Pinned compiler-2 checkout](https://github.com/Semi-0/datalog-research/tree/60626932e98ebe4f2169de23ce054440c4c52ef1)
-
+<!-- lain: runner=views -->
 ```lain
-(load-lain "../lain/examples/reference/compose-views.lain")
+(load-primitive-environment "../reference/visualizer_primitives.clj")
+(load-lain "../reference/compose-views.lain")
 ```
 
 If you own the Clojure host, you can install the bundles when creating the
@@ -272,7 +276,7 @@ session instead. The demo runner uses these three bundles.
   {:extensions [views/ttms-extension ttms/session-extension primitives/ttms-extension]})
 ```
 
-To open the interactive example, use the demo runner, which installs the
+To open the interactive example, start in the [research checkout](https://github.com/Semi-0/datalog-research/tree/60626932e98ebe4f2169de23ce054440c4c52ef1). Use the demo runner, which installs the
 extensions and starts the browser host. Adjust `../lain` to your public Lain
 checkout.
 

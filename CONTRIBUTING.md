@@ -52,6 +52,7 @@ in the prose too.
 | `<!-- lain: runner=solve -->` | Use the live hypotheses project driver. Add `after=all.lain` for the final command of the enumeration example. |
 | `<!-- lain: runner=trace -->` | Run the finite World model with its trace driver. |
 | `<!-- lain: runner=ttms -->` or `<!-- lain: runner=ttms-input -->` | Check the TTMS counter or the two-input branching example with its research driver. |
+| `<!-- lain: runner=views -->` | Load the composition adapter and verify its two-view declaration in a headless research session. |
 | `<!-- lain: runner=amb -->` | Compare with the file-premise project's search expression and run its host. |
 
 The [runtime scanner](docs/reference/host.md#inspect-operator-bindings)

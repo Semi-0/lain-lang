@@ -1,4 +1,4 @@
-;; From examples/hypotheses run clojure -Srepro -M ../reference/triggered-steps.clj
+;; From examples/ttms run clojure -Srepro -M:counter
 (load-file "../reference/ttms-host.clj")
 
 (let [[n id] (load-example (or (first *command-line-args*) "../guide/ttms-counter.lain"))

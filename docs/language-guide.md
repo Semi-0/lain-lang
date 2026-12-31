@@ -1,5 +1,9 @@
 # How to write Lain
 
+> **Research preview.** Expect bugs and inconsistencies in the language,
+> tooling and documentation. Interfaces may change between previews.
+> [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
+
 > There is no past or future for Lain.
 >
 > Everything is a network. Everything is in the present.

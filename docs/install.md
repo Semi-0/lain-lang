@@ -40,3 +40,25 @@ executable link. Your project sources, `lain.edn`, and extension files stay in
 your project directory.
 
 Continue with [the first program](tutorial.md).
+
+## TTMS companion
+
+The separate [source project](../examples/ttms/README.md) runs with
+Java 21, Git and Clojure CLI. It includes the library, two drivers and
+examples of event-driven state updates. From a public checkout, enter
+`examples/ttms` and run `clojure -Srepro -M:counter` or `clojure -Srepro -M:inputs`.
+
+Once the preview is published, download `lain-ttms-v0.1.0-alpha.1.tar.gz`
+and its `.sha256` file from the same GitHub prerelease. Verify both
+filenames before running these commands from the download directory.
+
+```bash
+sha256sum -c lain-ttms-v0.1.0-alpha.1.tar.gz.sha256
+tar -xzf lain-ttms-v0.1.0-alpha.1.tar.gz
+cd lain-ttms-v0.1.0-alpha.1/examples/ttms
+clojure -Srepro -M:counter
+clojure -Srepro -M:inputs
+```
+
+The first invocation fetches dependencies. The terminal installer and
+`lain update` leave this directory alone.

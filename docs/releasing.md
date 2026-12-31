@@ -61,3 +61,19 @@ before announcing it.
 
 See the [audited bundle inventory](distribution-inventory.md) for the baseline
 artifact versions, source references, and license evidence.
+
+## Stage the TTMS companion
+
+From the public repository at the release commit, use Bash, GNU tar,
+Git, Java 21 and Clojure CLI. The script packages an explicit set of
+committed source files and runs both examples from an extracted copy.
+It writes the archive and checksum only after both exit successfully.
+
+```bash
+scripts/build-ttms-preview v0.1.0-alpha.1 dist
+```
+
+Include `lain-ttms-v0.1.0-alpha.1.tar.gz` and the matching `.sha256` file
+with the terminal archives at publication. This project has its own
+[dependency pin](../examples/ttms/deps.edn). Its source archive excludes
+the JVM, dependency caches, compiler and runtime implementations.

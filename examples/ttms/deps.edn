@@ -1,0 +1,5 @@
+{:deps {io.github.Semi-0/datalog-research
+        {:git/url "https://github.com/Semi-0/datalog-research.git"
+         :git/sha "d21a19ccb948d52f152d0e03c4404b4f4b6444a6"}}
+ :aliases {:counter {:main-opts ["../reference/triggered-steps.clj"]}
+           :inputs {:main-opts ["../reference/ttms-input.clj"]}}}
