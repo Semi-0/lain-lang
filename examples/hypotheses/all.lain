@@ -1,0 +1,25 @@
+(ddb:open f)
+
+(define result
+  (f 5))
+
+(<-> result 15)
+
+(define report
+  (ddb:solve-all result))
+
+(console:out (p:slot 'answers report))
+
+(define f
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define f
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+
+(define f
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(ddb:close result)

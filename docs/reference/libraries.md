@@ -272,11 +272,17 @@ uses `clojure -M:solve` from `examples/hypotheses`. In this project,
 `hypo-net` labels an alternative definition. Connect a named result to its
 observed value with `(<-> result 41)` and pass the cell to `(ddb:solve result)`.
 Declare constraints before solving. Other constraints remain active.
-The candidate definitions can [follow the solve](../../examples/hypotheses/README.md#give-lain-another-hypothesis).
-Each run considers the complete set of candidates in the source file.
-The solver derives exclusions from finite transitions and checks them at
-the last input needed to establish each exclusion. Its summary reports
-the chosen premises, child worlds, recoveries, pruning and strategy.
+
+| Form | Meaning in the hypotheses project |
+| --- | --- |
+| `(ddb:open a b c)` | Reserve three families of hypothetical definitions. New labels may arrive while the question is open. |
+| `(ddb:solve result)` | Find one witness at the named wired cell. In an open question, continue in the winning World. |
+| `(console:out result)` | Print the supported observation and premise labels after a witness succeeds. Use `(console:out a)` for the chosen callable. |
+| `(ddb:solve-all result)` | Collect independent answers. Wire `(p:slot 'answers report)` to the console to observe changes. |
+| `(ddb:close result)` | Seal all families for this question. Exhaustion now permits a final negative answer. |
+
+[Extend a running question](../../examples/hypotheses/README.md#give-lain-another-hypothesis) ·
+[Inspect a finite search](../../examples/hypotheses/README.md#compare-finite-searches)
 
 ### Inspect a full World trace
 

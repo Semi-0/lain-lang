@@ -47,16 +47,21 @@ cd lain/examples/hypotheses
 clojure -M:solve
 ```
 
-A `hypo-net` is a **hypothetical network**. Give each possibility a name
-so Lain can tell you which ones she chose.
+Build the chain, connect its output to the fact `41`, and attach the solver
+and the console. You can do all of that **before** defining `a`, `b`, or `c`.
+Each `hypo-net` is a **hypothetical network**, one possible definition.
 
 ```lain
+(ddb:open a b c)
+
 (define result
   (c (b (a 5))))
 
 (<-> result 41)
 
 (ddb:solve result)
+
+(console:out result)
 
 (define a
   ((hypo-net 'plus-one) [x]
@@ -81,21 +86,28 @@ so Lain can tell you which ones she chose.
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
+
+(ddb:close result)
 ```
 
-The first three forms give Lain the question before any of the hypotheses.
-They connect the networks, tell the result cell it must agree with `41`
-through `<->`, and ask Lain to solve at that cell.
-Look for `[[plus-ten triple minus-four]]` in the answer.
+Lain stops at the first combination that works. The console prints the
+value and the evidence that supports it.
 
 ```text
-5 ── plus-ten ──▶ 15 ── triple ──▶ 45 ── minus-four ──▶ 41
+41
+[[a plus-ten 1] [b triple 1] [c minus-four 1] [observation 41 1]]
+{:status :satisfied}
 ```
 
-Change just `41` to `44` in `upstream.lain` and run `clojure -M:solve`
-again. Which choice changes? Try `42` next. Can you
-[give her a new hypothesis](examples/hypotheses/README.md#give-lain-another-hypothesis)
-that makes it work?
+Read the second line from left to right. Lain chose `plus-ten` for `a`,
+`triple` for `b`, and `minus-four` for `c`. That takes 5 to 15 to 45 to
+**41**, which agrees with your observation. The final number in each
+entry is its logical timestamp.
+
+Try `(console:out b)` in place of `(console:out result)` to see which
+definition of `b` she chose. You can also [give her a new hypothesis
+in a running session](examples/hypotheses/README.md#give-lain-another-hypothesis)
+or [ask for every answer](examples/hypotheses/README.md#watch-the-answer-list-grow).
 
 ## The language at a glance
 

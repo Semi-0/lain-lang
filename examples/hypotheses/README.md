@@ -11,16 +11,95 @@ cd examples/hypotheses
 clojure -M:solve
 ```
 
-This runs [upstream.lain](upstream.lain). You can also give the command an
-explicit file, for example `clojure -M:solve upstream.lain`.
+This runs [upstream.lain](upstream.lain). The question comes first.
+`ddb:open` names the families whose definitions can arrive later. The
+observation on `result` is fixed. Which hypotheses explain it is still open.
 
 ```lain
+(ddb:open a b c)
+
 (define result
   (c (b (a 5))))
 
 (<-> result 41)
 
 (ddb:solve result)
+
+(console:out result)
+
+(define a
+  ((hypo-net 'plus-one) [x]
+    (+ x 1)))
+
+(define a
+  ((hypo-net 'plus-ten) [x]
+    (+ x 10)))
+
+(define b
+  ((hypo-net 'double) [x]
+    (* x 2)))
+
+(define b
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(define c
+  ((hypo-net 'minus-one) [x]
+    (- x 1)))
+
+(define c
+  ((hypo-net 'minus-four) [x]
+    (- x 4)))
+
+(ddb:close result)
+```
+
+The console waits until a choice of definitions actually yields 41.
+Here is the output from that cell.
+
+```text
+41
+[[a plus-ten 1] [b triple 1] [c minus-four 1] [observation 41 1]]
+{:status :satisfied}
+```
+
+Each entry contains a source, its value and a logical timestamp. The
+observation supports the result from the beginning. The other three
+sources appear together in the winning World. You can inspect just one
+closure by changing the listener to `(console:out b)` before the definitions.
+
+```text
+network
+[[b triple 1]]
+{:status :satisfied}
+```
+
+The solver returns the first successful World. A listener on `a`, `b`
+or `c` sees the actual callable in that World and its own premise. Failed
+branches never print their tentative choices.
+
+### Give Lain another hypothesis
+
+In the same directory, start the solver with standard input.
+
+```bash
+clojure -M:solve -
+```
+
+Paste the first block from [open.lain](open.lain) and keep the session
+open. This time the observation is **42**.
+
+```lain
+(ddb:open a b c)
+
+(define result
+  (c (b (a 5))))
+
+(<-> result 42)
+
+(ddb:solve result)
+
+(console:out result)
 
 (define a
   ((hypo-net 'plus-one) [x]
@@ -47,15 +126,89 @@ explicit file, for example `clojure -M:solve upstream.lain`.
     (- x 4)))
 ```
 
+Nothing fits yet. Give the same session one more possibility.
+
+```lain
+(define c
+  ((hypo-net 'minus-three) [x]
+    (- x 3)))
+```
+
+```text
+42
+[[a plus-ten 1] [b triple 1] [c minus-three 1] [observation 42 1]]
+{:status :satisfied}
+```
+
+The last hypothesis lets `c` turn 45 into 42. The first witness ends
+the stream. To run both blocks from a file, use `clojure -M:solve open.lain`.
+
+Alternatively, enter `(ddb:close result)` before adding the last
+hypothesis. This declares the current choices complete. Only then can
+Lain answer `:unsatisfiable`. Ending the input alone leaves the question open.
+
+### Watch the answer list grow
+
+Use `clojure -M:solve all.lain`, or start another `clojure -M:solve -`
+and enter [these forms](all.lain) one at a time.
+
+```lain
+(ddb:open f)
+
+(define result
+  (f 5))
+
+(<-> result 15)
+
+(define report
+  (ddb:solve-all result))
+
+(console:out (p:slot 'answers report))
+
+(define f
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define f
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+
+(define f
+  ((hypo-net 'triple) [x]
+    (* x 3)))
+
+(ddb:close result)
+```
+
+```text
+[]
+[[ten]]
+[[ten] [triple]]
+{:status :completed}
+```
+
+The first list is empty. Adding one to 5 still cannot reach 15, so
+the list stays quiet. Adding ten works. Tripling also works. The
+report collects both tuples without merging incompatible callables
+into one cell. Closing the domain ends enumeration.
+
+The driver adds each new definition through a session extension.
+The same solver, constraint and cell identities survive. Each proposal
+gets a fresh World snapshot and a fresh proof table. A failure under the
+old set of choices cannot exclude a newly proposed label. This still
+costs a new finite search per revision. Declare family names up front,
+use distinct premise names within each family, and keep arity fixed.
+Run only trusted code. [Experiment and tests](https://github.com/Semi-0/heuristic/blob/b4dcdd0c0aa12dd9325a5e52f77e3e66d91b8f3f/docs/2026-12-31-open-hypotheses.md)
+
+### Compare finite searches
+
+Run `clojure -M:solve finite.lain`. [The finite version](finite.lain)
+uses `(ddb:solve-all result)` with the full set of alternatives available
+at the start. Its counters cover a single search.
+
 ```text
 {:status :completed, :answers [[plus-ten triple minus-four]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
 ```
-
-Each `hypo-net` names one hypothetical implementation. The output of
-the third application is the `result` cell. `(<-> result 41)` supplies the
-observation. `(ddb:solve result)` asks which definitions support it.
-The observation alone cannot count as an answer. The chain has to
-produce the same value with the chosen premises as evidence.
 
 A structural fact records which value a candidate can produce from a
 particular input. For example, `plus-ten` takes 5 to 15. The solver
@@ -76,72 +229,17 @@ A pruned proposal can exclude several complete chains. If inference leaves
 an impossible combination, the World solver can still learn a nogood from
 the premises supporting the conflict.
 
-### Change the goal
-
-Change `41` in the wire to `44` and rerun `clojure -M:solve`.
-With 44, the first two definitions still work.
-
-```text
-{:status :completed, :answers [[plus-ten triple minus-one]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
-```
-
-With 42, neither initial choice can lead to the target. No child is needed.
-
-```text
-{:status :unsatisfiable, :answers [], :tells 0, :recoveries 0, :pruned 2, :strategy :upstream}
-```
-
-The [research launcher](https://github.com/Semi-0/datalog-research/blob/cf99130b0b7caa96e8fdc8a855604d8d56392e45/dev/skills/lain-performance-research/scripts/ddb-default.clj)
-recognizes bounded arithmetic chains and supported finite numerical
-questions. It leaves ordinary World search in place when it cannot derive
-useful exclusions. Check `:strategy` to see which path ran. This project
-uses a separate source build from the terminal preview.
-
-### Give Lain another hypothesis
-
-Keep the target at `42`. Leave the constraint and solver exactly where
-they are. Append this definition to `upstream.lain` and run
-`clojure -M:solve` again.
-
-```lain
-(define c
-  ((hypo-net 'minus-three) [x]
-    (- x 3)))
-```
-
-Now there is a path. Lain can reach 45 and subtract 3.
-
-```text
-{:status :completed, :answers [[plus-ten triple minus-three]], :tells 3, :recoveries 0, :pruned 4, :strategy :upstream}
-```
-
-Append one more definition and run the same command.
-
-```lain
-(define c
-  ((hypo-net 'plus-twelve) [x]
-    (+ x 12)))
-```
-
-This time she can also reach 30 and add 12. Both answers survive.
-
-```text
-{:status :completed, :answers [[plus-ten double plus-twelve] [plus-ten triple minus-three]], :tells 5, :recoveries 0, :pruned 7, :strategy :upstream}
-```
-
-An agent can keep the question fixed and propose a new definition after
-a failed search. Each run reads the complete file, reserves the finite
-set of names, wires the solver and then supplies the implementations.
-A new name needs a fresh run. The old conclusion that no answer exists
-applies only to the old set of choices. A previously sampled World keeps
-its original domain. [How we tested the boundary](https://github.com/Semi-0/heuristic/blob/330a0d4d8228c8f2644a50cb9934ca6738aef91a/docs/2026-12-31-ddb-cell.md#solver-before-hypotheses)
+The [research launcher](https://github.com/Semi-0/datalog-research/blob/24c53ad765aab3493eb633ef836cc474bb76def7/dev/skills/lain-performance-research/scripts/ddb-default.clj)
+derives exclusions for bounded arithmetic chains and supported finite
+numerical questions. It uses ordinary World search when it cannot
+derive useful exclusions. The finite report includes the strategy.
 
 ## Run the model
 
 For comparison, `:trace` uses the full World search on the model-file
 syntax below. This lets you inspect the failures that the upstream run
 avoided. The project REPL and the remaining examples use this comparison
-driver. Run `clojure -M:trace upstream.lain` to compare the same wired
+driver. Run `clojure -M:trace finite.lain` to compare the same wired
 question, or use `model.lain` below to explore the report and tree.
 
 From the public checkout, run the file with Java 21 and Clojure CLI.

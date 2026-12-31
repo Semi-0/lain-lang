@@ -1,10 +1,10 @@
 {:deps {io.github.Semi-0/heuristic
         {:git/url "https://github.com/Semi-0/heuristic.git"
-         :git/sha "330a0d4d8228c8f2644a50cb9934ca6738aef91a"
+         :git/sha "b4dcdd0c0aa12dd9325a5e52f77e3e66d91b8f3f"
          :deps/root "experiments/world-search"}
         io.github.Semi-0/datalog-research
         {:git/url "https://github.com/Semi-0/datalog-research.git"
-         :git/sha "cf99130b0b7caa96e8fdc8a855604d8d56392e45"}}
+         :git/sha "24c53ad765aab3493eb633ef836cc474bb76def7"}}
  :aliases {:solve {:main-opts ["solve.clj"]}
            :trace {:main-opts ["-m" "search.render"]}
            :repl {:extra-deps {io.github.Semi-0/lain-runtime-clojure

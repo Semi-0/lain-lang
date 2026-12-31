@@ -99,6 +99,11 @@ from `examples/hypotheses` with Java 21 and Clojure CLI. It reads
 [upstream.lain](../examples/hypotheses/upstream.lain). The project supplies
 the solver. A bare terminal session does not load it.
 
+Use `clojure -M:solve -` for [a live question](../examples/hypotheses/README.md#give-lain-another-hypothesis).
+Enter ordinary Lain forms starting with `(ddb:open a b c)`. The driver
+reads multiline forms from standard input. It exits on a first witness
+or an explicit close. Use `clojure -M:solve all.lain` for enumeration.
+
 For comparison, run `clojure -M:trace model.lain` in that directory for
 a full World trace, or `clojure -M:repl` to [inspect it interactively](../examples/hypotheses/README.md#solve-it-in-the-repl).
 The extension exports the

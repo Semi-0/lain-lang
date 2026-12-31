@@ -775,7 +775,9 @@ sample reads the resulting value from `west`.
 In [the canonical DDB example](../examples/hypotheses/README.md#upstream-structural-facts),
 each `hypo-net` supplies an alternative definition under a named premise.
 The wire `(<-> result 41)` constrains the chain. `(ddb:solve result)` asks
-which alternatives jointly support that observation. Run
+which alternatives jointly support that observation. The first match
+settles the question. Use [`ddb:solve-all`](../examples/hypotheses/README.md#watch-the-answer-list-grow)
+to collect multiple answers. Run
 `clojure -M:solve` in `examples/hypotheses` to try it.
 
 The upstream solver uses structural facts about possible inputs and outputs

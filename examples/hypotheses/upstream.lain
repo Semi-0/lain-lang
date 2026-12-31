@@ -1,9 +1,13 @@
+(ddb:open a b c)
+
 (define result
   (c (b (a 5))))
 
 (<-> result 41)
 
 (ddb:solve result)
+
+(console:out result)
 
 (define a
   ((hypo-net 'plus-one) [x]
@@ -28,3 +32,5 @@
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
+
+(ddb:close result)
