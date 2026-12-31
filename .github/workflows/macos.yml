@@ -39,5 +39,11 @@ jobs:
         run: |
           unset JAVA_HOME JAVA_TOOL_OPTIONS
           PATH=/usr/bin:/bin:/usr/sbin:/sbin scripts/check-upgrade "$STAGE/assets"
+      - name: Test all three suites against the installed Mac libraries
+        run: |
+          source scripts/preview.env
+          unset JAVA_HOME JAVA_TOOL_OPTIONS
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=$(mktemp -d) \
+            scripts/check-installed "$STAGE/assets" "$STAGE/suites" "$VERSION"
       - name: Run every public Lain file with the installed command
         run: scripts/check-examples --assets "$STAGE/assets" --jobs 2

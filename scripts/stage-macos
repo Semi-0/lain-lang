@@ -38,3 +38,4 @@ build() (
 )
 build "$PREVIOUS" "$PREVIOUS_RUNTIME_SHA"
 build "$VERSION" "$RUNTIME_SHA"
+scripts/stage-suites "$work/$VERSION" "$work/suites"

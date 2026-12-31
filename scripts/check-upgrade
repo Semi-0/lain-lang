@@ -13,6 +13,20 @@ bash "$assets/$PREVIOUS/install.sh" "$PREVIOUS"
 test "$(lain --version)" = "$PREVIOUS"
 test "$(head -1 "$versions/$PREVIOUS/BUILD-INFO")" = "$PREVIOUS_RUNTIME_SHA"
 cp -R templates/session-extension "$home/project"
+# Supply a valid candidate with a deliberately incorrect digest. The updater
+# must reject it, retain the working version and release its installation lock.
+mkdir -p "$home/bad/$VERSION"
+for archive in "$assets/$VERSION"/lain-*.tar.gz; do
+  name=$(basename "$archive")
+  ln -s "$archive" "$home/bad/$VERSION/$name"
+  printf '%064d  %s\n' 0 "$name" >"$home/bad/$VERSION/$name.sha256"
+done
+if LAIN_RELEASE_BASE="file://$home/bad" lain update "$VERSION"; then
+  echo 'Accepted an archive with a bad checksum' >&2
+  exit 1
+fi
+test "$(lain version)" = "$PREVIOUS"
+test ! -e "$versions/$VERSION"
 (
   cd "$home/project"
   lain update "$VERSION"

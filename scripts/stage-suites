@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Copy test fixtures from the same revisions as the installed classpath.
+set -euo pipefail
+runtime=$1
+fixtures=$2
+mkdir "$fixtures"
+cp -R templates/session-extension "$fixtures/project"
+for component in infrastructure compiler runtime; do
+  repo=$runtime
+  if [[ $component != runtime ]]; then
+    # Both versions may have fetched this library. Use only the candidate pin.
+    pin=$(awk -v component="io.github.Semi-0/lain-$component" '
+      index($0, component) {found=1}
+      found && /:git\/sha/ {split($0, parts, "\""); print parts[2]; exit}
+    ' "$runtime/deps.edn")
+    [[ $pin =~ ^[0-9a-f]{40}$ ]]
+    repo="$HOME/.gitlibs/libs/io.github.Semi-0/lain-$component/$pin"
+    test -d "$repo/test"
+  fi
+  mkdir "$fixtures/$component"
+  if [[ $component == compiler ]]; then cp -R "$repo/examples" "$fixtures/compiler/"; fi
+  cp -R "$repo/test" "$fixtures/$component/"
+  if [[ $component != infrastructure ]]; then
+    cp -R "$repo/dev" "$fixtures/$component/"
+  fi
+done

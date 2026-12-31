@@ -2,8 +2,12 @@
 
 The research preview targets Linux x86_64 and ARM64 with Bash, `curl`, `tar`,
 GNU coreutils, and `flock`. The archive contains the terminal runtime, compiler,
-standard primitives, and a Java runtime. macOS, Windows, and other Linux
-architectures are outside the initial support matrix.
+standard primitives, and a Java runtime.
+
+**Apple silicon** has a [macOS installation test](releasing.md#apple-silicon)
+using temporary packages. The published alpha.2 installer and downloads
+support Linux only. Intel Macs, Windows, and other Linux architectures
+are outside this test matrix.
 
 On NixOS, enable `programs.nix-ld.enable = true;` for the bundled Java
 executable. The automated clean NixOS install test uses this setting.

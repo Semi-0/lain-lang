@@ -55,25 +55,4 @@ cp -R "$cli"/{libexec,deps.edn,tools.edn,example-deps.edn} "$work/cli/"
 sed 's/^install_dir=.*/install_dir="$LAIN_CLI"/' "$(command -v clojure)" > "$work/cli/clojure"
 chmod +x "$work/cli/clojure"
 
-# Supply only the pinned test runners, fixtures and dev helpers to the deployed VM.
-mkdir "$work/suites"
-cp -R templates/session-extension "$work/suites/project"
-for component in infrastructure compiler runtime; do
-  repo=$src/runtime
-  if [[ $component != runtime ]]; then
-    # Both versions may have fetched this library. Use only the candidate pin.
-    pin=$(awk -v component="io.github.Semi-0/lain-$component" '
-      index($0, component) {found=1}
-      found && /:git\/sha/ {split($0, parts, "\""); print parts[2]; exit}
-    ' "$src/runtime/deps.edn")
-    [[ $pin =~ ^[0-9a-f]{40}$ ]]
-    repo="$HOME/.gitlibs/libs/io.github.Semi-0/lain-$component/$pin"
-    test -d "$repo/test"
-  fi
-  mkdir "$work/suites/$component"
-  if [[ $component == compiler ]]; then cp -R "$repo/examples" "$work/suites/compiler/"; fi
-  cp -R "$repo/test" "$work/suites/$component/"
-  if [[ $component != infrastructure ]]; then
-    cp -R "$repo/dev" "$work/suites/$component/"
-  fi
-done
+scripts/stage-suites "$src/runtime" "$work/suites"

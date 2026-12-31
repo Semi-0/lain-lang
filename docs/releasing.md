@@ -58,6 +58,25 @@ scripts/verify-preview "$stage" install
 scripts/verify-preview "$stage" rebuild
 ```
 
+## Apple silicon
+
+[Test macOS installation](https://github.com/Semi-0/lain-lang/actions/workflows/macos.yml)
+runs on a native ARM64 Mac for pull requests, pushes to `main` and
+`ci/macos-*`, and manual runs. The runner checks its architecture before
+building. Both public preview tags predate Mac packages. To test an upgrade,
+[scripts/stage-macos](../scripts/stage-macos) checks out each pinned runtime
+and takes only `release/build.sh` and `release/install.sh` from
+`MACOS_PACKAGING_SHA`. The two builds keep their original compiler, runtime,
+dependencies and launcher. The Java bundle has its own pinned ARM64 checksum.
+
+The test installs with system tools in a temporary home. It rejects a bad
+checksum, upgrades a project with a Clojure extension, opens a fresh zsh
+login, checks the Java signature and architecture and runs the standalone
+World rewrite.
+The job also runs the three component suites and every public Lain file
+against fresh installations. It uses a local download directory and
+publishes no assets.
+
 ## Assemble and verify
 
 1. Select the runtime commit and record it with the compiler and infrastructure
