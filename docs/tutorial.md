@@ -4,8 +4,8 @@
 > tooling and documentation. Interfaces may change between previews.
 > [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
 
-Use [the pinned source build](../examples/README.md#run-from-source) while
-the [installer](install.md) is pending. The terminal loads every library
+[Install Lain](install.md) and run `lain help` in your shell. Start a live
+session with `lain`. The terminal loads every library
 used here at startup. [Library setup](reference/libraries.md#load-a-library)
 covers other projects. Each example is also a file in [`examples/`](../examples/).
 

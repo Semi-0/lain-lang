@@ -64,6 +64,8 @@ jobs:
           scripts/stage-preview "$STAGE"
           source scripts/preview.env
           echo "candidate=$(realpath "$STAGE/assets/$VERSION")" >> "$GITHUB_OUTPUT"
+      - name: Upgrade on Ubuntu and preserve a project with an extension
+        run: scripts/check-upgrade "$STAGE/assets"
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
       - name: Run all three suites and the project template against the installation
         run: |

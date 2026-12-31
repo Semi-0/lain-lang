@@ -35,7 +35,7 @@ for the Clojure programs in `examples/reference`.
 
 ## Run from source
 
-While the first installer release is pending, use Java and Clojure CLI to
+As an alternative to the [installer](../docs/install.md), use Java and Clojure CLI to
 run the examples against the pinned preview runtime. Paste this Bash
 function into your shell. It runs from your current directory, including
 the import examples that resolve relative paths there.
@@ -44,7 +44,7 @@ the import examples that resolve relative paths there.
 lain() {
     clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
       {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-       :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}}' \
+       :git/sha "990c8ca074c2bdd60316341ec9820c2b2da085af"}}}' \
         -M -m propagators.runtime.cli "$@"
 }
 ```

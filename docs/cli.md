@@ -1,16 +1,18 @@
 # Lain CLI
 
-Run `lain` from your terminal to open a live session. With the installer
-release still pending, define the source-build command in your shell first.
+Run `lain help` in your terminal to see all commands without loading a
+project. Run `lain` to open a live session, then enter `(session:help)`
+to see the available controls.
+
 [Run from the pinned source build](../examples/README.md#run-from-source) · [Install and update](install.md)
 
 | Command | What it opens |
 | --- | --- |
 | `lain` | An interactive session in the current directory. Paste Lain expressions and enter session commands at the same prompt. |
-| `lain repl FILE` | Load an entry file, then continue typing Lain forms and session commands. |
+| `lain repl [FILE]` | Optionally load an entry file, then continue typing Lain forms and session commands. |
 | `lain run FILE` | Load an entry file, then accept Lain forms and show their console effects. Use `repl` to also see each expression’s result. |
-| `lain --help` | Print the CLI usage. |
-| `lain --version` | Print the installed release version. A source build prints `dev`. |
+| `lain help`, `lain --help`, `lain -h` | Print commands, options and examples. |
+| `lain version`, `lain --version` | Print the installed release version. A source build prints `dev`. |
 | `lain update VERSION` | With the installed launcher, select a published release. |
 
 A bare session looks for `lain.edn` in the current directory. Opening a file

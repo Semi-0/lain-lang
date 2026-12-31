@@ -13,9 +13,12 @@ tests a Java extension, and runs the pinned runtime's build scripts. A
 NixOS guest with no system Java installs the earlier version and upgrades
 to the candidate. It checks project preservation, clock output, pause and
 resume, topology export, the REPL, and recovery from a corrupt update.
-Both version labels currently use the same runtime revision. This tests
-the update mechanism. Switch the older fixture to a published archive
-once one exists.
+The first preview uses a local `v0.1.0-alpha.0` fixture built from an
+earlier runtime commit. The Ubuntu test checks both revision IDs, the
+active launcher, the new help aliases and the original project files.
+It runs a project extension after the upgrade. The NixOS test also
+checks the new commands. For the next release, use the published preview
+as the older fixture.
 
 The full infrastructure, compiler and runtime suites run against a fresh
 installation. Each repository supplies its pinned test runner and fixtures.
@@ -40,6 +43,7 @@ The staging script builds the committed checkout at `HEAD`.
 ```bash
 stage="$(mktemp -d)/preview"
 scripts/stage-preview "$stage"
+scripts/check-upgrade "$stage/assets"
 scripts/verify-preview "$stage" suite  # requires KVM
 scripts/verify-preview "$stage" install
 scripts/verify-preview "$stage" rebuild
@@ -91,21 +95,20 @@ texts, notices, and corresponding source arrangements for the Maven dependencies
 in the archive, including transitive dependencies. Use the actual candidate
 asset for this review. A root MIT license describes the independent Lain code.
 
-## Move distribution to this repository
+## Publish an integrated release
 
 The runtime preview installer already defaults to this repository's release
-downloads. The public and runtime repositories currently have no published
-release assets. Keep the existing archive names and checksums so the installer
+downloads. Keep the existing archive names and checksums so the installer
 can resolve them. If a previously distributed installer points to a different
 host, keep its versioned assets available and give its users the new installer.
 `LAIN_RELEASE_BASE` can select an explicit mirror during staged tests or migration.
 
 After explicit approval, create the release under
-[Semi-0/lain](https://github.com/Semi-0/lain/releases) as a prerelease. Verify the
+[Semi-0/lain](https://github.com/Semi-0/lain/releases) at the verified commit. Verify the
 public installer and both download/checksum URLs from a clean environment
 before announcing it.
 
-See the [audited bundle inventory](distribution-inventory.md) for the baseline
+See the [audited bundle inventory](distribution-inventory.md) for the released
 artifact versions, source references, and license evidence.
 
 ## Stage the TTMS companion

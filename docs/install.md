@@ -9,14 +9,16 @@ On NixOS, enable `programs.nix-ld.enable = true;` for the bundled Java
 executable. The automated clean NixOS install test uses this setting.
 [Nix-ld setup](https://wiki.nixos.org/wiki/Nix-ld)
 
-After the first preview is published, download `install.sh` from the exact
-release you want. For the planned `v0.1.0-alpha.1` tag:
+Download the [installer](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh)
+from [v0.1.0-alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1). Run these commands in a new directory.
 
 ```bash
 curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh
-bash install.sh v0.1.0-alpha.1
+echo 'be9b89814e28b046da02308342ffa4a8681543ca2fc340963e9da90fee782cb8  install.sh' | sha256sum -c - &&
+  bash install.sh v0.1.0-alpha.1
 export PATH="$HOME/.local/bin:$PATH"
-lain --version
+lain version
+lain help
 ```
 
 The installer checks the archive against the published SHA-256 checksum before
@@ -27,8 +29,8 @@ above or a restart.
 
 ## Update
 
-Pass the tag of an available release to `lain update`, for example after
-`v0.1.0-alpha.1` is published:
+Pass a published tag to `lain update`. The following selects the first
+preview. If that version is already installed, Lain reuses it.
 
 ```bash
 lain update v0.1.0-alpha.1
@@ -48,8 +50,8 @@ Java 21, Git and Clojure CLI. It includes the library, two drivers and
 examples of event-driven state updates. From a public checkout, enter
 `examples/ttms` and run `clojure -Srepro -M:counter` or `clojure -Srepro -M:inputs`.
 
-Once the preview is published, download `lain-ttms-v0.1.0-alpha.1.tar.gz`
-and its `.sha256` file from the same GitHub prerelease. Verify both
+Download `lain-ttms-v0.1.0-alpha.1.tar.gz`
+and its `.sha256` file from the same GitHub release. Verify both
 filenames before running these commands from the download directory.
 
 ```bash

@@ -22,8 +22,8 @@ git clone --no-local --depth=1 . "$src/public"
 git -C "$src/public" remote remove origin
 test "$(git -C "$src/public" rev-parse HEAD)" = "$(git rev-parse HEAD)"
 git init -q "$src/runtime"
-git -C "$src/runtime" fetch --depth=1 https://github.com/Semi-0/lain-runtime-clojure.git "$RUNTIME_SHA"
-git -C "$src/runtime" checkout -q --detach "$RUNTIME_SHA"
+git -C "$src/runtime" fetch --depth=1 https://github.com/Semi-0/lain-runtime-clojure.git "$PREVIOUS_RUNTIME_SHA" "$RUNTIME_SHA"
+test "$PREVIOUS_RUNTIME_SHA" != "$RUNTIME_SHA"
 
 # Only the disposable HOME enters the Nix store. Never copy a developer's caches.
 export HOME="$work/home"
@@ -31,11 +31,13 @@ export JAVA_TOOL_OPTIONS="-Duser.home=$HOME -XX:ActiveProcessorCount=2 -XX:Tiere
 unset CLJ_CONFIG CLJ_CACHE XDG_CACHE_HOME GITLIBS
 mkdir "$HOME" "$work/assets"
 cd "$src/runtime"
+git checkout -q --detach "$PREVIOUS_RUNTIME_SHA"
+release/build.sh "$PREVIOUS" "$work/jre"
+mv "target/release/$PREVIOUS" "$work/assets/"
+git checkout -q --detach "$RUNTIME_SHA"
 release/check-java-extension.sh
-for version in "$PREVIOUS" "$VERSION"; do
-  release/build.sh "$version" "$work/jre"
-  mv "target/release/$version" "$work/assets/"
-done
+release/build.sh "$VERSION" "$work/jre"
+mv "target/release/$VERSION" "$work/assets/"
 cd "$src/public"
 scripts/build-ttms-preview "$VERSION" "$work/assets/$VERSION"
 (cd "$work/assets/$VERSION"; sha256sum -c ./*.sha256)

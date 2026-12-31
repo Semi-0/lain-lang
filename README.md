@@ -6,6 +6,8 @@
 > tooling and documentation. Interfaces may change between previews.
 > [Report a problem](https://github.com/Semi-0/lain/issues) with a small example and what you expected.
 
+[Install on Linux](#install) · [Download v0.1.0-alpha.1](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1) · [CLI guide](docs/cli.md)
+
 What if programming was less about telling a computer what to do next, and
 more about describing a world in which computation continuously takes place?
 
@@ -155,20 +157,20 @@ and drawing below. The solver above has its own project dependencies.
 
 ### Install
 
-The first research preview targets **Linux x86_64 and ARM64**. The first
-release is pending. Once `v0.1.0-alpha.1` appears on
-[GitHub Releases](https://github.com/Semi-0/lain/releases), install the compiler
-and runtime together. Use Bash, `curl`, `tar`, GNU coreutils, and `flock`.
-The archive includes Java.
+The [first research preview](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1) bundles the compiler, runtime and Java for **Linux x86_64 and ARM64**.
+Use Bash, `curl`, `tar`, GNU coreutils and `flock`. On NixOS,
+[enable nix-ld](docs/install.md) first.
 
 ```bash
 curl -fLO https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/install.sh
 bash install.sh v0.1.0-alpha.1
 export PATH="$HOME/.local/bin:$PATH"
-lain --version
+lain version
+lain help
 ```
 
-[Run from the pinned source build](examples/README.md#run-from-source) while the installer release is pending.
+Use `lain help` in your shell and `(session:help)` at the live prompt.
+[Install and update](docs/install.md) · [Run from source](examples/README.md#run-from-source)
 
 The first preview also includes a [TTMS source project](examples/ttms/README.md)
 for experiments with state updates. Run it from this checkout with Java 21

@@ -16,7 +16,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = """{:deps {io.github.Semi-0/lain-runtime-clojure
  {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-  :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}}"""
+  :git/sha "990c8ca074c2bdd60316341ec9820c2b2da085af"}}}"""
 CLOJURE = ["clojure", "-Srepro", "-J-Xmx2800m", "-J-XX:ActiveProcessorCount=2"]
 RESEARCH = {"ttms": "-M:counter", "ttms-input": "-M:inputs", "views": "-M"}
 PROJECTS = {"solve": "examples/hypotheses", "trace": "examples/hypotheses",

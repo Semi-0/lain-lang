@@ -1,23 +1,29 @@
-# Audited preview bundle
+# Lain v0.1.0-alpha.1 distribution
 
-This inventory describes the current core candidate from
-[runtime build 52619812244](https://github.com/Semi-0/lain-runtime-clojure/actions/runs/52619812244).
-Both architectures passed fresh install, upgrade, project preservation, graph
-export, and corrupt-update tests in clean NixOS guests. Both archives passed
-checksum verification and contain the same installer as the separately staged
-`install.sh`. The two core archives exclude the optional renderer.
+[First research preview](https://github.com/Semi-0/lain/releases/tag/v0.1.0-alpha.1) · [SHA256SUMS](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/SHA256SUMS) · [Third-party notices](https://github.com/Semi-0/lain/releases/download/v0.1.0-alpha.1/THIRD_PARTY_NOTICES.md)
 
-| Candidate archive | SHA-256 |
+[Release build 52980313602](https://github.com/Semi-0/lain/actions/runs/52980313602)
+tested the [tagged source](https://github.com/Semi-0/lain/tree/v0.1.0-alpha.1).
+On Linux x86_64 and ARM64, 601 tests and 2,232 assertions passed against
+the installed libraries. The workflow upgraded from an earlier runtime
+revision on Ubuntu and NixOS and verified the TTMS source archive by
+rebuilding it. Both terminal archives include the same installer and
+exclude the optional renderer.
+
+| Download | SHA-256 |
 | --- | --- |
-| `lain-v0.1.0-alpha.1-linux-x86_64.tar.gz` | `6a6da85198bb9a88f7c2b9778348ecbd6eaa49a2c2106654d7af1383203a42bb` |
-| `lain-v0.1.0-alpha.1-linux-aarch64.tar.gz` | `fc1e0b1272fde79c7181974f6aa3282aefcfce4f71b6284d04118069b06bb7f9` |
 | `install.sh` | `be9b89814e28b046da02308342ffa4a8681543ca2fc340963e9da90fee782cb8` |
+| `OpenJDK17U-jdk-sources_17.0.21.1_2.tar.gz` | `8f1f079f28e006318c4f79f0736dbc1300cb4a07f8b7e3ff4d8efc3ef914ea73` |
+| `lain-ttms-v0.1.0-alpha.1.tar.gz` | `b43a30b7b06e4e94f86d12e306ef668e6bd611c7638fc0ee5718827769d8cdf3` |
+| `lain-v0.1.0-alpha.1-linux-aarch64.tar.gz` | `3e1229b172b7d73d40d61487ec7cee18133315b66039c1ddc1dcae149544efba` |
+| `lain-v0.1.0-alpha.1-linux-x86_64.tar.gz` | `5a65cc15de8861e6e3cb59bedc436a5ce5555fe4c448a1ef22d66a2b86d15274` |
+| `THIRD_PARTY_NOTICES.md` | `b5f29ea791349ac62cf934f081e7f63f1c5bbf0af960ddfb49171185aab9ecee` |
 
 | Component | Version | Source |
 | --- | --- | --- |
-| Lain runtime | `fbf92074ac4bf4cde4dff09c5bae51d247621b35` | [Runtime source](https://github.com/Semi-0/lain-runtime-clojure/commit/fbf92074ac4bf4cde4dff09c5bae51d247621b35) |
-| Lain compiler | `b35a522fcc900395961d7cd3a928b4c1f081eaf5` | [Compiler source](https://github.com/Semi-0/lain-compiler/commit/b35a522fcc900395961d7cd3a928b4c1f081eaf5) |
-| Lain infrastructure | `acd9720bcf8b7a9a8fd6824027c8b98299b1e070` | [Infrastructure source](https://github.com/Semi-0/lain-infrastructure/commit/acd9720bcf8b7a9a8fd6824027c8b98299b1e070) |
+| Lain runtime | `990c8ca074c2bdd60316341ec9820c2b2da085af` | [Runtime source](https://github.com/Semi-0/lain-runtime-clojure/commit/990c8ca074c2bdd60316341ec9820c2b2da085af) |
+| Lain compiler | `9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3` | [Compiler source](https://github.com/Semi-0/lain-compiler/commit/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3) |
+| Lain infrastructure | `a560530545393aa41887a07f5c3da8e3fa48bdd1` | [Infrastructure source](https://github.com/Semi-0/lain-infrastructure/commit/a560530545393aa41887a07f5c3da8e3fa48bdd1) |
 | Temurin JRE | `17.0.21.1+2` | [Corresponding upstream source](https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk-sources_17.0.21.1_2.tar.gz) and [build scripts](https://github.com/adoptium/temurin-build/commit/8d9fd6fa96e5066571a13823b07c2934e5958d8b) |
 
 The two JRE trees match the signed upstream packages, including the
