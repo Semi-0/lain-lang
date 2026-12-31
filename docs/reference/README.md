@@ -12,10 +12,13 @@ and Clojure host examples use the same [pinned preview source build](../../examp
 | Live tracer, visualizer, and web renderer | Headless runtime and standalone Observatory | [Live dashboard](live-dashboard.md) |
 | Neighbor and node snapshots | Opt-in project extension | [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) |
 | Session, compiler, infrastructure, extensions, and Worlds | Clojure embedding or project extensions | [Host packages](host.md) |
+| Upstream structural fact-based DDB | `clojure -M:solve` in the hypotheses project | [Choice and search](libraries.md#dependency-directed-backtracking) |
 | World and situation-calculus library | Clojure hosts and opt-in Lain projects | [World API](../world-api.md) |
 | Graph renderer and editor | Separate executables or projects | [Renderer and editor](inspection.md#load-a-visualization-helper) |
 
-Files ending in `.lain` contain Lain source. Run them with `lain run FILE`
+Files ending in `.lain` contain Lain source. Research projects such as
+[upstream DDB](../../examples/hypotheses/README.md#upstream-structural-facts)
+supply their own launchers. For terminal examples, run `lain run FILE`
 from this repository's root. The command keeps a terminal session open until
 `(session:quit)` or end of input. The reference's `.clj` files use the runtime and
 compiler from a pinned Clojure checkout. See the [host setup](host.md#run-the-host-examples).

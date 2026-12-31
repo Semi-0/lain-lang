@@ -10,7 +10,7 @@ artists, and curious experimenters are welcome to contribute ideas,
 counterexamples, prototypes, and experiments. Disagreement with the proposed
 directions is equally welcome.
 
-The progress notes summarize evidence available on 30 December 2026.
+The progress notes summarize evidence available through 31 December 2026.
 They distinguish preview features from research prototypes. A successful
 fixture narrows a question and identifies what to test next.
 
@@ -44,6 +44,43 @@ boundary. [Concurrent propagation experiment](https://github.com/Semi-0/datalog-
 then verify determinism and ownership under richer workloads. Ordering,
 cancellation, and resource ownership for concurrent effects still need
 their own guarantees.
+
+### Can wiring a network cost as little as recording its facts?
+
+For `(+ a a)`, a single row could record the operator, two ordered
+occurrences of the same input and the output. Could the runtime use
+that row directly to propagate information, answer a reflective query
+and draw the graph? Which additional data needs to exist before the first
+activation?
+
+- **Cells.** Can we separate topology from evolving cell contents,
+  strongest values and their supporting premises? Can a child world share
+  unchanged state while preserving independent writes and snapshots?
+- **Operators.** When can many instances share one implementation? How
+  should a row refer to a captured environment or a late-bound operator
+  cell so a child sees a replacement immediately?
+- **Connections.** Can dense local indices coexist with globally meaningful
+  identities? How can compact adjacency tables preserve repeated arguments,
+  multiple outputs, reverse writes and newly installed connections?
+- **Reflection.** Which descriptions can stay as facts until first use?
+  Can a program inspect or change a dormant connection without forcing
+  unrelated evaluation? What must a tracer or a Datalog query see?
+- **Implementation.** How far can Clojure get with private construction
+  buffers, packed arrays and immutable publication? Would a lower-level
+  implementation improve on the same representation and algorithm?
+
+**Progress.** On one four-choice question, packing already constructed
+plans saved about 1.5% of retained plan memory. Reusing the prepared plans
+on the identical root reduced cumulative allocation from roughly 109 MB
+to 29 MB. A shortcut that read activations directly from the packed graph
+could still run a parent's implementation after a child replaced it.
+[Topology measurements and counterexample](https://github.com/Semi-0/datalog-research/blob/77cf28d4210ddd09956b40ab54dd7b917c2e92f0/propagators/doc/2026-12-31-ddb-topology.md)
+
+**Open.** Compare direct construction of executable rows with ordinary
+network construction for a literal, repeated input, closure and search.
+Measure build cost, activation cost, retained memory and allocation
+separately. Check observable behavior after a late binding, a reverse
+write and a change confined to one child world.
 
 ### Transparent network hibernation and memory reclamation
 
@@ -194,6 +231,26 @@ speculation can safely interact with effects and live revision. The
 scripted score verifies branch acceptance and recovery semantics.
 General self-modification with independently verified improvement
 remains open.
+
+### When can workers share a learned contradiction?
+
+The [upstream structural DDB example](../examples/hypotheses/README.md#upstream-structural-facts)
+places exclusions at the inputs that can use them. Suppose two workers
+search different values of `a`. If a failure depends only on `b` and `c`,
+can the second worker avoid discovering it again? If the first worker
+merely ran out of values for `a`, the other worker may still have an answer.
+
+**Progress.** In a two-process experiment on one host, propagators
+exchanged learned facts between staggered searches. On one unsatisfiable
+question this reduced child worlds from eight to four. A control that
+depended on the partitioned input kept all nine valid answers. The
+single-worker structural solver remained cheaper on these small questions.
+[Peer learning experiment](https://github.com/Semi-0/datalog-research/blob/77cf28d4210ddd09956b40ab54dd7b917c2e92f0/propagators/doc/2026-12-31-ddb-peer-learning.md)
+
+**Open.** Can a running search incorporate a proof from a peer without
+restarting? What evidence establishes coverage of a complete domain?
+How should the network handle delayed facts, retracted premises and
+missing workers before concluding that an answer is impossible?
 
 ### AI-guided dependency-directed backtracking
 

@@ -94,8 +94,14 @@ For the whole program's current semantic graph, enter `(session:topology)`.
 
 ## Search over competing definitions
 
-The [hypothetical-network project](../examples/hypotheses/README.md) opens the
-same terminal with a project-local situation solver. The extension exports the
+For the canonical upstream structural DDB example, run `clojure -M:solve`
+from `examples/hypotheses` with Java 21 and Clojure CLI. It reads
+[upstream.lain](../examples/hypotheses/upstream.lain). The project supplies
+the solver. A bare terminal session does not load it.
+
+For comparison, run `clojure -M:trace model.lain` in that directory for
+a full World trace, or `clojure -M:repl` to [inspect it interactively](../examples/hypotheses/README.md#solve-it-in-the-repl).
+The extension exports the
 Boolean cell named `goal` from the project's model. Enter `(ddb:solve goal)`
 to get a Lain struct. With the result bound to `report`, enter
 `(|> (ddb:tree report) console:out)` to draw the decision tree.

@@ -29,6 +29,79 @@ might become when we begin with a different set of computational assumptions.
 
 ## Quickstart
 
+### Which program makes 41?
+
+Start with 5. Pass it through three networks. Each has two possible
+definitions. Which three should Lain use to get 41?
+
+Run the [example](examples/hypotheses/upstream.lain) with Git, Java 21
+and the Clojure CLI. The first run downloads the pinned research tools.
+You can try it before the installer is released.
+
+```bash
+git clone https://github.com/Semi-0/lain.git
+cd lain/examples/hypotheses
+clojure -M:solve
+```
+
+Here is the whole question. Each `hypo-net` gives a possible definition
+a name. The last line says what the composition must do.
+
+```lain
+(ddb:solve
+  '[(define a
+      ((hypo-net 'plus-one) [x]
+        (+ x 1)))
+
+    (define a
+      ((hypo-net 'plus-ten) [x]
+        (+ x 10)))
+
+    (define b
+      ((hypo-net 'double) [x]
+        (* x 2)))
+
+    (define b
+      ((hypo-net 'triple) [x]
+        (* x 3)))
+
+    (define c
+      ((hypo-net 'minus-one) [x]
+        (- x 1)))
+
+    (define c
+      ((hypo-net 'minus-four) [x]
+        (- x 4)))
+
+    (require (= (c (b (a 5))) 41))])
+```
+
+```text
+{:status :completed, :answers [[plus-ten triple minus-four]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
+```
+
+Follow the answer from left to right. Add 10 to get 15, triple it to get
+45, then subtract 4 to get **41**.
+
+How did Lain choose? To finish at 41, the last network needs either
+42 or 45 as its input. Only 45 can come from the first two networks.
+
+That's the idea behind **upstream structural fact-based DDB**, Lain's
+canonical approach to dependency-directed backtracking. The solver works
+backward from the goal and checks each choice at its input. Here it skips
+three alternatives and opens just three child worlds.
+
+Try changing `41` to `44` in `upstream.lain` and run `clojure -M:solve`
+again. Which definition changes? [Explore the search](examples/hypotheses/README.md#upstream-structural-facts)
+or [open a live session](#live-session).
+
+ofc, let’s all love lain
+
+## Live session
+
+Start in a fresh terminal outside the hypotheses project for the greeting
+and drawing below. The solver above has its own project dependencies.
+
 ### Install
 
 The first research preview targets **Linux x86_64 and ARM64**. The first
@@ -135,19 +208,19 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 
 ## Dependency-directed backtracking
 
-Which three definitions make `(c (b (a 5)))` equal 41? Lain can give each
-definition a premise, try combinations in separate situations, and report
-which premises support a contradiction. The search found one answer.
-Add 10, multiply by 3, then subtract 4. Each red leaf below shows the value
-that failed the comparison with 41.
+Start with the [upstream solver](examples/hypotheses/README.md#upstream-structural-facts).
+For comparison, the [World trace](examples/hypotheses/README.md#run-the-model)
+visits all eight combinations for the same goal. Its seven red leaves
+show the failures the upstream example avoids.
 
-[![Complete DDB decision tree. Seven branches conflict and the plus-ten, triple, minus-four branch succeeds.](examples/hypotheses/search-tree.png)](examples/hypotheses/search-tree.png)
+[![Comparison trace with seven conflicts and one answer.](examples/hypotheses/search-tree.png)](examples/hypotheses/search-tree.png)
 
 | Try it | What the solver chooses |
 | --- | --- |
+| [Upstream structural DDB](examples/hypotheses/upstream.lain) | Which chain can reach 41 after the input choices have been narrowed. |
 | [Choose locally and connect outputs](examples/hypotheses/README.md#choose-locally-and-connect-outputs) | Which implementation agrees with both fixed observations through `<->`. |
 | [One choice shared by two calls](examples/hypotheses/README.md#share-a-choice-across-calls) | Which definition satisfies both calls to `transform`. |
-| [Chained hypothetical networks](examples/hypotheses/README.md#run-the-model) | One definition at each of three stages. |
+| [Full World trace for comparison](examples/hypotheses/README.md#run-the-model) | One definition at each of three stages. |
 | [A definition and an input](examples/hypotheses/README.md#choose-a-definition-and-an-input) | Which function and which number together yield 15. |
 | [Reuse a learned nogood](examples/hypotheses/README.md#when-can-ddb-skip-a-branch) | Which function applies across two numeric batches, and when a failed premise can skip a later choice. |
 | [Pythagorean triples](examples/hypotheses/README.md#search-a-finite-domain) | Three integers whose squares satisfy a constraint. |
@@ -174,6 +247,7 @@ Open your issue or pull request in the repository that owns the area:
 | [lain-compiler](https://github.com/Semi-0/lain-compiler) | Language syntax, the reader and its diagnostics, and lowering programs to propagator networks. |
 | [lain-runtime-clojure](https://github.com/Semi-0/lain-runtime-clojure) | The terminal CLI, live sessions, built-in project operators, Clojure extensions, the World API, and release build and installer code. |
 | [lain-infrastructure](https://github.com/Semi-0/lain-infrastructure) | Cells, propagators, the network runner, and truth-maintenance primitives. |
+| [datalog-research](https://github.com/Semi-0/datalog-research) and [Heuristic](https://github.com/Semi-0/heuristic) | Structural inference, upstream choice, and the World search driver. |
 | [lain-editor](https://github.com/Semi-0/lain-editor) | The editor interface, interactive inspection, and editor integration. |
 | [lain-renderer](https://github.com/Semi-0/lain-renderer) | The optional terminal graph renderer. Its standalone source release is in preparation. |
 

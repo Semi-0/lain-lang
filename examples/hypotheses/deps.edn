@@ -5,5 +5,14 @@
         {:git/url "https://github.com/Semi-0/heuristic.git"
          :git/sha "2b4df2992a5312c1243decb63fb790d39a2ad7cd"
          :deps/root "experiments/world-search"}}
- :aliases {:solve {:main-opts ["-m" "search.render"]}
+ :aliases {:solve {:replace-deps
+                   {io.github.Semi-0/heuristic
+                    {:git/url "https://github.com/Semi-0/heuristic.git"
+                     :git/sha "5231c0357620e9e2ec4f70316664dc9a99bea56f"
+                     :deps/root "experiments/world-search"}
+                    io.github.Semi-0/datalog-research
+                    {:git/url "https://github.com/Semi-0/datalog-research.git"
+                     :git/sha "77cf28d4210ddd09956b40ab54dd7b917c2e92f0"}}
+                   :main-opts ["solve.clj"]}
+           :trace {:main-opts ["-m" "search.render"]}
            :repl {:main-opts ["-m" "propagators.runtime.cli"]}}}

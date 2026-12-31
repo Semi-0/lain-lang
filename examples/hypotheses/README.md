@@ -1,11 +1,99 @@
 # Which definitions make 41?
 
-Start at 5. Choose one definition for each of three networks, `a`, `b` and
-`c`, so that `(c (b (a 5)))` equals 41. The example uses a Boolean goal
-cell, a TTMS-supported closure for each choice, and Heuristic’s situation-based
-dependency-directed backtracking solver.
+## Upstream structural facts
+
+The canonical DDB example uses **upstream structural fact-based search**.
+From the public checkout, use Java 21 and the Clojure CLI. The project
+[pins both the solver and World driver](deps.edn).
+
+```bash
+cd examples/hypotheses
+clojure -M:solve
+```
+
+This runs [upstream.lain](upstream.lain). You can also give the command an
+explicit file, for example `clojure -M:solve upstream.lain`.
+
+```lain
+(ddb:solve
+  '[(define a
+      ((hypo-net 'plus-one) [x]
+        (+ x 1)))
+
+    (define a
+      ((hypo-net 'plus-ten) [x]
+        (+ x 10)))
+
+    (define b
+      ((hypo-net 'double) [x]
+        (* x 2)))
+
+    (define b
+      ((hypo-net 'triple) [x]
+        (* x 3)))
+
+    (define c
+      ((hypo-net 'minus-one) [x]
+        (- x 1)))
+
+    (define c
+      ((hypo-net 'minus-four) [x]
+        (- x 4)))
+
+    (require (= (c (b (a 5))) 41))])
+```
+
+```text
+{:status :completed, :answers [[plus-ten triple minus-four]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
+```
+
+The quote groups the definitions and the requirement into one search
+question. Each premise names one implementation. The repeated definitions
+give Lain alternatives at the same input. A structural fact records which
+value a candidate can produce from a particular input.
+
+For example, the last stage can reach 41 from 42 or 45. The first two
+stages together can produce 12, 18, 30 or 45. Only 45 works, so the
+solver can discard `minus-one` before trying that definition in a world.
+Working back through the remaining stages leaves one path.
+
+```text
+5 ── plus-ten ──▶ 15 ── triple ──▶ 45 ── minus-four ──▶ 41
+```
+
+The report counts three child worlds in `:tells`, three rejected proposals
+in `:pruned` and no observed failures requiring repair in `:recoveries`.
+A pruned proposal can exclude several complete chains. If inference leaves
+an impossible combination, the World solver can still learn a nogood from
+the premises supporting the conflict.
+
+### Change the goal
+
+Edit just the final constant in `upstream.lain` and rerun `clojure -M:solve`.
+With 44, the first two definitions still work.
+
+```text
+{:status :completed, :answers [[plus-ten triple minus-one]], :tells 3, :recoveries 0, :pruned 3, :strategy :upstream}
+```
+
+With 42, neither initial choice can lead to the target. No child is needed.
+
+```text
+{:status :unsatisfiable, :answers [], :tells 0, :recoveries 0, :pruned 2, :strategy :upstream}
+```
+
+The [research launcher](https://github.com/Semi-0/datalog-research/blob/77cf28d4210ddd09956b40ab54dd7b917c2e92f0/dev/skills/lain-performance-research/scripts/ddb-default.clj)
+recognizes bounded arithmetic chains and supported finite numerical
+questions. It leaves ordinary World search in place when it cannot derive
+useful exclusions. Check `:strategy` to see which path ran. This project
+uses a separate source build from the terminal preview.
 
 ## Run the model
+
+For comparison, `:trace` uses the full World search on the model-file
+syntax below. This lets you inspect the failures that the upstream run
+avoided. The project REPL and the remaining examples use this comparison
+driver. Keep `upstream.lain` for `:solve` and `model.lain` for `:trace`.
 
 From the public checkout, run the file with Java 21 and Clojure CLI.
 [model.lain](model.lain) defines the alternatives, solves the Boolean goal
@@ -13,7 +101,7 @@ with `(ddb:solve goal)`, and draws the decisions with `(ddb:tree report)`. The f
 
 ```bash
 cd examples/hypotheses
-clojure -M:solve model.lain
+clojure -M:trace model.lain
 ```
 
 ```text
@@ -159,7 +247,7 @@ Open [the standalone HTML tree](search-tree.html) locally, or regenerate it
 from the current model in this directory.
 
 ```bash
-clojure -M:solve model.lain search-tree.html
+clojure -M:trace model.lain search-tree.html
 ```
 
 ## Choose locally and connect outputs
@@ -185,7 +273,7 @@ Each call sees the same choice for `transform` in a given situation.
 From `examples/hypotheses`, run the file to generate its [decision tree](choose-tree.html).
 
 ```bash
-clojure -M:solve choose.lain choose-tree.html
+clojure -M:trace choose.lain choose-tree.html
 ```
 
 ```text
@@ -250,10 +338,10 @@ Try [choose-numbers.lain](choose-numbers.lain).
 Run these models from `examples/hypotheses` to see the decision trees.
 
 ```bash
-clojure -M:solve choose-numbers.lain choose-numbers-tree.html
-clojure -M:solve choose-chain.lain choose-chain-tree.html
-clojure -M:solve choose-backjump.lain choose-backjump-tree.html
-clojure -M:solve choose-reuse.lain choose-reuse-tree.html
+clojure -M:trace choose-numbers.lain choose-numbers-tree.html
+clojure -M:trace choose-chain.lain choose-chain-tree.html
+clojure -M:trace choose-backjump.lain choose-backjump-tree.html
+clojure -M:trace choose-reuse.lain choose-reuse-tree.html
 ```
 
 | Model | First answer | Child situations | What stopped the search |
@@ -307,7 +395,7 @@ Use either these forms or an explicit `ddb:solve` in a model file.
 From `examples/hypotheses`, run the file and save its [decision tree](shared-tree.html).
 
 ```bash
-clojure -M:solve shared.lain shared-tree.html
+clojure -M:trace shared.lain shared-tree.html
 ```
 
 ```text
@@ -372,7 +460,7 @@ chooses a definition of `shift` under a premise, then a numeric input.
 From `examples/hypotheses`, run the search and write its tree.
 
 ```bash
-clojure -M:solve mixed.lain mixed-tree.html
+clojure -M:trace mixed.lain mixed-tree.html
 ```
 
 ```text
@@ -434,7 +522,7 @@ first-answer
 ```
 
 ```bash
-clojure -M:solve bounded.lain
+clojure -M:trace bounded.lain
 ```
 
 ```text
@@ -485,7 +573,7 @@ integer choices. Each domain includes 1 through 5.
 ```
 
 ```bash
-clojure -M:solve pythagorean.lain pythagorean-tree.html
+clojure -M:trace pythagorean.lain pythagorean-tree.html
 ```
 
 ```text
@@ -510,7 +598,7 @@ share the same function choice. The first batch learns the bad premise.
 The second batch matches it before publishing the decision.
 
 ```bash
-clojure -M:solve reuse.lain
+clojure -M:trace reuse.lain
 ```
 
 ```text
@@ -575,7 +663,7 @@ paste the final expression from [main.lain](main.lain).
 <pending>
 ```
 
-## Benchmark
+## World trace benchmark
 
 Five measured runs after one warm-up per case, on Linux ARM64 with Java 21
 and two JVM processors. Each timing covers model declaration, attachment,

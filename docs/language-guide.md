@@ -630,12 +630,19 @@ sample reads the resulting value from `west`.
 
 ## Dependency-directed backtracking
 
-Dependency-directed backtracking (DDB) uses a failed result's support to decide
-which choices to revisit. A search can record a no-good for the combination of
-assumptions that caused a failure, withdraw one contributing choice, and try
-another at a fresh epoch. For example, if a failed target depends on choosing
-a route and a time window but has no dependency on vehicle color, revisiting
-the color would leave the failure in place.
+In [the canonical DDB example](../examples/hypotheses/README.md#upstream-structural-facts),
+each `hypo-net` supplies an alternative definition under a named premise.
+A requirement constrains the result of composing three of them. Run
+`clojure -M:solve` in `examples/hypotheses` to try it.
+
+The upstream solver uses structural facts about possible inputs and outputs
+to rule out choices before creating child worlds. When a contradiction
+still occurs, dependency-directed backtracking (DDB) identifies which
+choices supported the failure. A **nogood** records a combination that
+cannot work under the current evidence. If only a route and a time window
+caused the conflict, changing the vehicle color cannot repair it.
+
+### Compare premise retraction
 
 The terminal preview provides premise-supported propagation and retraction.
 Heuristic and the companion research experiments build choice, learning, and

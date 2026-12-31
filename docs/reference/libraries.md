@@ -267,7 +267,16 @@ provenance-aware search have a separate research environment.
 
 ## Dependency-directed backtracking
 
-The [hypothetical-network REPL project](../../examples/hypotheses/README.md)
+The [canonical upstream structural DDB example](../../examples/hypotheses/README.md#upstream-structural-facts)
+uses `clojure -M:solve` from `examples/hypotheses`. In its quoted question,
+`hypo-net` labels a candidate definition and `require` states the goal.
+The solver derives exclusions from finite transitions and checks them at
+the last input needed to establish each exclusion. Its summary reports
+the chosen premises, child worlds, recoveries, pruning and strategy.
+
+### Inspect a full World trace
+
+For comparison, the [hypothetical-network REPL project](../../examples/hypotheses/README.md)
 loads Heuristic’s situation-based solver. Its model file accepts ordinary
 top-level definitions, finite domains and `((hypo-net 'premise) [args] body)`
 alternatives. `(ddb:solve goal)` in the same file selects the Boolean
