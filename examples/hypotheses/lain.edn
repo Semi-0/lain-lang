@@ -1,5 +1,4 @@
-{:world true
- :sources ["api.lain"]
+{:sources ["api.lain"]
  :extensions [{:id :example/hypotheses
                :script "search.clj"
                :factory example.hypotheses/bundle}]}

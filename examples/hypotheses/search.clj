@@ -2,6 +2,7 @@
   (:require [clojure.java.io :as io]
             [clojure.string :as str]
             [propagators.compiler.compiler.basis :as basis]
+            [propagators.infra.cells.value :as value]
             [propagators.runtime.session.extension :as extension]
             [search.adapter :as search]
             [search.model :as model]
@@ -27,6 +28,11 @@
         s (if (seq budgets) ((.-with-branch-limit g) (first budgets)) (.-session g))]
     (select-keys (search/run s) [:status :tells :answers :conflicts :tree :nogoods])))
 
+(defn- first-answer [report]
+  (if-let [answer (first (:answers report))]
+    answer
+    value/nothing))
+
 (defn bundle []
   (let [library (search/prepare)
         load-goal (fn [file alias]
@@ -48,4 +54,6 @@
                  (load-goal "shared.lain" 'shared-goal)
                  ['ddb:draw-decisions (basis/primitive-operator tree/drawing)]
                  ['ddb:describe-conflicts (basis/primitive-operator explain)]
+                 ['ddb:report-field (basis/primitive-operator #(get %1 (keyword %2)))]
+                 ['ddb:report-first-answer (basis/primitive-operator first-answer)]
                  ['ddb:solve-model (basis/primitive-operator cached)]]})))

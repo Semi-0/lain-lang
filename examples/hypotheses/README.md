@@ -393,6 +393,9 @@ clojure -M:repl
 The project exports `goal` from [model.lain](model.lain). Paste these forms
 directly into the prompt.
 
+The project extension runs the solver in its own World. The surrounding REPL
+reads the search report through ordinary slots.
+
 <!-- lain: project=examples/hypotheses session=report -->
 ```lain
 (define report

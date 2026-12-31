@@ -3,17 +3,14 @@
     (define result
       (apply ddb:solve-model (cons goal-cell budget)))
 
-    (define answers
-      (data:get result 'answers))
-
     (struct
-      'status (data:get result 'status)
-      'tells (data:get result 'tells)
-      'answers answers
-      'answer (data:first (switch answers (not (data:empty? answers))))
-      'conflicts (data:get result 'conflicts)
-      'nogoods (data:get result 'nogoods)
-      'tree (data:get result 'tree))))
+      'status (ddb:report-field result 'status)
+      'tells (ddb:report-field result 'tells)
+      'answers (ddb:report-field result 'answers)
+      'answer (ddb:report-first-answer result)
+      'conflicts (ddb:report-field result 'conflicts)
+      'nogoods (ddb:report-field result 'nogoods)
+      'tree (ddb:report-field result 'tree))))
 
 (define ddb:explain
   (network [report]
