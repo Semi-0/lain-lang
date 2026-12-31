@@ -14,6 +14,32 @@ Run changed examples with the current compiler and runtime. For component
 changes, run that repository's test suite and mention the result in the pull
 request. The [release guide](docs/releasing.md) covers distribution changes.
 
+## Choose and reproduce scoped work
+
+Choose one capability in the [catalog](docs/capabilities.md), or a question in the
+[open problems](docs/open-problems.md). Record its owner, Lain or host surface,
+status, separate verification, relevant source/tests, limitations, and related
+research. For a host-level entry, record its [implementation path](docs/capabilities.md#source-builder-and-host-implementation).
+Name the Builder wiring, direct host code, or lower-level constructors involved.
+For mixed implementations, describe what each layer contributes.
+Keep questions separate from commitments. Small documentation examples and
+independent experiments are welcome alongside engineering work.
+
+Reproduce evidence at the matching pin. For a release, use the documented runtime,
+compiler, and infrastructure pins and run the example in its declared environment.
+Record the command, platform, and observed output. For a component, test the exact
+source commit with its pinned dependencies and report the focused command and
+result. Do not transfer a passing result from one pin or generation to another.
+Label checks run during an audit separately from previously recorded evidence.
+
+When adding, integrating, or superseding a capability, update its catalog entry.
+Use the catalog's status and verification vocabulary. Record incomplete
+coverage, inaccessible evidence, platform gaps, and the current implementation
+stage. Promote a status only when new verification supports it. Preserve commit
+links for historical and superseded designs instead of silently replacing their
+context. At each release, review pins, statuses, limitations, and remaining
+contribution opportunities, and link the new evidence.
+
 ## Check the Lain examples
 
 From the checkout root, use Python 3.9 or newer and Git to extract every

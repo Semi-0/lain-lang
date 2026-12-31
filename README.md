@@ -252,7 +252,8 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Choosing hypotheses and inspecting the search tree](examples/hypotheses/README.md)
 - [World API and situation calculus](docs/world-api.md)
 - [Architecture and research status](docs/architecture.md)
-- [Open problems and research questions](docs/open-problems.md)
+- [Living capability catalog](docs/capabilities.md)
+- [Research agenda and open problems](docs/open-problems.md), including [Computation as Data](docs/open-problems.md#computation-as-data)
 
 ## Project
 
