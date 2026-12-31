@@ -13,6 +13,7 @@ It prints `hello from the project`. Enter `(session:quit)` to exit.
 
 The entry program reads the project label and calls the custom primitive:
 
+<!-- lain: project=templates/session-extension -->
 ```lain
 (define greeting (project:greet project-label))
 

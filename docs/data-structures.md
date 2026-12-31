@@ -74,6 +74,7 @@ head and tail. `(car readings)` can produce a reading before
 Run `lain run examples/guide/struct-links.lain`. This example gives
 `west` two fields and gives `east` a different one.
 
+<!-- lain: session=fields -->
 ```lain
 (define west
   (struct
@@ -103,6 +104,7 @@ keeps its own station name. [Full terminal drawing](../examples/rendered.md#conn
 Now feed a new field in the same session and ask for the station on
 the sending side.
 
+<!-- lain: session=fields -->
 ```lain
 (-> 65 ((slot 'humidity) west))
 (|> east (slot 'humidity) console:out)
@@ -129,6 +131,7 @@ Run `lain run examples/worlds/data.lain`. Its [manifest](../examples/worlds/lain
 loads the World library. `reading-fact` is an ordinary Lain network
 that gives one kind of fact a consistent shape.
 
+<!-- lain: runner=entry project=examples/worlds -->
 ```lain
 (define reading-fact
   (network [station value]
@@ -266,6 +269,7 @@ research TTMS environment.
 
 In a fresh terminal session, enter these declarations.
 
+<!-- lain: session=guard -->
 ```lain
 (define enabled (let-cell [port] port))
 
@@ -279,6 +283,7 @@ In a fresh terminal session, enter these declarations.
 Now enter these forms in order. The first premise installs the arrow.
 The second premise makes the guard false **before** the source gets a value.
 
+<!-- lain: session=guard -->
 ```lain
 (premise-input true 'start 1 enabled)
 (premise-retract 'start 2 enabled)
@@ -300,3 +305,50 @@ of this network. Replacing the branch with
 `(cond [enabled (<-> source target) else false])` also left the reverse
 direction active in a separate run. Changing a selected value and
 removing a relationship are distinct operations.
+
+## Trigger a step with a network
+
+Suppose an input carries the transition itself. A step takes one argument,
+a snapshot of the previous state, and returns the next state. For instance,
+[these two Lain networks](../examples/guide/steps.lain) increment or double
+a number. You can [try them in the terminal](reference/inspection.md#pass-a-transition-as-a-message)
+without the research dependencies.
+
+To try actual deliveries, run [the research example](../examples/reference/triggered-steps.clj)
+from the public checkout with Java 21 and Clojure CLI.
+
+```bash
+cd examples/hypotheses
+clojure -Srepro -M ../reference/triggered-steps.clj
+```
+
+The first row shows the state after each delivery, starting with 1.
+The second shows the revision on the output TTMS cell.
+
+```text
+[1 2 4 4 5 5 6]
+[0 1 2 2 3 3 4]
+```
+
+| Received revision | Network | State | Reason |
+| --- | --- | ---: | --- |
+| 1 | `advance` | 2 | Apply to 1. |
+| 2 | `double-it` | 4 | Apply to 2. |
+| 2 | `double-it` | 4 | Retry of the same publication. |
+| 3 | `advance` | 5 | Apply to 4. |
+| 1 | `advance` | 5 | Replay of an older publication. |
+| 4 | `advance` | 6 | Same callable, new publication. |
+
+The host publishes a callable into a TTMS cell. When that cell's strongest
+information changes, the host applies the callable once in a temporary
+network and publishes the answer on a separate state cell. The state cell
+has its own source and revision. Its support does not record the full
+history of steps. The example checks the values, revisions and unchanged
+set of permanent network node IDs.
+
+This prototype assumes one ordered source, one payload per revision and
+pure numeric transitions. A TTMS cell holds current information. It can
+skip intermediate revisions if a sender gets ahead of the consumer. Use
+an ordered log or queue if every delivery must be processed. Retractions,
+reordering, concurrent writers and recovery after a crash need a policy of
+their own. There is no built-in terminal operator for this experiment.

@@ -20,6 +20,7 @@ candidate and three support entries. The small [runner](run.clj) prints their co
 [main.lain](main.lain) loads both files and [the goal](goal.lain) under
 separate names. It evaluates this [search expression](search.lain).
 
+<!-- lain: runner=amb -->
 ```lain
 (let-cell [repairs decision]
   (define choice

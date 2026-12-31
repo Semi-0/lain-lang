@@ -1,0 +1,7 @@
+(define advance
+  (network [previous]
+    (+ previous 1)))
+
+(define double-it
+  (network [previous]
+    (* 2 previous)))

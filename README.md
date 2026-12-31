@@ -53,6 +53,7 @@ From the nested calls, Lain knows it needs one choice each for `a`, `b`
 and `c`. Each `hypo-net` is a **hypothetical network**, one possible
 definition.
 
+<!-- lain: runner=solve -->
 ```lain
 (define result
   (c (b (a 5))))
@@ -175,6 +176,7 @@ lain
 
 Paste these forms at the `lain>` prompt:
 
+<!-- lain: session=greeting -->
 ```lain
 (define pulse (time:forever))
 
@@ -195,6 +197,7 @@ For a drawing, start `lain` with `lain-renderer` on `PATH`. After the
 greeting is running, paste this separately at the prompt:
 [Renderer setup](docs/reference/inspection.md#load-a-visualization-helper)
 
+<!-- lain: session=greeting -->
 ```lain
 (|> (tracer:high-level pulse)
     (visualize)
@@ -247,6 +250,7 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [How to write Lain](docs/language-guide.md)
 - [Run the examples](examples/README.md)
 - [Language, libraries, and host API reference](docs/reference/README.md)
+- [Load a library](docs/reference/libraries.md#load-a-library) or [find a missing import](docs/projects.md#find-a-missing-import)
 - [Inspection and project extensions](docs/projects.md)
 - [Choosing hypotheses and inspecting the search tree](examples/hypotheses/README.md)
 - [World API and situation calculus](docs/world-api.md)

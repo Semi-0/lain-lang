@@ -1,7 +1,9 @@
 # Cells, constraints, and live sessions
 
-Use the [installer](install.md) for your architecture. Each example below is
-also a file in [`examples/`](../examples/).
+Use [the pinned source build](../examples/README.md#run-from-source) while
+the [installer](install.md) is pending. The terminal loads every library
+used here at startup. [Library setup](reference/libraries.md#load-a-library)
+covers other projects. Each example is also a file in [`examples/`](../examples/).
 
 ## Cells and propagators
 

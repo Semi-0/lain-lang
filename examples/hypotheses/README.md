@@ -17,6 +17,7 @@ still open. The live driver reads the nested calls from the inside out.
 It reserves one choice cell each for `a`, `b` and `c`. Repeating a call
 to `a` in the same question uses the same choice.
 
+<!-- lain: runner=solve -->
 ```lain
 (define result
   (c (b (a 5))))
@@ -83,6 +84,7 @@ backwards, name the two intermediate cells and subscribe to all the
 values together. Run `clojure -M:solve chain.lain` or paste
 [the complete example](chain.lain) into `clojure -M:solve -`.
 
+<!-- lain: runner=solve -->
 ```lain
 (define after-a
   (a 5))
@@ -155,6 +157,7 @@ clojure -M:solve -
 Paste the first block from [open.lain](open.lain) and keep the session
 open. This time the observation is **42**.
 
+<!-- lain: runner=solve session=open -->
 ```lain
 (define result
   (c (b (a 5))))
@@ -192,6 +195,7 @@ open. This time the observation is **42**.
 
 Nothing fits yet. Give the same session one more possibility.
 
+<!-- lain: runner=solve session=open -->
 ```lain
 (define c
   ((hypo-net 'minus-three) [x]
@@ -212,6 +216,7 @@ the stream. To run both blocks from a file, use `clojure -M:solve open.lain`.
 Use `clojure -M:solve all.lain`, or start another `clojure -M:solve -`
 and enter [these forms](all.lain) one at a time.
 
+<!-- lain: runner=solve -->
 ```lain
 (define result
   (f 5))
@@ -271,6 +276,7 @@ the input `5` is fixed. The first argument to `apply-to` is a network
 whose definition is still open. Writing `(ddb:choice f)` tells the
 driver which argument can vary.
 
+<!-- lain: runner=solve -->
 ```lain
 (define apply-to
   (network [transform x]
@@ -387,6 +393,7 @@ clojure -M:repl
 The project exports `goal` from [model.lain](model.lain). Paste these forms
 directly into the prompt.
 
+<!-- lain: project=examples/hypotheses session=report -->
 ```lain
 (define report
   (ddb:solve goal))
@@ -426,6 +433,7 @@ supplies a callable under a different premise. The project extension installs
 the goal and its solver before feeding these callable implementations.
 The search runs against a settled research-runtime checkpoint.
 
+<!-- lain: runner=trace -->
 ```lain
 (define a
   ((hypo-net 'plus-one) [x]
@@ -482,12 +490,14 @@ set separately in its `'nogoods` slot.
 `ddb:tree` is a propagator from a report to printable text. In a terminal
 session that already has `report`, send that text to the console.
 
+<!-- lain: project=examples/hypotheses session=report -->
 ```lain
 (|> (ddb:tree report) console:out)
 ```
 
 To inspect the final learned exclusions as data, enter the following in the same REPL.
 
+<!-- lain: project=examples/hypotheses session=report -->
 ```lain
 (|> report (slot 'nogoods) console:out)
 ```
@@ -508,6 +518,7 @@ clojure -M:trace model.lain search-tree.html
 [choose.lain](choose.lain) asks which implementation fits two observations.
 Each call sees the same choice for `transform` in a given situation.
 
+<!-- lain: runner=trace -->
 ```lain
 (define transform
   ((hypo-net 'increment) [x]
@@ -551,6 +562,7 @@ an inverse still depends on the propagators inside the network.
 
 In a fresh `clojure -M:repl` session, inspect the search.
 
+<!-- lain: project=examples/hypotheses -->
 ```lain
 (define report
   (ddb:solve choice-goal))
@@ -578,6 +590,7 @@ omit explicit choosers. A successful exhaustive search returns `:completed`.
 
 Try [choose-numbers.lain](choose-numbers.lain).
 
+<!-- lain: runner=trace -->
 ```lain
 (domain x (list 1 2 3))
 (domain y (list 1 2 3))
@@ -621,6 +634,7 @@ Which single definition of `transform` sends 5 to 10 and 8 to 16?
 In [shared.lain](shared.lain), both applications read the same choice
 within each situation.
 
+<!-- lain: runner=trace -->
 ```lain
 (define transform
   ((hypo-net 'increment) [x]
@@ -665,6 +679,7 @@ two calls would need different definitions.
 
 Run `clojure -M:repl` in this directory to inspect the bundled model.
 
+<!-- lain: project=examples/hypotheses -->
 ```lain
 (define report
   (ddb:solve shared-goal))
@@ -693,6 +708,7 @@ transform=increment | (= b 16) => false with [9 16]
 The two choices can be different kinds of things. This [model](mixed.lain)
 chooses a definition of `shift` under a premise, then a numeric input.
 
+<!-- lain: runner=trace -->
 ```lain
 (define shift
   ((hypo-net 'one) [x]
@@ -744,6 +760,7 @@ appropriate. The `'tells` cell counts the child situations created.
 definition. The function comes from the object's `'run` field. The unused
 `'note` field can stay pending. Run it from this directory.
 
+<!-- lain: runner=trace -->
 ```lain
 (define shift
   ((hypo-net 'one) [x]
@@ -789,6 +806,7 @@ In a fresh project REPL, the following consumer can wait for a goal to be
 bound later. The final definition makes the console print
 `[plus-ten triple minus-four]`.
 
+<!-- lain: project=examples/hypotheses -->
 ```lain
 (define report
   (ddb:solve delayed 14))
@@ -813,6 +831,7 @@ names is declared before the search.
 The [Pythagorean model](pythagorean.lain) uses the same solver with three
 integer choices. Each domain includes 1 through 5.
 
+<!-- lain: runner=trace -->
 ```lain
 (domain a (range 1 5))
 (domain b (range 1 5))
@@ -869,8 +888,10 @@ Root situation
 
 The terminal tracer shows the dataflow from the exported goal through the
 report to the console. With the [renderer on PATH](../../docs/reference/inspection.md#load-a-visualization-helper),
-paste the final expression from [main.lain](main.lain).
+return to [the REPL session that defines `report`](#solve-it-in-the-repl)
+and paste the final expression from [main.lain](main.lain).
 
+<!-- lain: project=examples/hypotheses session=report -->
 ```lain
 (|> (tracer:high-level report)
     (visualize)

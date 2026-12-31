@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Extract fenced Lain examples, or evaluate them in their documented projects.
+
+Checking executes trusted source, project manifests, and host extensions.
+Use --extract for inspection without executing any of these.
+"""
+import argparse
+import concurrent.futures
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = """{:deps {io.github.Semi-0/lain-runtime-clojure
+ {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
+  :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}}"""
+CLOJURE = ["clojure", "-Srepro", "-J-Xmx2800m", "-J-XX:ActiveProcessorCount=2"]
+PROJECTS = {"solve": "examples/hypotheses", "trace": "examples/hypotheses",
+            "amb": "examples/file-premises"}
+
+
+def blocks(path):
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    i = 0
+    while i < len(lines):
+        start = i
+        fence = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", lines[i].rstrip("\n"))
+        i += 1
+        if not fence:
+            continue
+        marker, info = fence.groups()
+        end = re.compile(r" {0,3}" + marker[0] + "{%d,}" % len(marker) + r"\s*")
+        while i < len(lines) and not end.fullmatch(lines[i]):
+            i += 1
+        if info.strip().split()[:1] == ["lain"]:
+            where = f"{path}:{start + 2}"
+            if i == len(lines):
+                raise ValueError(f"{where} unclosed Lain fence")
+            note = re.fullmatch(r"<!-- lain: (.+) -->", lines[start - 1].strip()) if start else None
+            opts = dict(x.split("=", 1) for x in note[1].split()) if note else {}
+            runner = opts.pop("runner", "terminal")
+            session = opts.pop("session", None)
+            project = opts.pop("project", PROJECTS.get(runner, "."))
+            after = opts.pop("after", "") if runner == "solve" else ""
+            if after and (Path(after).name != after or not after.endswith(".lain")):
+                raise ValueError(f"{where} expected a project-local .lain filename")
+            base = (ROOT / project).resolve()
+            if not base.is_relative_to(ROOT) or not (base / after).resolve().is_relative_to(base):
+                raise ValueError(f"{where} project or prerequisite escapes checkout")
+            if opts or runner not in (*PROJECTS, "terminal", "entry"):
+                raise ValueError(f"{where} unknown Lain annotation")
+            if runner in PROJECTS and project != PROJECTS[runner]:
+                raise ValueError(f"{where} use the default project for {runner}")
+            yield session, runner, project, after, where, "".join(lines[start + 1:i])
+        i += 1
+
+
+def check(task):
+    project, runner, groups = task
+    cmd = CLOJURE.copy()
+    stdin = ""
+    if runner == "terminal":
+        cmd += ["-Sdeps", RUNTIME, "-M", str(ROOT / "scripts/inspect-docs.clj")]
+        stdin = json.dumps(groups, ensure_ascii=False)
+    elif runner == "amb":
+        cmd += ["-M", "run.clj"]
+    else:
+        cmd += [f"-M:{runner}", groups[0][1][0][1]]
+    locations = ", ".join(where for _, parts in groups for where, _ in parts)
+    result = subprocess.run(cmd, input=stdin, text=True, capture_output=True,
+                            cwd=ROOT / project, timeout=360)
+    if result.returncode:
+        return False, f"FAILED {runner} in {project} ({locations})\n{result.stdout}{result.stderr}"
+    return True, result.stdout if runner == "terminal" else f"{runner} driver ran {locations}\n"
+
+
+def main(args, dest):
+    files = args.files or [Path(p) for p in subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "*.md"], cwd=ROOT, text=True).split("\0") if p]
+    sessions = {}
+    count = 0
+    for path in files:
+        for name, runner, project, after, where, code in blocks(path if args.files else ROOT / path):
+            count += 1
+            snippet = dest / f"{count:03d}.lain"
+            with snippet.open("x", encoding="utf-8") as f:
+                f.write(code)
+            where = where.removeprefix(str(ROOT) + "/")
+            context = sessions.setdefault((path, name or count), (runner, project, after, []))
+            if context[:3] != (runner, project, after):
+                raise ValueError(f"{where} session changed context")
+            context[3].append([where, str(snippet)])
+            if args.extract:
+                print(f"{snippet}  {where}  {runner}  {project}  {name or '-'}  {after or '-'}")
+    if not count:
+        raise ValueError("No Lain fences found")
+    if args.extract:
+        return 0
+    terminals, tasks = {}, []
+    for runner, project, after, parts in sessions.values():
+        if runner not in PROJECTS:
+            terminals.setdefault(project, []).append([runner, parts])
+        else:
+            text = "\n".join(Path(file).read_text() for _, file in parts)
+            if after:
+                text = (ROOT / project / after).read_text() + "\n" + text
+            if runner == "amb" and text.strip() != (ROOT / project / "search.lain").read_text().strip():
+                raise ValueError(f"{parts[0][0]} differs from the AMB runner's search.lain")
+            Path(parts[0][1]).write_text(text)
+            tasks.append((project, runner, [[runner, parts]]))
+    tasks = [(project, "terminal", groups) for project, groups in terminals.items()] + tasks
+    with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
+        failures = 0
+        for passed, message in pool.map(check, tasks):
+            print(message, end="", file=sys.stdout if passed else sys.stderr, flush=True)
+            failures += not passed
+    print(f"{count} Lain fences, {len(sessions)} sessions, {failures} failed batches")
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--extract", type=Path, help="write .lain files and print their locations, without running")
+    parser.add_argument("--jobs", type=int, default=2, help="concurrent JVMs (default 2)")
+    parser.add_argument("files", nargs="*", type=Path, help="default to all tracked Markdown")
+    options = parser.parse_args()
+    try:
+        if options.extract:
+            options.extract.mkdir(parents=True, exist_ok=True)
+            sys.exit(main(options, options.extract))
+        with tempfile.TemporaryDirectory() as temp:
+            sys.exit(main(options, Path(temp)))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))

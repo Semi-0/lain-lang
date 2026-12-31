@@ -22,6 +22,7 @@ host extensions before you start typing. [Project extensions](projects.md#extend
 Run `lain` and paste these forms. `lain>` awaits a new form, and `...>`
 continues a form across lines.
 
+<!-- lain: session=greeting -->
 ```lain
 (define pulse (time:forever))
 
@@ -50,6 +51,7 @@ as the greeting, paste this form to draw the source-level flow around
 `pulse`. The preset groups runtime wiring under the calls that use it.
 [Renderer setup](reference/inspection.md#load-a-visualization-helper)
 
+<!-- lain: session=greeting -->
 ```lain
 (|> (tracer:high-level pulse)
     (visualize)
@@ -137,6 +139,10 @@ for a file path.
 With the optional renderer on `PATH`, the terminal can draw inspection
 graphs directly. It can also export the topology to a separate renderer
 process. [Trace and call-graph examples](reference/inspection.md)
+
+If a call stays pending, [scan the session and load the missing network](projects.md#find-a-missing-import).
+The [library guide](reference/libraries.md#load-a-library) lists which names
+are available at startup and which projects supply additional operators.
 
 ## Evaluate expressions from a shell
 

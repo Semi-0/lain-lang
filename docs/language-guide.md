@@ -7,6 +7,7 @@
 Try calling a function you haven’t written yet. In a [live session](cli.md),
 enter these two forms.
 
+<!-- lain: session=late -->
 ```lain
 (define answer (later 41))
 
@@ -16,6 +17,7 @@ enter these two forms.
 The call is already there. So is the connection to the console. The only
 thing missing is the meaning of `later`. Give it one in the same session.
 
+<!-- lain: session=late -->
 ```lain
 (define later
   (network [value]
@@ -445,6 +447,7 @@ and run [partial-sum.lain](../examples/guide/partial-sum.lain).
 lain run examples/guide/partial-sum.lain
 ```
 
+<!-- lain: session=sum -->
 ```lain
 (define reading
   (struct
@@ -475,6 +478,7 @@ still open, so the network knows the first item without knowing the length.
 The first call prints `7`. The second call has the same head but needs
 one more reading. With the session still open, enter this definition.
 
+<!-- lain: session=sum -->
 ```lain
 (define more
   (list
@@ -498,6 +502,7 @@ An unknown tail and a known empty list carry different information.
 With [Lain Renderer](https://github.com/Semi-0/lain-renderer) on `PATH`,
 inspect both calls from their shared list in the same session.
 
+<!-- lain: session=sum -->
 ```lain
 (|> (tracer:high-level readings)
     (visualize)
@@ -651,6 +656,7 @@ Start `lain run examples/guide/lazy-binding.lain`. The conditional leaves
 `strategy` open until `use-increment` receives information. The application
 is already connected to `strategy`.
 
+<!-- lain: session=lazy -->
 ```lain
 (define use-increment (let-cell [flag] flag))
 
@@ -672,6 +678,7 @@ existing call prints `42`. The second scan prints `[]`. The alternate
 closure is unselected, so there is no installed `missing-fallback` call
 for the scanner to report.
 
+<!-- lain: session=lazy -->
 ```lain
 (session:undefined)
 (-> true use-increment)
@@ -841,6 +848,7 @@ branch when you want the condition to select only the value.
 Start `lain run examples/guide/bidirectional-ttms.lain`. The two cells share
 information through a bidirectional connection.
 
+<!-- lain: session=premises -->
 ```lain
 (define west (let-cell [port] port))
 
@@ -854,6 +862,7 @@ value supported by the west premise. Epoch `4` withdraws the west premise.
 The next input starts from `east` under a different premise, and the second
 sample reads the resulting value from `west`.
 
+<!-- lain: session=premises -->
 ```lain
 (premise-input 20 'west-reading 3 west)
 (|> east console:out)

@@ -24,6 +24,7 @@ Later forms can use that snapshot. Restart to capture a new one.
 
 [Branch example](../examples/worlds/branch.lain)
 
+<!-- lain: runner=entry project=examples/worlds -->
 ```lain
 (define branch-scores
   (network []
@@ -100,6 +101,7 @@ The origin's sum is still pending and the successful history has two actions.
 The [rewrite example](../examples/worlds/rewrite.lain) shows a definition,
 a revised candidate, and the original baseline.
 
+<!-- lain: runner=entry project=examples/worlds -->
 ```lain
 (define baseline 10)
 

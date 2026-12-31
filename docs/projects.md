@@ -76,6 +76,7 @@ Captured from `inspection.lain`.
 Start `lain` and paste this source before adding a consumer. The label
 `heartbeat` identifies the same clock in both expressions.
 
+<!-- lain: session=heartbeat -->
 ```lain
 (define heartbeat (time:in 1000))
 
@@ -122,6 +123,7 @@ Captured from `main.lain`.
 Then paste the consumer below. It attaches another output and trace to that
 clock while the session runs.
 
+<!-- lain: session=heartbeat -->
 ```lain
 (define alert
   (|> heartbeat (event:substitute "live session extended")))
@@ -187,6 +189,7 @@ Captured from `alerts.lain`.
 Copy [`examples/live-project`](../examples/live-project) into a fresh project
 directory. From that directory, run `lain run main.lain`. This is `main.lain`:
 
+<!-- lain: session=alerts -->
 ```lain
 (define heartbeat (time:in 1000))
 
@@ -205,6 +208,7 @@ While the terminal session is running, create `lain.edn` next to `main.lain`:
 
 The example's `alerts.lain` connects another consumer to the existing clock:
 
+<!-- lain: session=alerts -->
 ```lain
 (define alert
   (|> heartbeat (event:substitute "live session extended")))
@@ -236,6 +240,50 @@ Clojure extensions and their libraries run with the permissions of your user
 account. Review the project scripts and JARs before running a project that
 loads them.
 
+## Find a missing import
+
+Start `lain` from the root of the public checkout. Try calling a network
+before loading its definition.
+
+<!-- lain: session=import -->
+```lain
+(define answer (triple 14))
+
+(|> answer console:out)
+
+(session:undefined)
+```
+
+Look for `:operator triple` and `:status :waiting-for-operator`. The runtime
+also prints the source location and application identity. A call can reserve
+a cell for its operator before that cell has a value. A misspelled name
+and a deliberately late definition can look the same at this point.
+
+Load [the definition](../examples/guide/import/math.lain) in the same session.
+The original call already has its argument and its console connection.
+
+<!-- lain: session=import -->
+```lain
+(load-lain "examples/guide/import/math.lain")
+
+(session:undefined)
+```
+
+```text
+42
+[]
+```
+
+The empty vector means the scanner found no pending operators among the
+applications it inspected. It cannot certify every closure body or inactive
+branch. A pending input to an already defined operator can still leave the
+answer open. Use `(session:calls 'triple)` to inspect the callable and
+`(session:topology 'answer)` to follow the wires to a pending input.
+
+See [which libraries to load](reference/libraries.md#load-a-library),
+[inspect the runtime environment from Clojure](reference/host.md#inspect-operator-bindings)
+or [check the Markdown examples](../CONTRIBUTING.md#check-the-lain-examples).
+
 ## Import source and host extensions
 
 For a project with an entry file, list shared Lain declarations under
@@ -249,6 +297,7 @@ For an explicit source import, run this example from
 The entry loads `math.lain` and the reusable graph display stage in
 [`visualizer.lain`](../examples/guide/import/visualizer.lain).
 
+<!-- lain: project=examples/guide/import -->
 ```lain
 (load-lain "visualizer.lain")
 
@@ -312,6 +361,7 @@ In [lazy.lain](../examples/guide/import/lazy.lain), the application of
 `triple` waits for the import to supply its operator. Defining `enabled`
 as `true` supplies the branch condition.
 
+<!-- lain: project=examples/guide/import -->
 ```lain
 (load-lain "visualizer.lain")
 

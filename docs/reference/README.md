@@ -5,6 +5,7 @@ and Clojure host examples use the same [pinned preview source build](../../examp
 
 | Surface | Where it runs | Reference |
 | --- | --- | --- |
+| Library setup and missing operators | Terminal and project sessions | [Load a library](libraries.md#load-a-library) · [Check a session](../projects.md#find-a-missing-import) · [Inspect bindings](host.md#inspect-operator-bindings) |
 | Complete terminal primitive and library guide | Terminal and companion research | [Libraries and primitives](libraries.md) |
 | Values, compound cells, records, facts and premises | Terminal, World and research sessions | [Data structures](../data-structures.md) |
 | Language forms and compiler primitives | Default Lain environment | [Language](language.md) |

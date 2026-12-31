@@ -20,6 +20,7 @@ the host runtime and lets it select its own compiler and infrastructure pins.
 ```bash
 preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
+clojure -Sdeps "$preview_deps" -M examples/reference/inspect-operators.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/worlds.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
@@ -57,6 +58,39 @@ prints `1` for the graph schema version and `true` for the node check.
 (println (:schema-version graph))
 (println (boolean (some #(= "*" (:label %)) (vals (:nodes graph)))))
 ```
+
+## Inspect operator bindings
+
+Run [inspect-operators.clj](../../examples/reference/inspect-operators.clj)
+with the [pinned command above](#run-the-host-examples). It opens the
+late-binding project, queries its lexical environment and checks the same
+application records as [`(session:undefined)`](../projects.md#find-a-missing-import).
+The script prints stable fields so a new application ID on each run
+doesn't change the transcript.
+
+```text
+time:in :ready
+tracer:high-level :ready
+visualize :ready
+later :unusable
+world:current :absent
+[{:operator later, :status :waiting-for-operator}]
+later :ready
+[]
+```
+
+To list pending applications from an open project, use
+`(lain/inspect session {:kind :unresolved-operators})`. Keep `:location`
+and `:application` when you need to distinguish multiple calls. A row can
+say `:undefined-operator` when the name cannot be resolved, or
+`:waiting-for-operator` when the application still needs an operator value.
+
+To check a particular name even before anyone calls it, the script uses
+`env/resolve-binding-id` on the session's current network and environment.
+The script labels a missing binding `:absent` and a pending or contradictory
+value `:unusable`. A `:ready` value still needs the right type and arity for
+your call. In this example, loading a definition for `later` settles the
+application. For `world:current`, open a [World project](../world-api.md#lain-source-api).
 
 ## Project extensions
 

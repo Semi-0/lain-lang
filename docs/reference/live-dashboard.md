@@ -63,7 +63,7 @@ outside the renderer. The bundled server listens on loopback.
 
 ## Declare the dashboard layout in Lain
 
-```scheme
+```lain
 (define dashboard-layout
   (list (list "chart" "stream")
         (list "timeline" "dependency")
@@ -104,7 +104,7 @@ The timeline automatically includes named runtime cells from the selected
 trace. To choose cells across multiple modules and fix the row order, declare
 a list of their binding names in Lain.
 
-```scheme
+```lain
 (define dashboard-cells (list "reading" "adjusted" "beat"))
 ```
 

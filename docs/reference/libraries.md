@@ -22,6 +22,31 @@ runs in the companion research checkout.
 
 [Run the pinned preview](../../examples/README.md#run-from-source) · [Terminal CLI](../cli.md) · [Language forms](language.md)
 
+## Load a library
+
+Start with [the pinned terminal](../../examples/README.md#run-from-source).
+The project you open determines which names a call can use. Run the
+commands below from the public checkout unless a directory is specified.
+
+| If your code uses | How to load it |
+| --- | --- |
+| Arithmetic, lists, `p:slot`, `premise-input`, `premise-retract` | Start `lain`. Its standard environment supplies the compiler basis and distributed truth maintenance. |
+| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/src/propagators/runtime/terminal.lain). |
+| `time:in`, `time:forever`, `event:substitute`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
+| `tracer:high-level`, `trace`, `visualize`, `observe` | Start `lain`. For drawings, add [the renderer](inspection.md#load-a-visualization-helper) to `PATH` before launch. |
+| `data:record`, `data:vector`, `world:current`, `tell`, `extend` | Put `{:world true}` in `lain.edn` beside your entry file. Try `lain run examples/worlds/branch.lain`. |
+| `network:once`, `neighbors`, `node-info` | Use `lain run examples/guide/reflection/main.lain`. Copy the [manifest](../../examples/guide/reflection/lain.edn) and [extension](../../examples/guide/reflection/reflection.clj) together to reuse these operators. |
+| `hypo-net`, live `ddb:solve` | From `examples/hypotheses`, run `clojure -M:solve -`. For an exported goal and `ddb:tree`, use [the project REPL](../../examples/hypotheses/README.md#solve-it-in-the-repl). |
+| `amb`, `learn`, `backtrack` in the file selection example | From `examples/file-premises`, run [`clojure -M run.clj`](../../examples/file-premises/README.md). |
+| Your own Lain network | Call `(load-lain "examples/guide/import/math.lain")` for one file, or add `:sources` to [the project manifest](../projects.md#import-source-and-host-extensions). |
+| Your own Clojure primitive | Add a factory under `:extensions` in `lain.edn`. See [the independent project template](../../templates/session-extension/README.md). |
+
+Run `(session:undefined)` after submitting your code to
+[find a missing import](../projects.md#find-a-missing-import). For host code,
+`open-project` installs the terminal environment. A bare `create-session`
+has a different set of bindings. [Inspect a name](host.md#inspect-operator-bindings)
+in the exact project where you need it.
+
 ## Compiler basis
 
 In signatures below, brackets around an argument mark it as optional.
@@ -308,6 +333,7 @@ an unresolved question open.
 For example, after entering the [answer list example](../../examples/hypotheses/README.md#watch-the-answer-list-grow)
 in a live session, finish enumeration with this form.
 
+<!-- lain: runner=solve after=all.lain -->
 ```lain
 (ddb:close result)
 ```
