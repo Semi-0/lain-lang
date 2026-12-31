@@ -212,9 +212,27 @@ cell, which updates the source values in the adjacent view.
 
 #### Import the composition API
 
-Load the operators into a compiler-2 session through its Clojure host. The
-example uses the same three extension bundles as the supplied demo runner.
-Run this in the [pinned `datalog-research` checkout](https://github.com/Semi-0/datalog-research/tree/60626932e98ebe4f2169de23ce054440c4c52ef1).
+Put `load-primitive-environment` at the top of your `.lain` file, before
+any calls to `juxtapose`, `transpose`, or the selection operators. The
+provided adapter exports the operators from the experimental visualizer.
+[Visualizer import adapter](../../examples/reference/visualizer_primitives.clj)
+
+```lain
+(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")
+```
+
+Start the session from the `datalog-research` checkout. Adjust `../lain`
+to your public Lain checkout. `load-primitive-environment` executes a trusted
+Clojure module. Use `load-lain` to load a Lain file that calls the operators
+after the import. For example, add this as the next form to run the example.
+[Pinned compiler-2 checkout](https://github.com/Semi-0/datalog-research/tree/60626932e98ebe4f2169de23ce054440c4c52ef1)
+
+```lain
+(load-lain "../lain/examples/reference/compose-views.lain")
+```
+
+If you own the Clojure host, you can install the bundles when creating the
+session instead. The demo runner uses these three bundles.
 
 ```clojure
 (require '[propagators.compiler-2.runtime.session.file-loader :as loader]
