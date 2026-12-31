@@ -21,5 +21,3 @@
 (define f
   ((hypo-net 'triple) [x]
     (* x 3)))
-
-(ddb:close result)

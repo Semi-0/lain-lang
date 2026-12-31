@@ -101,8 +101,10 @@ the solver. A bare terminal session does not load it.
 
 Use `clojure -M:solve -` for [a live question](../examples/hypotheses/README.md#give-lain-another-hypothesis).
 Enter ordinary Lain forms starting with `(ddb:open a b c)`. The driver
-reads multiline forms from standard input. It exits on a first witness
-or an explicit close. Use `clojure -M:solve all.lain` for enumeration.
+reads multiline forms from standard input and exits on the first answer.
+Use `clojure -M:solve all.lain` to watch the answer list grow. See the
+[DDB API](reference/libraries.md#dependency-directed-backtracking) for
+how to finish enumeration.
 
 For comparison, run `clojure -M:trace model.lain` in that directory for
 a full World trace, or `clojure -M:repl` to [inspect it interactively](../examples/hypotheses/README.md#solve-it-in-the-repl).

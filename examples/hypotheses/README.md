@@ -50,8 +50,6 @@ observation on `result` is fixed. Which hypotheses explain it is still open.
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
-
-(ddb:close result)
 ```
 
 The console waits until a choice of definitions actually yields 41.
@@ -126,8 +124,6 @@ values together. Run `clojure -M:solve chain.lain` or paste
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
-
-(ddb:close result)
 ```
 
 ```text
@@ -215,10 +211,6 @@ Nothing fits yet. Give the same session one more possibility.
 The last hypothesis lets `c` turn 45 into 42. The first witness ends
 the stream. To run both blocks from a file, use `clojure -M:solve open.lain`.
 
-Alternatively, enter `(ddb:close result)` before adding the last
-hypothesis. This declares the current choices complete. Only then can
-Lain answer `:unsatisfiable`. Ending the input alone leaves the question open.
-
 ### Watch the answer list grow
 
 Use `clojure -M:solve all.lain`, or start another `clojure -M:solve -`
@@ -248,21 +240,20 @@ and enter [these forms](all.lain) one at a time.
 (define f
   ((hypo-net 'triple) [x]
     (* x 3)))
-
-(ddb:close result)
 ```
 
 ```text
 []
 [[ten]]
 [[ten] [triple]]
-{:status :completed}
 ```
 
 The first list is empty. Adding one to 5 still cannot reach 15, so
 the list stays quiet. Adding ten works. Tripling also works. The
 report collects both tuples without merging incompatible callables
-into one cell. Closing the domain ends enumeration.
+into one cell. In a live session, you can keep adding hypotheses.
+See the [DDB API](../../docs/reference/libraries.md#dependency-directed-backtracking)
+for how to finish enumeration.
 
 Each new definition extends the same session. Lain keeps the solver,
 constraints and cell identities. On this example, adding `triple` leaves
@@ -275,8 +266,8 @@ Declare family names up front, use a distinct name for each hypothesis
 within a family and keep its arity fixed. The [incremental search
 experiment](https://github.com/Semi-0/datalog-research/blob/27ffd2b6c68300a83f636fd2b947fed6a019ec53/propagators/doc/2026-12-31-ddb-general.md)
 covers a subset of value operations in the pinned launcher. Unknown
-operations, topology queries, listeners on work counters and closing
-the stream use a fresh search. Only run trusted code.
+operations, topology queries and listeners on work counters use a
+fresh search. Only run trusted code.
 [World driver](https://github.com/Semi-0/heuristic/blob/c5df62bde9012387c57207854ada4d163a4108c4/docs/2026-12-31-ddb-general.md)
 
 ### Compare finite searches

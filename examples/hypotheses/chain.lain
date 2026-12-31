@@ -38,5 +38,3 @@
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
-
-(ddb:close result)

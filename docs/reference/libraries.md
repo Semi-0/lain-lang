@@ -279,7 +279,24 @@ Declare constraints before solving. Other constraints remain active.
 | `(ddb:solve result)` | Find one witness at the named wired cell. In an open question, continue in the winning World. |
 | `(console:out result)` | Print the supported observation and premise labels after a witness succeeds. Use `(console:out a)` for the chosen callable. |
 | `(ddb:solve-all result)` | Collect independent answers. Wire `(p:slot 'answers report)` to the console to observe changes. |
-| `(ddb:close result)` | Seal all families for this question. Exhaustion now permits a final negative answer. |
+| `(ddb:close result)` | Declare that no more hypotheses will arrive for this question. |
+
+`ddb:solve` stops at the first answer. You only need `ddb:close` when you
+want a final verdict on the available choices. It runs a full search.
+If no combination works, the status is `:unsatisfiable`. If `ddb:solve-all`
+found answers, the status is `:completed`. Ending the input alone leaves
+an unresolved question open.
+
+For example, after entering the [answer list example](../../examples/hypotheses/README.md#watch-the-answer-list-grow)
+in a live session, finish enumeration with this form.
+
+```lain
+(ddb:close result)
+```
+
+```text
+{:status :completed}
+```
 
 [Extend a running question](../../examples/hypotheses/README.md#give-lain-another-hypothesis) ·
 [Inspect a finite search](../../examples/hypotheses/README.md#compare-finite-searches)

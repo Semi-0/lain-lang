@@ -86,8 +86,6 @@ Each `hypo-net` is a **hypothetical network**, one possible definition.
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
-
-(ddb:close result)
 ```
 
 Lain stops at the first combination that works. The console prints the
