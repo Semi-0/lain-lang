@@ -11,6 +11,7 @@ and Clojure host examples use the same [pinned preview source build](../../examp
 | Project operators, clocks, output, composition and history | Terminal projects opened by `lain run` | [Terminal libraries](terminal.md) |
 | Trace operators, topology and graph export | Runtime traces and terminal commands | [Inspection and rendering](inspection.md) |
 | Live tracer, visualizer, and web renderer | Headless runtime and standalone Observatory | [Live dashboard](live-dashboard.md) |
+| View composition and linked selection | Experimental compiler-2 visualizer | [Composition API and imports](libraries.md#compose-views-and-share-a-selection) |
 | Neighbor and node snapshots | Opt-in project extension | [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) |
 | Session, compiler, infrastructure, extensions, and Worlds | Clojure embedding or project extensions | [Host packages](host.md) |
 | Upstream structural fact-based DDB | `clojure -M:solve` in the hypotheses project | [Choice and search](libraries.md#dependency-directed-backtracking) |

@@ -118,6 +118,9 @@ and recorded evidence show the relationships available from the runtime.
 
 ## API reference
 
+For `juxtapose`, `transpose`, and selection shared between composed views,
+see the [visualizer composition API and import instructions](libraries.md#compose-views-and-share-a-selection).
+
 | Layer | Entry point | Inputs and result |
 |---|---|---|
 | Tracer | `(tracer:high-level beat)` | A Lain cell produces a structured semantic graph. The example binds this graph stream to `diagram`. See [tracer operators](libraries.md#tracer) for other capture modes. |
