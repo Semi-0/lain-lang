@@ -437,7 +437,7 @@ the restored computation preserves its observations, support and authority.
    Compare the original with a reconstructed copy. Require equal settled values,
    pending inputs and support. State which fresh IDs may differ and how to map
    them. Try a deliberately unresolved input as a negative control.
-2. **Computation as hypothesis.** Use the [finite hypotheses driver](../examples/hypotheses/README.md)
+2. **Computation as hypothesis.** Use the [finite hypothesis examples](../examples/hypotheses/README.md)
    to compare two pure runner strategies with explicit behavioral predicates.
    Branch the history before giving one strategy a new premise. Verify that only
    conclusions using that premise change and that independent evidence survives.
