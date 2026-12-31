@@ -19,8 +19,9 @@ request. The [release guide](docs/releasing.md) covers distribution changes.
 Choose one capability in the [catalog](docs/capabilities.md), or a question in the
 [open problems](docs/open-problems.md). Record its owner, Lain or host surface,
 status, separate verification, relevant source/tests, limitations, and related
-research. When the [implementation path](docs/capabilities.md#source-builder-and-host-implementation)
-matters, name the host code, builder wiring or compiled Lain involved.
+research. For a host-level entry, record its [implementation path](docs/capabilities.md#source-builder-and-host-implementation).
+Name the Builder wiring, direct host code, or lower-level constructors involved.
+For mixed implementations, describe what each layer contributes.
 Keep questions separate from commitments. Small documentation examples and
 independent experiments are welcome alongside engineering work.
 
