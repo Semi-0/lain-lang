@@ -6,6 +6,7 @@ and Clojure host examples use the same [pinned preview source build](../../examp
 | Surface | Where it runs | Reference |
 | --- | --- | --- |
 | Complete terminal primitive and library guide | Terminal and companion research | [Libraries and primitives](libraries.md) |
+| Values, compound cells, records, facts and premises | Terminal, World and research sessions | [Data structures](../data-structures.md) |
 | Language forms and compiler primitives | Default Lain environment | [Language](language.md) |
 | Project operators, clocks, output, composition and history | Terminal projects opened by `lain run` | [Terminal libraries](terminal.md) |
 | Trace operators, topology and graph export | Runtime traces and terminal commands | [Inspection and rendering](inspection.md) |

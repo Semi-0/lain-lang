@@ -49,11 +49,11 @@ clojure -M:solve
 
 Build the chain, connect its output to the fact `41`, and attach the solver
 and the console. You can do all of that **before** defining `a`, `b`, or `c`.
-Each `hypo-net` is a **hypothetical network**, one possible definition.
+From the nested calls, Lain knows it needs one choice each for `a`, `b`
+and `c`. Each `hypo-net` is a **hypothetical network**, one possible
+definition.
 
 ```lain
-(ddb:open a b c)
-
 (define result
   (c (b (a 5))))
 
@@ -133,13 +133,13 @@ tail. Here the head is a reading and the tail, `more`, can arrive later.
 
 - `define` names a cell. `'west` is a symbol, `7` a number, `"west"` a string
   and `true` a Boolean. [Expressions and values](docs/language-guide.md#expressions-cells-and-scope)
-- `(car readings)` gives the first reading. `(p:slot 'value reading)` gives
+- `(car readings)` gives the first reading. `((slot 'value) reading)` gives
   `7` even while `(cdr readings)` is waiting for the rest.
 - A function is a callable `network`. A lazy `if` can
   [choose a function when its input arrives](docs/language-guide.md#bind-a-function-through-a-lazy-branch).
   It can also stop a tail-recursive call as soon as enough data is known.
 
-[Try summing an unfinished list](docs/language-guide.md#sum-an-unfinished-list).
+[Guide to data structures and facts](docs/data-structures.md) · [Try summing an unfinished list](docs/language-guide.md#sum-an-unfinished-list).
 The first sum prints immediately. Give the same network a second reading
 and the next sum appears.
 

@@ -1,5 +1,3 @@
-(ddb:open a b c)
-
 (define after-a
   (a 5))
 

@@ -1,10 +1,3 @@
-(define fill-temperature
-  (network [partial]
-    (let-cell [reading]
-      (p:slot 'temperature reading partial)
-      (-> 12 reading)
-      reading)))
-
 (define reading
   (struct
     'temperature -4
@@ -16,10 +9,10 @@
 
 (|> reading (slot 'temperature) console:out)
 
-(define measured (fill-temperature partial))
+(-> 12 ((slot 'temperature) partial))
 
-(|> measured console:out)
+(|> partial (slot 'temperature) console:out)
 
-(|> (tracer:high-level measured)
+(|> (tracer:high-level partial)
     (visualize)
     console:out)

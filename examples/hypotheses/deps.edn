@@ -1,13 +1,13 @@
 {:deps {io.github.Semi-0/heuristic
         {:git/url "https://github.com/Semi-0/heuristic.git"
-         :git/sha "c5df62bde9012387c57207854ada4d163a4108c4"
+         :git/sha "3f3af141dd9774f1c3e3b67cb5c38fb09302b3f8"
          :deps/root "experiments/world-search"}
         io.github.Semi-0/datalog-research
         {:git/url "https://github.com/Semi-0/datalog-research.git"
-         :git/sha "27ffd2b6c68300a83f636fd2b947fed6a019ec53"}}
+         :git/sha "d21a19ccb948d52f152d0e03c4404b4f4b6444a6"}}
  :aliases {:solve {:main-opts ["solve.clj"]}
            :trace {:main-opts ["-m" "search.render"]}
            :repl {:extra-deps {io.github.Semi-0/lain-runtime-clojure
                                {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-                                :git/sha "622dc45b4ed0420ef378a5453f27204bc9df55a8"}}
+                                :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}
                   :main-opts ["-m" "propagators.runtime.cli"]}}}

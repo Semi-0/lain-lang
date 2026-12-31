@@ -1,0 +1,20 @@
+(define west
+  (struct
+    'temperature 12
+    'unit 'celsius))
+
+(define east
+  (struct
+    'station 'east))
+
+(-> west east)
+
+(|> east (slot 'temperature) console:out)
+
+(|> east (slot 'unit) console:out)
+
+(|> east (slot 'station) console:out)
+
+(|> (tracer:high-level east)
+    (visualize)
+    console:out)

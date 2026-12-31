@@ -18,7 +18,7 @@ From the public checkout, use a Clojure CLI installation and Java. This pins
 the host runtime and lets it select its own compiler and infrastructure pins.
 
 ```bash
-preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "622dc45b4ed0420ef378a5453f27204bc9df55a8"}}}'
+preview_deps='{:deps {io.github.Semi-0/lain-runtime-clojure {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git" :git/sha "886e9ac21f954b062f506f8eb5c7298f7b8d186a"}}}'
 clojure -Sdeps "$preview_deps" -M examples/reference/runtime-api.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/component-apis.clj
 clojure -Sdeps "$preview_deps" -M examples/reference/worlds.clj
@@ -40,7 +40,7 @@ clojure -Sdeps "$preview_deps" -M examples/reference/dependency-merge.clj
 - `dispatch-command` takes a request map with a keyword `:op`. It returns
   a result or error envelope. Command groups include cell reads, semantic
   traces, instance export/import, and client block operations. See the
-  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/622dc45b4ed0420ef378a5453f27204bc9df55a8/src/propagators/runtime/session/commands.clj)
+  [pinned command router](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/src/propagators/runtime/session/commands.clj)
   for that lower-level surface.
 
 [runtime-api.clj](../../examples/reference/runtime-api.clj) loads one form
@@ -107,7 +107,7 @@ takes a reader form, `compile-program` takes a sequence of forms, and
 `compile-source` reads one form from a string. Their result contains the
 network, environment, installed propagator IDs, application metadata, result
 cell, and diagnostics. See the
-[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/doc/compiler-environment-api.md)
+[compiler environment API](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/doc/compiler-environment-api.md)
 and [infrastructure reference](https://github.com/Semi-0/lain-infrastructure/tree/a560530545393aa41887a07f5c3da8e3fa48bdd1/doc).
 
 ## Worlds and situations
@@ -152,7 +152,7 @@ inputs, then checks that replay preserves the resulting observation. It prints
           replayed (lain/observe-situation joined 'total)))
 ```
 
-See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/622dc45b4ed0420ef378a5453f27204bc9df55a8/doc/world-api.md)
+See the pinned [World API guide](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/doc/world-api.md)
 for tell types, evidence, replay constraints, and checked join outcomes.
 
 
@@ -175,7 +175,7 @@ the set of source identities. Use `dependency/base-value` and
 `basis/contextual-primitive-operator` also attaches a source from the
 implicit compiler context. Add these operators with the project extension
 bundle API above. Dependency tags describe origin. For premise activity
-and retraction, use distributed TTMS inputs and their updates.
+and retraction, see [distributed TMS and TTMS inputs](../data-structures.md#distributed-truth-maintenance).
 
 [Executable host example](../../examples/reference/dependency-merge.clj)
 

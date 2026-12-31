@@ -1,0 +1,20 @@
+(define apply-to
+  (network [transform x]
+    (transform x)))
+
+(define result
+  (apply-to (ddb:choice f) 5))
+
+(<-> result 15)
+
+(ddb:solve result)
+
+(console:out result)
+
+(define f
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define f
+  ((hypo-net 'ten) [x]
+    (+ x 10)))

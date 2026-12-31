@@ -20,7 +20,7 @@ The Heuristic-derived Lain library is included in the pinned preview source
 build. Put `{:world true}` in `lain.edn` beside the entry file. The runtime
 samples `(world:current)` once after the project's initial declarations settle.
 Later forms can use that snapshot. Restart to capture a new one.
-[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/622dc45b4ed0420ef378a5453f27204bc9df55a8/src/propagators/runtime/world)
+[Run the pinned build](../examples/README.md#run-from-source) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/886e9ac21f954b062f506f8eb5c7298f7b8d186a/src/propagators/runtime/world)
 
 [Branch example](../examples/worlds/branch.lain)
 
@@ -307,6 +307,9 @@ its value, evidence, and premise versions after the join. The result is
 the joined World or Situation on success, or the incompatibility marker.
 
 ### Data helpers
+
+See [records, vectors and a fact constructor](data-structures.md#records-vectors-and-a-fact-constructor)
+for a working example and a comparison with live compound objects.
 
 These helpers are installed with the World library. Use quoted field names
 for records. Use vectors for histories and collections of alternatives.

@@ -1,0 +1,19 @@
+(define station
+  (struct
+    'name 'west))
+
+(p:slot 'samples samples station)
+
+(p:cons 7 (list 5) samples)
+
+(|> (p:slot 'samples station) p:car console:out)
+
+(p:car first-reading samples)
+
+(p:cdr rest-readings samples)
+
+(|> (+ first-reading (p:car rest-readings)) console:out)
+
+(|> (tracer:high-level station)
+    (visualize)
+    console:out)

@@ -66,7 +66,7 @@ run. [How to Think in Lain](https://github.com/Semi-0/heuristic/blob/main/docs/h
 | `(when input body…)` | Wait for usable information, including a usable `false`, before declaring the body. |
 | `(if condition then else)`, `(cond [test value else fallback])` | Declare only the selected branch. A pending condition leaves the result pending. |
 | `(list x y)`, `(cons head tail)` | Construct a complete linked list or a prefix whose tail can arrive later. |
-| `(struct 'key x)`, `(p:slot 'key object)` | Construct a compound value and read a named cell within it. |
+| `(struct 'key x)`, `((slot 'key) object)` | Construct a compound value and read a named cell within it. |
 
 Bodies are sequences of expressions. Vectors delimit parameter and binding
 lists and the clauses of `cond`. Use `struct` for keyed values in Lain and EDN
@@ -247,20 +247,16 @@ used in the constraint-propagation example in SICP.
 
 ## Structures and partial lists
 
-The fields of a `struct` are live cells named by symbols. A
-quoted symbol supplies each field name. Use `(slot 'key)` in a pipe to observe
-a field, or `(p:slot 'key cell object)` to connect a cell to the field in both
-directions. `(quote key)` spells out the same literal as `'key`. A structure can gain fields as information arrives. If a
-downstream operation needs several fields, make those fields its inputs.
+A **`struct`** groups live cells by name. Each line in the constructor
+pairs a quoted symbol with a value or cell. A **`slot`** gives you access
+to one field. In a pipe, `(slot 'temperature)` takes the incoming struct.
+You can also apply it directly as `((slot 'temperature) partial)`.
+
+Here `reading` already has a temperature. The second struct, `partial`,
+starts with just a unit. The arrow connects `12` to its temperature
+field. Reading that field through `partial` now gives `12`.
 
 ```lain
-(define fill-temperature
-  (network [partial]
-    (let-cell [reading]
-      (p:slot 'temperature reading partial)
-      (-> 12 reading)
-      reading)))
-
 (define reading
   (struct
     'temperature -4
@@ -272,65 +268,173 @@ downstream operation needs several fields, make those fields its inputs.
 
 (|> reading (slot 'temperature) console:out)
 
-(define measured (fill-temperature partial))
+(-> 12 ((slot 'temperature) partial))
 
-(|> measured console:out)
+(|> partial (slot 'temperature) console:out)
 
-(|> (tracer:high-level measured)
+(|> (tracer:high-level partial)
     (visualize)
     console:out)
 ```
 
-Captured from `structure.lain`.
+Run [structure.lain](../examples/guide/structure.lain) with
+`lain run examples/guide/structure.lain`. The console prints `-4` and `12`.
+The high-level drawing shows the two slot accesses on `partial`. It
+omits the literal feeding the first access.
 
 <details>
 <summary>Full CLI drawing</summary>
 
 ```text
-               +-------+
-               | 'unit ||
-               +-------+|
-                        |
-                        |
-                        |
-                        |                  +---------+
-                        |                 ^| partial ||
-                        |                 |+---------+|
-                        |                 |           |
-                        |                 |           |
-                        |                 |           |
-                        |  +--------+     |           |
-                        +·^| struct |·····+           |
-                          |+--------+                 |
-                          |                           |
-                          |                           |
-                          |                           |
-+----------+              |                           |   +------------+
-| 'celsius |··············+                           |   | fill-tempe |
-+----------+                                          +··>|   rature   |
-                                                         |+------------+
-                                                         |
-                                                         |
-                                                         |
-                                           +----------+  |
-                                           | measured |<·+
-                                           +----------+|
-                                                       |
-                                                       |
-                                                       |
-                                                       |  +------------+
-                                                       |  | console:ou |
-                                                       +·>|     t      |
-                                                          +------------+
+                               +------------+
+                               | console:ou |
+                               |     t      |
+                               +------------+
+                                      ^
+                                      |
+                                      |
+                                      |            +------------+
+                                      |            | 'temperatu |
+                                      |   +········|     re     |
+                                      |   |        +------------+
+                                      |   |
+                                      |   |
+                                      |   |
+                                  +------+|
+                                  | slot |v
+                                  +------+
+                                      ^
+                                      |
+                                     ·+
++----------+                    +---------+
+| 'celsius |·····+             ^| partial |··········+
++----------+     |             |+---------+          |
+                 |             |                     |
+                 |             |                     |
+                 |             |                     |
+                 |             |                     |+------+
+                 |             |                     v| slot |
+                 |             |                      +------+
+                 |             |
+                 |             |
+                 |             |
+ +-------+       |+--------+   |
+ | 'unit |·······v| struct |···+
+ +-------+        +--------+
 ```
 
 </details>
 
-Run `lain run examples/guide/structure.lain`. It emits `-4` and `12`.
+[Connect whole structs](data-structures.md#connecting-two-structs)
+to see how `->` and `<->` affect shared and missing fields.
+
 Lists also carry partial information. `(list)` supplies a known end.
 `(cons head tail)` can expose the head while the tail is still pending.
 `car` and `cdr` observe those ports. Use `(list)` when constructing
 a known empty tail.
+
+### Explicit propagators
+
+The prefix **`p:` means propagator**. Use `slot` when you want a reusable
+field accessor. Use `p:slot` when you need to connect an existing cell to
+a field in both directions. Here are all five `p:` names in the pinned
+compiler basis. The order of the arguments matters.
+
+| Propagator | Expression form | Explicit wiring form |
+| --- | --- | --- |
+| `p:slot` | `(p:slot 'samples station)` reads the field. | `(p:slot 'samples samples station)` connects the field to `samples`. |
+| `p:cons` | `(p:cons 7 (list 5))` builds a pair. | `(p:cons 7 (list 5) samples)` connects both parts to `samples`. |
+| `p:car` | `(p:car samples)` reads the head. | `(p:car first-reading samples)` connects the head to `first-reading`. |
+| `p:cdr` | `(p:cdr samples)` reads the tail. | `(p:cdr rest-readings samples)` connects the tail to `rest-readings`. |
+| `p:call-graph` | `(p:call-graph increment)` produces the callable's graph. | `(p:call-graph increment graph)` sends it to `graph`. |
+
+For instance, the station below has a name before it has any samples.
+`p:slot` connects the open cell `samples` to the station. When `p:cons`
+supplies the pair, both the station and the list operations can see it.
+
+```lain
+(define station
+  (struct
+    'name 'west))
+
+(p:slot 'samples samples station)
+
+(p:cons 7 (list 5) samples)
+
+(|> (p:slot 'samples station) p:car console:out)
+
+(p:car first-reading samples)
+
+(p:cdr rest-readings samples)
+
+(|> (+ first-reading (p:car rest-readings)) console:out)
+
+(|> (tracer:high-level station)
+    (visualize)
+    console:out)
+```
+
+Run [propagators.lain](../examples/guide/propagators.lain). The console
+prints `7` for the first reading and `12` for the sum.
+[Full CLI graph](../examples/rendered.md#explicit-propagators)
+
+To inspect a callable, try this in a fresh session with the renderer on
+your path. The call prints `42`. The drawing shows the call to `+`.
+
+```lain
+(define increment
+  (network [value]
+    (+ value 1)))
+
+(|> (increment 41) console:out)
+
+(p:call-graph increment graph)
+
+(|> graph (visualize) console:out)
+```
+
+<details>
+<summary>Full CLI call graph</summary>
+
+```text
+                +------------+
+               ^| :primitive |
+               |+------------+
+               |       ^
+               |       |
+               |       |
+   +--------+  |       |
+   | call + |^·+       |
+   +--------+|         |
+             |         |
+             |         |
+             |         |
+             |  +------------+
+             |  | potential  |
+             |  |     +      |<·+
+             |  +------------+  |
+             |                  |
+             |                  |
+             |                  |
+             |                  |+---------+      +------------+
+             +··················+| closure |·····+| potential  |
+                                 +---------+     v|     ->     |
+                                      |           +------------+
+                                      |                  |
+                                      |                  |
+                                      v                  |
+                                 +---------+             |
+                                 | call -> |·········+   |
+                                 +---------+         |   |
+                                                     |   |
+                                                     |   |
+                                                     |   v
+                                                     |+----+
+                                                     v| -> |
+                                                      +----+
+```
+
+</details>
 
 ## Sum an unfinished list
 
@@ -356,7 +460,7 @@ lain run examples/guide/partial-sum.lain
       total
       (sum-first (cdr xs)
                  (- n 1)
-                 (+ total (p:slot 'value (car xs)))))))
+                 (+ total ((slot 'value) (car xs)))))))
 
 (|> (sum-first readings 1 0) console:out)
 
@@ -624,9 +728,8 @@ and epoch distinguish equal payloads arriving at different times. Use a bounded
 publication of a different scalar may instead produce contradiction.
 [Event window and live clock examples](tutorial.md#maintain-a-bounded-window)
 
-Temporal truth maintenance (TTMS) keeps track of why a value is supported. A premise can
-support an input and the results derived from it. Updating that premise at a
-newer epoch changes which supported candidates are current. Two active
+The following example uses **distributed truth maintenance (TMS)**. A premise can
+support an input and the results derived from it. Use a newer epoch to change whether that premise is active. Two active
 incompatible candidates can cause contradiction. Withdrawing one of their
 premises can leave the other as the supported answer. Pending information can
 become usable after the first supported contribution arrives.
@@ -715,6 +818,23 @@ Run `lain run examples/reference/alternatives.lain`. It emits
 a premise while the program stays open. For operators that preserve input
 content or attach support across a callable, see the
 [premise reference](reference/language.md#premises-and-retraction).
+
+### Conditions and changing inputs
+
+In the [research TTMS session](data-structures.md#temporal-truth-maintenance),
+`if` and `cond` updated their results when either input to a comparison
+changed. The terminal preview uses a different evaluation path. In a
+test with timestamped events, changing a comparison from true to false
+made the scalar alternatives contradict. With distributed premises a
+previously chosen literal could remain visible. Check which environment
+you are using before relying on branch changes.
+
+**A branch can install a lasting connection.** If the true branch installs
+`(-> source target)`, changing the guard to false does not remove that
+wire. The same holds for `<->` and for wires inside `cond`. A later value
+can still reach the target. In a TTMS session, keep the wire outside the
+branch when you want the condition to select only the value.
+[Run the wire experiment](data-structures.md#what-survives-a-branch-change)
 
 ## Propagate truth-maintained values in both directions
 

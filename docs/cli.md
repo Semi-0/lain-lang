@@ -100,8 +100,9 @@ from `examples/hypotheses` with Java 21 and Clojure CLI. It reads
 the solver. A bare terminal session does not load it.
 
 Use `clojure -M:solve -` for [a live question](../examples/hypotheses/README.md#give-lain-another-hypothesis).
-Enter ordinary Lain forms starting with `(ddb:open a b c)`. The driver
-reads multiline forms from standard input and exits on the first answer.
+Start with the definition of the result, connect its constraint and
+attach the solver. The driver accepts multiline forms from standard
+input and exits on the first answer with `ddb:solve`.
 Use `clojure -M:solve all.lain` to watch the answer list grow. See the
 [DDB API](reference/libraries.md#dependency-directed-backtracking) for
 how to finish enumeration.

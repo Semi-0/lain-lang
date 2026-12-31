@@ -12,7 +12,7 @@
       total
       (sum-first (cdr xs)
                  (- n 1)
-                 (+ total (p:slot 'value (car xs)))))))
+                 (+ total ((slot 'value) (car xs)))))))
 
 (|> (sum-first readings 1 0) console:out)
 

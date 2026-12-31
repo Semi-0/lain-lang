@@ -1,0 +1,19 @@
+(define reading-fact
+  (network [station value]
+    (data:record
+      'station station
+      'value value)))
+
+(define reports
+  (data:vector (reading-fact 'west 7)
+               (reading-fact 'east 5)))
+
+(define first-report (data:first reports))
+
+(|> (data:get first-report 'value) console:out)
+
+(|> (data:count reports) console:out)
+
+(|> (tracer:high-level reports)
+    (visualize)
+    console:out)

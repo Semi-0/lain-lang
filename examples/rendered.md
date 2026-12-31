@@ -512,56 +512,201 @@ Printed values:
 
 ## Live structure fields
 
-[`structure.lain`](guide/structure.lain) · `lain run examples/guide/structure.lain`.
-
-Printed values:
+[`guide/structure.lain`](guide/structure.lain) · `lain run examples/guide/structure.lain`
 
 ```text
 -4
 12
 ```
 
-**7 nodes and 6 edges** in the captured network.
+**8 nodes and 7 edges** in the captured network.
 
 <details>
 <summary>Full CLI drawing</summary>
 
 ```text
-               +-------+
-               | 'unit ||
-               +-------+|
-                        |
-                        |
-                        |
-                        |                  +---------+
-                        |                 ^| partial ||
-                        |                 |+---------+|
-                        |                 |           |
-                        |                 |           |
-                        |                 |           |
-                        |  +--------+     |           |
-                        +·^| struct |·····+           |
-                          |+--------+                 |
-                          |                           |
-                          |                           |
-                          |                           |
-+----------+              |                           |   +------------+
-| 'celsius |··············+                           |   | fill-tempe |
-+----------+                                          +··>|   rature   |
-                                                         |+------------+
-                                                         |
-                                                         |
-                                                         |
-                                           +----------+  |
-                                           | measured |<·+
-                                           +----------+|
-                                                       |
-                                                       |
-                                                       |
-                                                       |  +------------+
-                                                       |  | console:ou |
-                                                       +·>|     t      |
-                                                          +------------+
+                               +------------+
+                               | console:ou |
+                               |     t      |
+                               +------------+
+                                      ^
+                                      |
+                                      |
+                                      |            +------------+
+                                      |            | 'temperatu |
+                                      |   +········|     re     |
+                                      |   |        +------------+
+                                      |   |
+                                      |   |
+                                      |   |
+                                  +------+|
+                                  | slot |v
+                                  +------+
+                                      ^
+                                      |
+                                     ·+
++----------+                    +---------+
+| 'celsius |·····+             ^| partial |··········+
++----------+     |             |+---------+          |
+                 |             |                     |
+                 |             |                     |
+                 |             |                     |
+                 |             |                     |+------+
+                 |             |                     v| slot |
+                 |             |                      +------+
+                 |             |
+                 |             |
+                 |             |
+ +-------+       |+--------+   |
+ | 'unit |·······v| struct |···+
+ +-------+        +--------+
+```
+
+</details>
+
+## Connecting two structs
+
+[`guide/struct-links.lain`](guide/struct-links.lain) · `lain run examples/guide/struct-links.lain`
+
+```text
+12
+celsius
+east
+```
+
+**19 nodes and 18 edges** in the captured network.
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                                   +-------+    +------+    +------------+
+                                                   | 'unit |···>| slot |···+| console:ou |
+                                                   +-------+   |+------+   v|     t      |
+                                                               |            +------------+
+                                                               |
+                                                               |
+                                                               |
++------------+                     +------+                    |
+| console:ou |+···················>| slot |                    |
+|     t      |<···················++------+                    |
++------------+|                        ^                       |
+              |                        |                       |
+              |                        |                       |
+              |                        |                       |
+              |                        |                       |
+              |                        +·······················+
++------------+|                    +------+                                                                  +----------+
+| 'temperatu ||                   || east |<··················+                                              | 'celsius |
+|     re     ||                   |+------+                   |                                              +----------+
++------------+                    |    ^                      |                                                    |
+                                  |    |                      |                                                    |
+                                  |    |                      |                                                    |
+                                  |    |                      |                                                    |
+                                  |    |                      |                                                    |
+                                  |    |                      |                                                    v
+                                  |    |                      |                +------+                       +--------+
+                                  |    +······················+················| west |<·····················^| struct |<·+
+                                  |                           |                +------+                  +···++--------+  |
+                                  |                           |                                          |         ^      |
+                                  |                           |                                          |         |      |
+                                  |                           |                                          |         |      |
+                 +----------+     |+------+                   |+--------+                                |  +------------+|
+                 | 'station |·····v| slot |                   ^| struct |^                               |  | 'temperatu ||
+                 +----------+      +------+                   |+--------+|                               |  |     re     ||
+                                       |                      |          |                               |  +------------+|
+                                       |                      |          |                               |                |
+                                       |                      |          |                               |                |
+                                       v                      |          |                               |                |
+                                +------------+                |          |                      +-------+|                |
+                                | console:ou |                |          |                      | 'unit ||                |
+                                |     t      |                |          |                      +-------+                 |
+                                +------------+                |          |                                                |
+                                                              |          |                                                |
+                                                              |          |                                                |
+                                                              |          |                                                |
+                                                   +-------+  |          |   +----------+                       +----+    |
+                                                   | 'east |··+          +···| 'station |                       | 12 |····+
+                                                   +-------+                 +----------+                       +----+
+```
+
+</details>
+
+## Explicit propagators
+
+[`guide/propagators.lain`](guide/propagators.lain) · `lain run examples/guide/propagators.lain`
+
+```text
+7
+12
+```
+
+**21 nodes and 21 edges** in the captured network.
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                                            +---+                                                     +------------+
+                                                      +·····| 7 |                                                     | console:ou |
+                                                      |     +---+                                                    ^|     t      |
+                                                      |                                                              |+------------+
+                                                      |                                                              |
+                                                      |                                                              |
+                                                      |                                                              |
+                                +------+              |                   +------------+     +-------+     +---+     |
+                                | cell ||             |                   | first-read |+···>| p:car |····>| + |·····+
+                                +------+|             |                   |    ing     ||    +-------+     +---+
+                                        |             |                   +------------++····················>
+                                        |             |                          |      |
+                                        |             |                          |      |
+                                        |             |                         <+      |
+                                        |             |                     +-------+   |
+                                        |             |             +·······| p:car |   |
+                                        |             |             |       +-------+   |
+                                        |             |             |                   |
+                                        |             |             |                   |
+                                        |             |             |                   |
+                                        |             |             |                   |
+                                        |             |       <·····+···················+···+
+                                        |   +--------+|  +---------+|     +------------+|   |+-------+
+                                        +··>| p:cons |v·>| samples |v     | rest-readi ||   ^| p:cdr |
+                                            +--------+   +---------+      |    ngs     |+···++-------+
+                                                              ·+          +------------+
+                                                               |
+                                                               |
+                                                               |
+                                                               |
+                                                               |
+                                                               v
+                                                          +--------+
+                                                          | p:slot |······+
+                                                          +--------+      |
+                                                               ^          |
+                                                               |          |
+                                                               |          |
++------------+                  +-------+                +----------+     |+---------+       +-------+
+| console:ou |+·················| p:car |<·+             | 'samples |     v| station |^      | 'west |········+
+|     t      |v                 +-------+  |             +----------+     |+---------+|      +-------+        |
++------------+                             |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |                       |
+                                           |                              |           |      +-------+        |
+                                           |                              |           |      | 'name |··+     |
+                                           |                              |           |      +-------+  |     |
+                                           |                              |           |                 |     |
+                                           |                              |           |                 |     |
+                                           |                              |           |                 |     |
+                                           |                              |           |                 |     |
+                                           |                              |           |                 |     v
+                 +----------+              |+--------+                    |           |                 |+--------+
+                 | 'samples |··············>| p:slot |<···················+           +·················v| struct |
+                 +----------+               +--------+                                                   +--------+
 ```
 
 </details>
@@ -1008,6 +1153,67 @@ Printed values:
 
 </details>
 
+## World records and vectors
+
+[`worlds/data.lain`](worlds/data.lain) · `lain run examples/worlds/data.lain`
+
+```text
+7
+2
+```
+
+**15 nodes and 14 edges** in the captured network.
+
+<details>
+<summary>Full CLI drawing</summary>
+
+```text
+                                                  +---+          +--------+
+                                           +······| 5 |          | 'value |·····+
+                                           |      +---+          +--------+     |
+                                           |                                    |
+                                           |                                    |
+                                           |                                    |
+                                           |                                    |
+                                           |                                    |
++-------+                    +------------+|                                    |+----------+    +------------+
+| 'east |···················+| reading-fa ||                                    v| data:get |···+| console:ou |
++-------+                   v|     ct     |v·+                                   +----------+   v|     t      |
+                             +------------+  |                                         ^         +------------+
+                                             |                                         |
+                                             |                                         |
+                                             |                                         |
+                                             |                                         |
+                                             |                                         |
+                                             |                                         |
++-------+   +------------+                   |+------------+                           |
+| 'west ||  | reading-fa |                   || data:vecto |                           |
++-------++·>|     ct     |···················>|     r      |                           |
+            +------------+                    +------------+                           |
+                  +>                                +·                                 |
+                  |                                 |                                  |
+                  |                                 v                                  |
+                  |                            +---------+     +------------+   +------------+
+                  |                            | reports |+···>| data:first ||  | first-repo |
+                  |                            +---------+|    +------------++·>|     rt     |
+                  |                                       |                     +------------+
+                  |                                       |
+                  |                                       |
+                  |                                       |
+                +---+                                     |                     +------------+
+                | 7 |                                     +····················>| data:count ||
+                +---+                                                           +------------+|
+                                                                                              |
+                                                                                              |
+                                                                                              |
+                                                                                              |  +------------+
+                                                                                              |  | console:ou |
+                                                                                              +·>|     t      |
+                                                                                                 +------------+
+```
+
+</details>
+
 ## World branches and replay
 
 [`branch.lain`](worlds/branch.lain) · `lain run examples/worlds/branch.lain`.
@@ -1166,13 +1372,13 @@ hello from the project
 
 ## Snapshot reflection
 
-[`reflection/main.lain`](guide/reflection/main.lain) · `lain run examples/guide/reflection/main.lain`.
-
-Printed values:
+[`guide/reflection/main.lain`](guide/reflection/main.lain) · `lain run examples/guide/reflection/main.lain`
 
 ```text
 :propagator -> :cell, reciprocal: true
 ```
+
+**9 nodes and 8 edges** in the captured network.
 
 <details>
 <summary>Full CLI drawing</summary>
@@ -1192,8 +1398,8 @@ Printed values:
               |         |      |                                     |
               |         v      |                                     |
               |  +------------+|  +------------+                     |
-              |  | run-flat-g ||  | console:ou |                     |
-              +·>|  ur-once   |v·>|     t      |                     |
+              |  | network:on ||  | console:ou |                     |
+              +·>|     ce     |v·>|     t      |                     |
                  +------------+   +------------+                     |
                                                                      |
                                                                      |

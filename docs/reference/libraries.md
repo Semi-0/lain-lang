@@ -40,7 +40,7 @@ is a quoted symbol. An unquoted name resolves to a cell.
 | `(branch condition then-in then-out else-in else-out)` | Route the selected input to its corresponding output cell. |
 | `(list values …)`, `(cons head tail)` | Build a linked list or prepend one element. `(list)` creates the empty-list value. |
 | `(car list)`, `(cdr list)` | Read the head and tail of a linked list. |
-| `p:cons`, `p:car`, `p:cdr` | List construction and access with explicit cell wiring forms. |
+| `p:cons`, `p:car`, `p:cdr` | List construction and access. [All `p:` propagators and argument orders](../language-guide.md#explicit-propagators). |
 | `(apply operator arguments)` | Apply an operator to arguments supplied as a linked list. |
 | `(p:slot key collection)` | Read the field at `key`. For a field of a `struct`, use a key such as `'temperature`. |
 | `(p:slot key cell collection)` | Connect `cell` and the field in both directions. The collection's field protocol determines which keys it accepts. |
@@ -53,7 +53,7 @@ is a quoted symbol. An unquoted name resolves to a cell.
 
 Predicate operators accept an optional explicit output cell. For
 definitions, lexical cells, and lazy branches, see the [language guide](../language-guide.md).
-[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/src/propagators/compiler/compiler/basis.clj)
+[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/src/propagators/compiler/compiler/basis.clj)
 
 ## Combinators
 
@@ -275,11 +275,29 @@ Declare constraints before solving. Other constraints remain active.
 
 | Form | Meaning in the hypotheses project |
 | --- | --- |
-| `(ddb:open a b c)` | Reserve three families of hypothetical definitions. New labels may arrive while the question is open. |
+| `(ddb:open a b c)` | Optional first form. Give the complete list of families in the desired order, including any unused family. |
+| `(ddb:choice f)` | Mark a [particular argument](../../examples/hypotheses/README.md#choose-one-argument) as a hypothetical network in a live question. |
 | `(ddb:solve result)` | Find one witness at the named wired cell. In an open question, continue in the winning World. |
 | `(console:out result)` | Print the supported observation and premise labels after a witness succeeds. Use `(console:out a)` for the chosen callable. |
 | `(ddb:solve-all result)` | Collect independent answers. Wire `(p:slot 'answers report)` to the console to observe changes. |
 | `(ddb:close result)` | Declare that no more hypotheses will arrive for this question. |
+
+In a live question the driver looks for direct calls to unknown names in
+the definitions before the solve. It visits arguments first, in source
+order, and reserves each family once. Known primitives and ordinary
+definitions, even later ones in that block, are excluded. Check spelling
+if a question unexpectedly waits for another family.
+
+For a network passed as an argument, use `(apply-to (ddb:choice f) 5)`.
+The marker belongs in the outer expression. The driver skips quoted data
+and the bodies of `network`, `let` and `let-cell`. If a family is only
+called inside such a body, list it in `ddb:open`. An explicit list replaces
+inference and must include every marked family. An unused family still
+needs an alternative. The set of families is fixed when the solver starts.
+
+Use standard input or include a console listener after solving in a file
+for the live examples. A file with an explicit opening also runs live.
+Plain finite models retain their own domain declarations.
 
 `ddb:solve` stops at the first answer. You only need `ddb:close` when you
 want a final verdict on the available choices. It runs a full search.

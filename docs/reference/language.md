@@ -34,7 +34,7 @@ clojure -M:quote-literals --check path/to/project
 clojure -M:quote-literals --write path/to/project
 ```
 
-[Compiler migration tool](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/dev/propagators/compiler/dev/quote_literals.clj)
+[Compiler migration tool](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/dev/propagators/compiler/dev/quote_literals.clj)
 
 ## Calculate a fare from partial inputs
 
@@ -106,7 +106,7 @@ The value lines are `10` and `19`, each followed by console metadata.
 | Cell connections | `(-> a b …)` connects adjacent cells left to right. `(<-> a b …)` connects each pair in both directions. Arithmetic operators need their inputs. Use an explicit relation such as `constraint:+` when you want to solve for different ports. |
 | Routing | `(switch value condition [out])` forwards a value when the condition permits it. `(select condition then else [out])` forwards the chosen input. `(branch condition then-in then-out else-in else-out)` provides separate output cells. The terminal library also provides a one-argument `switch` stage constructor. |
 | Linked lists | `list`, `cons`, `car`, and `cdr`. `p:cons`, `p:car`, and `p:cdr` also support explicit cell wiring. `(apply operator arguments)` applies a callable to a linked list of arguments. |
-| Compound slots | `(p:slot 'field collection)` reads a named field. `(p:slot 'field cell collection)` connects the cell and field in both directions. |
+| Compound slots | `((slot 'field) collection)` reads a named field. `(-> value ((slot 'field) collection))` supplies it. See [explicit propagators](../language-guide.md#explicit-propagators) for bidirectional wiring. |
 | Predicates | `nothing?`, `contradiction?`, `value?`, `symbol?`, `string?`, `number?`, `boolean?`, `cell?`, `network?`, `closure?`, `behavior?`, and `tms?`. A pending input generally leaves the predicate result pending. |
 | Compiler-level topology | `call-graph` / `p:call-graph` inspect a callable, and `execute-sub-env` evaluates in a child environment. See the compiler reference for those operator contracts. |
 
@@ -212,6 +212,6 @@ printf '(session:quit)\n' | lain run examples/reference/alternatives.lain
 ```
 
 The value line is `revised estimate accepted`. See the pinned
-[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/doc/syntax-design.md)
-and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/8620101ebc340b5bf6a1599e3fa071151e63ac80/src/propagators/compiler/compiler/basis.clj)
+[compiler syntax guide](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/doc/syntax-design.md)
+and [primitive bindings](https://github.com/Semi-0/lain-compiler/blob/9f4630af0ef9ecb4baccc7bd823cfeab3f8313b3/src/propagators/compiler/compiler/basis.clj)
 for the detailed implementation.

@@ -12,12 +12,12 @@ clojure -M:solve
 ```
 
 This runs [upstream.lain](upstream.lain). The question comes first.
-`ddb:open` names the families whose definitions can arrive later. The
-observation on `result` is fixed. Which hypotheses explain it is still open.
+The observation on `result` is fixed. Which hypotheses explain it is
+still open. The live driver reads the nested calls from the inside out.
+It reserves one choice cell each for `a`, `b` and `c`. Repeating a call
+to `a` in the same question uses the same choice.
 
 ```lain
-(ddb:open a b c)
-
 (define result
   (c (b (a 5))))
 
@@ -84,8 +84,6 @@ values together. Run `clojure -M:solve chain.lain` or paste
 [the complete example](chain.lain) into `clojure -M:solve -`.
 
 ```lain
-(ddb:open a b c)
-
 (define after-a
   (a 5))
 
@@ -158,8 +156,6 @@ Paste the first block from [open.lain](open.lain) and keep the session
 open. This time the observation is **42**.
 
 ```lain
-(ddb:open a b c)
-
 (define result
   (c (b (a 5))))
 
@@ -217,8 +213,6 @@ Use `clojure -M:solve all.lain`, or start another `clojure -M:solve -`
 and enter [these forms](all.lain) one at a time.
 
 ```lain
-(ddb:open f)
-
 (define result
   (f 5))
 
@@ -262,13 +256,55 @@ The inspector can still see every label. With several families, the
 solver can also reuse a contradiction when its supporting choices
 and observations still hold.
 
-Declare family names up front, use a distinct name for each hypothesis
-within a family and keep its arity fixed. The [incremental search
-experiment](https://github.com/Semi-0/datalog-research/blob/27ffd2b6c68300a83f636fd2b947fed6a019ec53/propagators/doc/2026-12-31-ddb-general.md)
+Use a distinct label for each hypothesis within a family and keep its
+arity fixed. The [incremental search
+experiment](https://github.com/Semi-0/datalog-research/blob/d21a19ccb948d52f152d0e03c4404b4f4b6444a6/propagators/doc/2026-12-31-ddb-general.md)
 covers a subset of value operations in the pinned launcher. Unknown
 operations, topology queries and listeners on work counters use a
 fresh search. Only run trusted code.
-[World driver](https://github.com/Semi-0/heuristic/blob/c5df62bde9012387c57207854ada4d163a4108c4/docs/2026-12-31-ddb-general.md)
+[World driver](https://github.com/Semi-0/heuristic/blob/3f3af141dd9774f1c3e3b67cb5c38fb09302b3f8/docs/2026-12-31-ddb-general.md)
+
+### Choose one argument
+
+Run `clojure -M:solve argument.lain`. In [this question](argument.lain)
+the input `5` is fixed. The first argument to `apply-to` is a network
+whose definition is still open. Writing `(ddb:choice f)` tells the
+driver which argument can vary.
+
+```lain
+(define apply-to
+  (network [transform x]
+    (transform x)))
+
+(define result
+  (apply-to (ddb:choice f) 5))
+
+(<-> result 15)
+
+(ddb:solve result)
+
+(console:out result)
+
+(define f
+  ((hypo-net 'one) [x]
+    (+ x 1)))
+
+(define f
+  ((hypo-net 'ten) [x]
+    (+ x 10)))
+```
+
+```text
+15
+[[f ten 1] [observation 15 1]]
+{:status :satisfied}
+```
+
+The driver can recognize a direct call such as `(f 5)`. A bare argument
+`f` could instead be an ordinary value that will arrive later. The
+marker passes the same family cell to the helper. It does not create
+a second search. See the [DDB API](../../docs/reference/libraries.md#dependency-directed-backtracking)
+for explicit ordering and the limits of inference.
 
 ### Compare finite searches
 
@@ -299,7 +335,7 @@ A pruned proposal can exclude several complete chains. If inference leaves
 an impossible combination, the World solver can still learn a nogood from
 the premises supporting the conflict.
 
-The [research launcher](https://github.com/Semi-0/datalog-research/blob/27ffd2b6c68300a83f636fd2b947fed6a019ec53/dev/skills/lain-performance-research/scripts/ddb-default.clj)
+The [research launcher](https://github.com/Semi-0/datalog-research/blob/d21a19ccb948d52f152d0e03c4404b4f4b6444a6/dev/skills/lain-performance-research/scripts/ddb-default.clj)
 derives exclusions for bounded arithmetic chains and supported finite
 numerical questions. It uses ordinary World search when it cannot
 derive useful exclusions. The finite report includes the strategy.

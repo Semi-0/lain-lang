@@ -45,7 +45,7 @@ library for `cell:reference`. The resulting node ID identifies the cell itself.
 | --- | --- |
 | `(neighbors snapshot node [out])` | A record with `'node/id`, `'node/inputs`, and `'node/outputs`. The last two fields are lists of neighboring node IDs. Accepts cell and propagator IDs. |
 | `(node-info snapshot node [out])` | A record with `'node/id`, `'node/kind`, and `'node/name` when available. |
-| `(run-flat-gur-once trigger closure args …)` | Run a closure with a frozen network snapshot as its first parameter. It returns the result of the temporary network and discards that network. |
+| `(network:once trigger closure args …)` | Run a closure with a frozen network snapshot as its first parameter. It returns the result of the temporary network and discards that network. |
 | `(cell:reference cell)` | Return the cell's node ID. This operator comes from the World library in this project. |
 
 Run `lain run examples/guide/reflection/main.lain`. The example follows one
@@ -58,18 +58,18 @@ outgoing edge and checks that it reaches `total` again.
 (define inspect-producer
   (network [snapshot root]
     (let [nearby (neighbors snapshot root)
-          producer (car (p:slot 'node/inputs nearby))
+          producer (car ((slot 'node/inputs) nearby))
           producer-nearby (neighbors snapshot producer)
-          producer-output (car (p:slot 'node/outputs producer-nearby))
+          producer-output (car ((slot 'node/outputs) producer-nearby))
           producer-info (node-info snapshot producer)
           root-info (node-info snapshot root)]
-      (str (p:slot 'node/kind producer-info)
+      (str ((slot 'node/kind) producer-info)
            " -> "
-           (p:slot 'node/kind root-info)
+           ((slot 'node/kind) root-info)
            ", reciprocal: "
            (= producer-output root)))))
 
-(|> (run-flat-gur-once true inspect-producer (cell:reference total))
+(|> (network:once true inspect-producer (cell:reference total))
     console:out)
 
 (|> (tracer:high-level total)
@@ -99,8 +99,8 @@ outgoing edge and checks that it reaches `total` again.
               |         |      |                                     |
               |         v      |                                     |
               |  +------------+|  +------------+                     |
-              |  | run-flat-g ||  | console:ou |                     |
-              +·>|  ur-once   |v·>|     t      |                     |
+              |  | network:on ||  | console:ou |                     |
+              +·>|     ce     |v·>|     t      |                     |
                  +------------+   +------------+                     |
                                                                      |
                                                                      |
@@ -121,7 +121,7 @@ outgoing edge and checks that it reaches `total` again.
 You can implement a tracer on the same primitives by keeping a list of visited
 IDs and following `'node/inputs` or `'node/outputs` until the worklist is empty.
 Each snapshot describes topology at the time it was taken.
-[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/622dc45b4ed0420ef378a5453f27204bc9df55a8/src/propagators/runtime/lain/network_trace.lain)
+[Runtime breadth-first tracer source](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/src/propagators/runtime/lain/network_trace.lain)
 
 ## Retain a graph and replay it
 
@@ -369,7 +369,7 @@ for backend and frontend setup. Client-scoped runtime bindings such as
 `block`, `be:block`, and `%`, and low-level integration operators such as
 `block-at`, `be:block-at`, `be:event-block-at`, `instance`, `trace-target`,
 `runtime:list-text-events`, and `translate` belong to the
-[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/622dc45b4ed0420ef378a5453f27204bc9df55a8/doc/live-runtime-surface.md).
+[live runtime surface](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/doc/live-runtime-surface.md).
 Their client and boundary behavior depends on the host's session setup.
 
 ## Inspect a late-bound call
