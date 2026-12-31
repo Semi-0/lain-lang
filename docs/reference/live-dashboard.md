@@ -123,6 +123,7 @@ see the [visualizer composition API and import instructions](libraries.md#compos
 
 | Layer | Entry point | Inputs and result |
 |---|---|---|
+| Lain visualizer composition import | `(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")` | In the experimental compiler-2 session, imports `juxtapose`, `transpose`, and the linked selection operators directly from a `.lain` file. [Import instructions](libraries.md#import-the-composition-api) |
 | Tracer | `(tracer:high-level beat)` | A Lain cell produces a structured semantic graph. The example binds this graph stream to `diagram`. See [tracer operators](libraries.md#tracer) for other capture modes. |
 | Evidence sampling | `propagators.runtime.inspection.live-trace/sample` | Takes one immutable runtime state, a cell label, and a trace binding label. Returns `{:cell … :graph …}`. The trace binding must resolve to one semantic graph. The cell record has `:id`, `:label`, `:value`, `:value-tree`, `:logical-time`, `:support`, and `:numeric-value` for finite numeric values. |
 | Visualizer | `propagators.runtime.inspection.live-view/project` | Takes the sampled trace and an ordered vector of observed cell records. Resolves the existing structured graph through the visualizer and returns `{:topology … :timeline …}`. Topology has stable node IDs, directed edges, a selected node ID when available, and an omitted node count. |

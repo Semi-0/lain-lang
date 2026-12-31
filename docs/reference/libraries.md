@@ -187,6 +187,8 @@ composition pattern appears in section 2.2.4 of SICP. [SICP HTML edition](https:
 
 | Operator | Result |
 | --- | --- |
+| `(load-primitive-environment "../lain/examples/reference/visualizer_primitives.clj")` | Import the composition operators from a `.lain` file in the experimental compiler-2 session. Put this form before calls to those operators. [Import instructions](#import-the-composition-api) |
+| `(load-lain "../lain/examples/reference/compose-views.lain")` | Load a Lain program that uses the imported operators. The example publishes a selectable list and a linked detail view. |
 | `(juxtapose view-a view-b …)` | Group two or more views in argument order. A group can be passed as a child of another group. |
 | `(transpose collection :list)` | Present a collection declaration as list rows, retaining each entry’s identity, value reference, and source links. `:list` is the supported target. |
 | `(selectable collection selection)` | Publish the collection with a selection control. When the browser selects a row, the host updates `selection`. |
