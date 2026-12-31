@@ -19,9 +19,10 @@ aliases and the original project files, then runs the extension again.
 The Ubuntu upgrade check runs a copy of `rewrite.lain` without a project
 manifest, an external compiler or any terminal input. It must print `[11 8 10]`
 and exit within 60 seconds. The NixOS test checks a conflicting definition
-in the live prompt and rejects startup reflection warnings. The build compiles
-Meander's utility namespace using the bundled JVM. Developers can still see
-its reflection warning when compiling directly from source.
+in the live prompt and rejects startup reflection warnings. Meander stays
+in the archive for versioned blocks. The block compiler loads it on demand
+and omits the single known JVM diagnostic from its ClojureScript value
+helper. Recheck that diagnostic when updating Meander.
 
 The installed-file job executes the examples from outside the checkout,
 checks selected results and scans for missing calls. The NixOS test

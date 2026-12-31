@@ -5,8 +5,10 @@
 - See incompatible definitions and the active premises for conflicting
   claims in `console:out` and at the prompt. A listener stays connected
   through retraction and recovery.
-- Compile Meander's utility namespace during packaging so the installed
-  terminal starts without its Clojure reflection warning.
+- Start the terminal quietly. Meander still rewrites versioned blocks
+  and loads on the first such edit.
+- Keep each console listener on its latest revision when a nested
+  computation settles during output delivery.
 - Run the examples with `lain run PATH` and continue interactively with
   `lain repl PATH`. The installed compiler resolves lexical references in
   a live frame, including calls waiting for definitions in a captured scope.
