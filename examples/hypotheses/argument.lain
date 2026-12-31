@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define apply-to
   (network [transform x]
     (transform x)))
@@ -7,9 +9,12 @@
 
 (<-> result 15)
 
-(ddb:solve result)
+(define report
+  (ddb:solve result))
 
-(console:out result)
+(|> report (slot 'value) console:out)
+
+(|> report (slot 'premises) console:out)
 
 (define f
   ((hypo-net 'one) [x]
@@ -18,3 +23,7 @@
 (define f
   ((hypo-net 'ten) [x]
     (+ x 10)))
+
+(|> (tracer:high-level result)
+    (visualize)
+    console:out)

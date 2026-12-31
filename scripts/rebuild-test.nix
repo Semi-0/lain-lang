@@ -9,9 +9,9 @@ let
   cli = builtins.path { path = stage + "/cli"; name = "clojure-cli"; };
   java = builtins.path { path = jdk; name = "build-jdk"; };
   jre = builtins.path { path = stage + "/jre"; name = "temurin-17"; };
-  companion = builtins.path {
-    path = stage + "/assets/${version}/lain-ttms-${version}.tar.gz";
-    name = "lain-ttms.tar.gz";
+  candidate = builtins.path {
+    path = stage + "/assets/${version}/lain-${version}-linux-${pkgs.stdenv.hostPlatform.parsed.cpu.name}.tar.gz";
+    name = "lain-staged.tar.gz";
   };
   check = pkgs.writeShellScript "rebuild-lain" ''
     set -euo pipefail
@@ -30,10 +30,12 @@ let
     release/build.sh "$version" "$HOME/jre"
     (cd "target/release/$version"; sha256sum -c ./*.sha256)
 
-    cd "$HOME/public"
-    git rev-parse HEAD
-    scripts/build-ttms-preview "$version"
-    cmp "dist/lain-ttms-$version.tar.gz" ${companion}
+    # Compare every unpacked file, independent of tar mtimes and owner IDs.
+    mkdir "$HOME/staged" "$HOME/rebuilt"
+    tar -xzf ${candidate} -C "$HOME/staged"
+    tar -xzf target/release/"$version"/lain-*.tar.gz -C "$HOME/rebuilt"
+    diff -r "$HOME/staged" "$HOME/rebuilt"
+    "$HOME/rebuilt/lain" --self-check | grep -Fx "$version"
   '';
 in pkgs.testers.runNixOSTest {
   name = "lain-rebuild";

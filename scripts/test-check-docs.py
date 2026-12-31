@@ -42,21 +42,33 @@ class CheckDocs(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("escapes checkout", result.stderr)
 
-    def test_ttms_runners_use_the_extracted_import(self):
+    def test_the_source_is_responsible_for_its_imports(self):
         guide = Path(__file__).resolve().parents[1] / "examples/guide"
-        runners = {"ttms": "ttms-counter.lain", "ttms-input": "ttms-input.lain"}
-        doc = "".join(f"<!-- lain: runner={runner} -->\n```lain\n{(guide / file).read_text()}\n```\n"
-                      for runner, file in runners.items())
+        doc = "".join(f"```lain\n{(guide / file).read_text()}\n```\n"
+                      for file in ("ttms-counter.lain", "ttms-input.lain"))
         self.doc.write_text(doc)
         result = run_checker(self.doc)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for runner in runners:
-            self.assertIn(f"{runner} driver ran {self.doc}:", result.stdout)
-
-        self.doc.write_text(doc.replace("../guide/ttms.lain", "../guide/missing-ttms.lain"))
+        self.doc.write_text(doc.replace("lain:ttms", "lain:unknown"))
         result = run_checker(self.doc)
         self.assertEqual(result.returncode, 1)
-        self.assertEqual(result.stderr.count("Lain import failed"), len(runners), result.stderr)
+        self.assertEqual(result.stderr.count("Failed to import lain:unknown"), 2, result.stderr)
+
+    def test_enumeration_checks_an_answer_and_rejects_a_missing_call(self):
+        src = (Path(__file__).resolve().parents[1] / "examples/hypotheses/all.lain").read_text()
+        self.doc.write_text(f"```lain\n{src}\n```\n")
+        result = run_checker(self.doc)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.doc.write_text(f"```lain\n{src}\n(unknown 5)\n```\n")
+        result = run_checker(self.doc)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("unresolved operators unknown", result.stderr)
+
+    def test_no_alternate_compiler(self):
+        self.doc.write_text("<!-- lain: runner=solve -->\n```lain\n(unknown)\n```\n")
+        result = run_checker(self.doc)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown Lain annotation", result.stderr)
 
     def test_imports_and_independent_sessions(self):
         self.doc.write_text("""```lain
@@ -92,7 +104,7 @@ class CheckDocs(unittest.TestCase):
         self.assertIn("document.md:13 unresolved operators triple", log)
         self.assertIn("document.md:16 unresolved operators missing-pipe", log)
         self.assertIn("document.md:19 unresolved operators missing-inner", log)
-        self.assertIn("document.md:23 environment effect failed", log)
+        self.assertIn("document.md:23 Failed to import", log)
 
 
 if __name__ == "__main__":

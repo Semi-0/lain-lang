@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define a
   ((hypo-net 'plus-one) [x]
     (+ x 1)))
@@ -29,6 +31,6 @@
   (= result 41))
 
 (define report
-  (ddb:solve goal))
+  (ddb:solve-all goal))
 
-(ddb:tree report)
+(|> report (slot 'answers) console:out)

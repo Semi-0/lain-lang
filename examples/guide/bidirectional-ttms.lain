@@ -3,3 +3,17 @@
 (define east (let-cell [port] port))
 
 (<-> west east)
+
+(premise-input 20 'west-reading 3 west)
+
+(|> east console:out)
+
+(premise-retract 'west-reading 4 west)
+
+(premise-input 25 'east-reading 7 east)
+
+(|> west console:out)
+
+(|> (tracer:high-level west)
+    (visualize)
+    console:out)

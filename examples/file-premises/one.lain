@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define shift
-  (network [x]
+  ((hypo-net 'one) [x]
     (+ x 1)))

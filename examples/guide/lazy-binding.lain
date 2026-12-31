@@ -10,3 +10,9 @@
 (define answer (strategy 41))
 
 (|> answer console:out)
+
+(-> true use-increment)
+
+(|> (tracer:high-level answer)
+    (visualize)
+    console:out)

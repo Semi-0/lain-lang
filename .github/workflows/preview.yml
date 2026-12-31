@@ -58,7 +58,7 @@ jobs:
       - uses: DeLaGuardo/setup-clojure@3fe9b3ae632c6758d0b7757b0838606ef4287b08 # 13.4
         with:
           cli: 1.12.4.1618
-      - name: Build archives and test Java extension and TTMS examples
+      - name: Build archives and test Java extension
         id: stage
         run: |
           scripts/stage-preview "$STAGE"
@@ -66,6 +66,8 @@ jobs:
           echo "candidate=$(realpath "$STAGE/assets/$VERSION")" >> "$GITHUB_OUTPUT"
       - name: Upgrade on Ubuntu and preserve a project with an extension
         run: scripts/check-upgrade "$STAGE/assets"
+      - name: Run every public Lain file with the installed command
+        run: scripts/check-examples --assets "$STAGE/assets" --jobs 2
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
       - name: Run all three suites and the project template against the installation
         run: |
@@ -78,7 +80,7 @@ jobs:
           fi
       - name: Install, upgrade, run the REPL and reject a corrupt update
         run: scripts/verify-preview "$STAGE" install
-      - name: Rebuild in NixOS and compare the tested TTMS archive
+      - name: Rebuild in NixOS and compare every packaged file
         run: scripts/verify-preview "$STAGE" rebuild
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

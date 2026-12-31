@@ -17,3 +17,13 @@
 (|> (sum-first readings 1 0) console:out)
 
 (|> (sum-first readings 2 0) console:out)
+
+(define more
+  (list
+    (struct
+      'station 'east
+      'value 5)))
+
+(|> (tracer:high-level readings)
+    (visualize)
+    console:out)

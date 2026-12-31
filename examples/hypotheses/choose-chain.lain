@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define a
   ((hypo-net 'plus-one) [x]
     (+ x 1)))
@@ -22,7 +24,9 @@
   ((hypo-net 'minus-four) [x]
     (- x 4)))
 
-(choose a)
+(define report
+  (choose a))
+
 (choose b)
 (choose c)
 
@@ -31,3 +35,11 @@
 
 (<-> (c (b stage)) 41)
 (<-> stage 15)
+
+(|> report (slot 'answer) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level stage)
+    (visualize)
+    console:out)

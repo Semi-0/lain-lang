@@ -1,4 +1,0 @@
-{:world true
- :extensions [{:id :example/reflection
-               :script "reflection.clj"
-               :factory example.reflection/bundle}]}

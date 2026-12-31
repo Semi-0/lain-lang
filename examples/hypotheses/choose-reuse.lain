@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (domain batch (list 1 2))
 
 (define transform
@@ -8,7 +10,16 @@
   ((hypo-net 'double) [x]
     (* x 2)))
 
-(choose transform)
+(define report
+  (choose transform))
 
 (<-> (transform 5) 10)
 (<-> (+ (transform 5) batch) 12)
+
+(|> report (slot 'answer) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level transform)
+    (visualize)
+    console:out)

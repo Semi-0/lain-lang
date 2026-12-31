@@ -1,4 +1,5 @@
 (define beat (time:forever))
+
 (define diagram (tracer:high-level beat))
 
 (define dashboard-layout
@@ -6,3 +7,7 @@
         (list "timeline" "dependency")
         (list "topology" "tree")
         (list "value")))
+
+(|> diagram
+    (visualize)
+    console:out)

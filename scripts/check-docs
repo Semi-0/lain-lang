@@ -14,13 +14,11 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+PIN = dict(line.split("=", 1) for line in (ROOT / "scripts/preview.env").read_text().splitlines())["RUNTIME_SHA"]
 RUNTIME = """{:deps {io.github.Semi-0/lain-runtime-clojure
  {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-  :git/sha "990c8ca074c2bdd60316341ec9820c2b2da085af"}}}"""
-CLOJURE = ["clojure", "-Srepro", "-J-Xmx2800m", "-J-XX:ActiveProcessorCount=2"]
-RESEARCH = {"ttms": "-M:counter", "ttms-input": "-M:inputs", "views": "-M"}
-PROJECTS = {"solve": "examples/hypotheses", "trace": "examples/hypotheses",
-            "amb": "examples/file-premises", **dict.fromkeys(RESEARCH, "examples/ttms")}
+  :git/sha "%s"}}}""" % PIN
+CLOJURE = ["clojure", "-Srepro", "-J-Xmx2800m", "-J-XX:ActiveProcessorCount=2", "-Sdeps", RUNTIME]
 
 
 def blocks(path):
@@ -42,51 +40,25 @@ def blocks(path):
                 raise ValueError(f"{where} unclosed Lain fence")
             note = re.fullmatch(r"<!-- lain: (.+) -->", lines[start - 1].strip()) if start else None
             opts = dict(x.split("=", 1) for x in note[1].split()) if note else {}
-            runner = opts.pop("runner", "terminal")
             session = opts.pop("session", None)
-            project = opts.pop("project", PROJECTS.get(runner, "."))
-            after = opts.pop("after", "") if runner == "solve" else ""
-            if after and (Path(after).name != after or not after.endswith(".lain")):
-                raise ValueError(f"{where} expected a project-local .lain filename")
+            project = opts.pop("project", ".")
             base = (ROOT / project).resolve()
-            if not base.is_relative_to(ROOT) or not (base / after).resolve().is_relative_to(base):
-                raise ValueError(f"{where} project or prerequisite escapes checkout")
-            if opts or runner not in (*PROJECTS, "terminal", "entry"):
+            if not base.is_relative_to(ROOT):
+                raise ValueError(f"{where} project escapes checkout")
+            if opts:
                 raise ValueError(f"{where} unknown Lain annotation")
-            if runner in PROJECTS and project != PROJECTS[runner]:
-                raise ValueError(f"{where} use the default project for {runner}")
-            yield session, runner, project, after, where, "".join(lines[start + 1:i])
+            yield session, project, where, "".join(lines[start + 1:i])
         i += 1
 
 
-def classpath(runner):
-    if runner == "terminal":
-        return ["-Sdeps", RUNTIME, "-M"]
-    if runner == "amb":
-        return ["-M"]
-    return [RESEARCH.get(runner, f"-M:{runner}")]
-
-
 def check(task):
-    project, runner, groups = task
-    cmd = CLOJURE + classpath(runner)
-    stdin = ""
-    if runner == "terminal":
-        cmd.append(str(ROOT / "scripts/inspect-docs.clj"))
-        stdin = json.dumps(groups, ensure_ascii=False)
-    elif runner == "amb":
-        cmd.append("run.clj")
-    else:
-        source = groups[0][1][0][1]
-        if runner == "views":
-            cmd.append(str(ROOT / "scripts/check-views.clj"))
-        cmd.append(source)
-    locations = ", ".join(where for _, parts in groups for where, _ in parts)
-    result = subprocess.run(cmd, input=stdin, text=True, capture_output=True,
-                            cwd=ROOT / project, timeout=360)
+    project, groups = task
+    cmd = CLOJURE + ["-M", str(ROOT / "scripts/inspect-docs.clj")]
+    result = subprocess.run(cmd, input=json.dumps(groups, ensure_ascii=False),
+                            text=True, capture_output=True, cwd=ROOT / project, timeout=600)
     if result.returncode:
-        return False, f"FAILED {runner} in {project} ({locations})\n{result.stdout}{result.stderr}"
-    return True, result.stdout if runner == "terminal" else f"{runner} driver ran {locations}\n"
+        return False, f"FAILED in {project}\n{result.stdout}{result.stderr}"
+    return True, result.stdout
 
 
 def main(args, dest):
@@ -95,41 +67,29 @@ def main(args, dest):
     sessions = {}
     count = 0
     for path in files:
-        for name, runner, project, after, where, code in blocks(path if args.files else ROOT / path):
+        for name, project, where, code in blocks(path if args.files else ROOT / path):
             count += 1
             snippet = dest / f"{count:03d}.lain"
             with snippet.open("x", encoding="utf-8") as f:
                 f.write(code)
             where = where.removeprefix(str(ROOT) + "/")
-            context = sessions.setdefault((path, name or count), (runner, project, after, []))
-            if context[:3] != (runner, project, after):
-                raise ValueError(f"{where} session changed context")
-            context[3].append([where, str(snippet)])
+            context = sessions.setdefault((path, name or count), (project, []))
+            if context[0] != project:
+                raise ValueError(f"{where} session changed project")
+            context[1].append([where, str(snippet)])
             if args.extract:
-                print(f"{snippet}  {where}  {runner}  {project}  {name or '-'}  {after or '-'}")
+                print(f"{snippet}  {where}  {project}  {name or '-'}")
     if not count:
         raise ValueError("No Lain fences found")
     if args.extract:
         return 0
-    terminals, tasks = {}, []
-    for runner, project, after, parts in sessions.values():
-        if runner not in PROJECTS:
-            terminals.setdefault(project, []).append([runner, parts])
-        else:
-            text = "\n".join(Path(file).read_text() for _, file in parts)
-            if after:
-                text = (ROOT / project / after).read_text() + "\n" + text
-            if runner == "amb" and text.strip() != (ROOT / project / "search.lain").read_text().strip():
-                raise ValueError(f"{parts[0][0]} differs from the AMB runner's search.lain")
-            Path(parts[0][1]).write_text(text)
-            tasks.append((project, runner, [[runner, parts]]))
-    tasks = [(project, "terminal", groups) for project, groups in terminals.items()] + tasks
-    # Two cold JVMs can race to clone the same Git dependency. Prepare each
-    # project and alias once before running their examples concurrently.
+    projects = {}
+    for project, parts in sessions.values():
+        projects.setdefault(project, []).append(parts)
+    tasks = [(project, groups[i:i + 16]) for project, groups in projects.items()
+             for i in range(0, len(groups), 16)]
     if args.jobs > 1 and len(tasks) > 1:
-        for project, runner in dict.fromkeys((p, r) for p, r, _ in tasks):
-            subprocess.run(CLOJURE + ["-P"] + classpath(runner), cwd=ROOT / project,
-                           check=True, timeout=360)
+        subprocess.run(CLOJURE + ["-P", "-M"], cwd=ROOT, check=True, timeout=360)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         failures = 0
         for passed, message in pool.map(check, tasks):

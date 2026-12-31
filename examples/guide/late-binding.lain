@@ -1,3 +1,11 @@
 (define answer (later 41))
 
 (|> answer console:out)
+
+(define later
+  (network [x]
+    (+ x 1)))
+
+(|> (tracer:high-level answer)
+    (visualize)
+    console:out)

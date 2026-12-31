@@ -1,3 +1,5 @@
+(load-lain "lain:world")
+
 (define baseline 10)
 
 (define root (world:current))

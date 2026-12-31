@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define shift
   ((hypo-net 'one) [x]
     (+ x 1)))
@@ -11,4 +13,13 @@
 (define goal
   (= (shift input) 15))
 
-(ddb:solve goal)
+(define report
+  (ddb:solve-all goal))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level goal)
+    (visualize)
+    console:out)

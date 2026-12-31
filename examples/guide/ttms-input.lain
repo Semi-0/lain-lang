@@ -1,4 +1,4 @@
-(load-lain "../guide/ttms.lain")
+(load-lain "lain:ttms")
 
 (define a (ttms:init 2 1))
 
@@ -11,3 +11,21 @@
   (cond [(< a b) 10
          (= a b) 15
          else 20]))
+
+(console:out largest)
+
+(console:out band)
+
+(ttms:send a 2 8)
+
+(ttms:send b 2 8)
+
+(ttms:send b 3 9)
+
+(ttms:send b 4 7)
+
+(ttms:send a 3 3)
+
+(|> (tracer:high-level largest)
+    (visualize)
+    console:out)

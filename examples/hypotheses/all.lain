@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define result
   (f 5))
 
@@ -6,7 +8,7 @@
 (define report
   (ddb:solve-all result))
 
-(console:out (p:slot 'answers report))
+(|> report (slot 'answers) console:out)
 
 (define f
   ((hypo-net 'one) [x]
@@ -19,3 +21,7 @@
 (define f
   ((hypo-net 'triple) [x]
     (* x 3)))
+
+(|> (tracer:high-level result)
+    (visualize)
+    console:out)

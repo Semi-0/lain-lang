@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Exercise the installed launcher outside the checkout with no host Clojure."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = dict(line.split("=", 1) for line in (ROOT / "scripts/preview.env").read_text().splitlines())["VERSION"]
+
+# Independent consumers may emit in either order. Match whole result lines.
+EXPECTED = {
+    "cold-readings": ["-4"], "composition": ["42"], "constraints": ["3"],
+    "file-premises/main": ["[[shift ten 1]]", "shift=one | [false] expected true"],
+    "guide/bidirectional-ttms": ["20", "25", " [premises: east-reading@7]"],
+    "guide/expressions": ["5", "8", "7", ":freezing"],
+    "guide/import/main": ["42"], "guide/import/lazy": ["42"],
+    "guide/late-binding": ["42"], "guide/lazy-binding": ["42"],
+    "guide/partial-sum": ["7", "12"], "guide/propagators": ["7", "12"],
+    "guide/recursion": ["15"], "guide/reflection/main": [":propagator -> :cell, reciprocal: true"],
+    "guide/relations": ["3", "5", "2", "9"], "guide/struct-links": ["12", "celsius", "east"],
+    "guide/structure": ["-4", "12"],
+    "guide/ttms-commands": ["6", " [source: counter, timestamp: 4]"],
+    "guide/ttms-counter": ["9", "18", " [source: counter, timestamp: 10]"],
+    "guide/ttms-input": ["7", " [dependencies: a@3, b@4]"],
+    "hypotheses/all": ["[[ten] [triple]]"], "hypotheses/argument": ["15", "[[f ten 1]]"],
+    "hypotheses/bounded": ["[one]", "branch-limit"],
+    "hypotheses/chain": ["[41 45 15 5]"], "hypotheses/choose": ["[double]"],
+    "hypotheses/choose-backjump": ["[3 7 2]"],
+    "hypotheses/choose-chain": ["[plus-ten triple minus-four]"],
+    "hypotheses/choose-numbers": ["[1 3]"], "hypotheses/choose-reuse": ["[2 double]"],
+    "hypotheses/finite": ["[[plus-ten triple minus-four]]"],
+    "hypotheses/main": ["[[plus-ten triple minus-four]]", "    c=minus-four  answer"],
+    "hypotheses/mixed": ["[[ten 5]]"], "hypotheses/model": ["[[plus-ten triple minus-four]]"],
+    "hypotheses/open": ["42", "[[a plus-ten 1] [b triple 1] [c minus-three 1]]"],
+    "hypotheses/pythagorean": ["[[3 4 5] [4 3 5]]"], "hypotheses/reuse": ["[[1 one] [2 one]]"],
+    "hypotheses/shared": ["[[double]]"],
+    "hypotheses/upstream": ["41", "[[a plus-ten 1] [b triple 1] [c minus-four 1]]"],
+    "reference/alternatives": ["revised estimate accepted"], "reference/compose-views": ["5"],
+    "reference/fare": ["10", "19"], "reference/trace-snapshot": ["42"],
+    "reference/water-tank": ["30 litres used"],
+    "worlds/branch": ["[11 8 11 :pending 2]"], "worlds/data": ["7", "2"],
+    "worlds/rewrite": ["[11 8 10]"], "session-extension/main": ["hello from the project"],
+}
+
+# Enumeration deliberately does not choose a value in the live root.
+UNASSIGNED = {"all": {"f"}, "bounded": {"selected"}, "mixed": {"shift"},
+              "reuse": {"shift"}, "shared": {"transform"},
+              **dict.fromkeys(("finite", "main", "model"), {"a", "b", "c"})}
+
+
+def check(entry, lain, env, cwd):
+    name = str(entry.relative_to(ROOT))
+    key = str(Path(*entry.relative_to(ROOT).parts[1:]).with_suffix(""))
+    try:
+        r = subprocess.run([lain, "run", str(entry)], input="(session:undefined)\n(session:quit)\n",
+                           cwd=cwd, env=env, text=True, capture_output=True, timeout=360)
+    except subprocess.TimeoutExpired:
+        return f"{name} timed out"
+    errors = [line for line in r.stderr.splitlines()
+              if not line.startswith(("Picked up JAVA_TOOL_OPTIONS:", "Reflection warning,"))]
+    allowed = UNASSIGNED.get(entry.stem, set()) if key.startswith("hypotheses/") else set()
+    operators = set(re.findall(r":operator ([^,]+), :status :waiting-for-operator", r.stderr))
+    if (r.returncode or len(errors) != 1 or operators != allowed or
+            (not allowed and errors != ["[]"]) or ":undefined-operator" in r.stderr):
+        return f"{name} exit {r.returncode}\n{r.stderr[:3000]}"
+    missing = set(EXPECTED.get(key, [])) - set(r.stdout.splitlines())
+    if missing:
+        return f"{name} missed {sorted(missing)}\n{r.stdout[:1500]}"
+    if "(visualize" in entry.read_text() and "{:nodes [{" not in r.stdout:
+        return f"{name} missing topology\n{r.stdout[:1500]}"
+    print(f"PASS {name}", flush=True)
+
+
+def main(args):
+    with tempfile.TemporaryDirectory() as work:
+        env = dict(HOME=work, PATH="/usr/bin:/bin", LANG="C.UTF-8",
+                   JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx2200m")
+        if args.assets:
+            assets = args.assets.resolve()
+            env["LAIN_RELEASE_BASE"] = assets.as_uri()
+            subprocess.run(["bash", assets / VERSION / "install.sh", VERSION], env=env, check=True)
+            lain = Path(work) / ".local/bin/lain"
+        else:
+            lain = args.lain or shutil.which("lain")
+        if not lain or subprocess.check_output([lain, "--version"], env=env, text=True).strip() != VERSION:
+            sys.exit(f"Install {VERSION} or pass its staged --assets directory")
+        files = sorted(path for tree in ("examples", "templates") for path in (ROOT / tree).rglob("*.lain"))
+        if not files:
+            sys.exit("No examples found")
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            failures = [e for e in pool.map(lambda f: check(f, lain, env, work), files) if e]
+        for error in failures:
+            print(error, file=sys.stderr)
+        print(f"{len(files)} source files, {len(failures)} failures")
+        return int(bool(failures))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--assets", type=Path, help="directory containing the versioned release assets")
+    source.add_argument("--lain", type=Path, help="explicit launcher (default to lain on PATH)")
+    parser.add_argument("--jobs", type=int, default=2)
+    sys.exit(main(parser.parse_args()))

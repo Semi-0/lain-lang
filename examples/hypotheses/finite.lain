@@ -1,9 +1,14 @@
+(load-lain "lain:ddb")
+
 (define result
   (c (b (a 5))))
 
 (<-> result 41)
 
-(ddb:solve-all result)
+(define report
+  (ddb:solve-all result))
+
+(|> report (slot 'answers) console:out)
 
 (define a
   ((hypo-net 'plus-one) [x]
@@ -28,3 +33,9 @@
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level result)
+    (visualize)
+    console:out)

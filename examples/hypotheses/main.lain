@@ -1,12 +1,9 @@
-(define report
-  (ddb:solve goal))
+(load-lain "lain:ddb")
 
-(|> report (slot 'answers) console:out)
-
-(|> (ddb:explain report) console:out)
+(load-lain "model.lain")
 
 (|> (ddb:tree report) console:out)
 
-(|> (tracer:high-level report)
+(|> (tracer:high-level goal)
     (visualize)
     console:out)

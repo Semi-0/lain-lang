@@ -39,7 +39,6 @@ release/check-java-extension.sh
 release/build.sh "$VERSION" "$work/jre"
 mv "target/release/$VERSION" "$work/assets/"
 cd "$src/public"
-scripts/build-ttms-preview "$VERSION" "$work/assets/$VERSION"
 (cd "$work/assets/$VERSION"; sha256sum -c ./*.sha256)
 
 # Relocate the same CLI into the guest without the host's installation path.
@@ -56,15 +55,19 @@ cp -R templates/session-extension "$work/suites/project"
 for component in infrastructure compiler runtime; do
   repo=$src/runtime
   if [[ $component != runtime ]]; then
-    pins=("$HOME/.gitlibs/libs/io.github.Semi-0/lain-$component/"*)
-    test "${#pins[@]}" = 1
-    repo=${pins[0]}
-    grep -Fq "$(basename "$repo")" "$src/runtime/deps.edn"
+    # Both versions may have fetched this library. Use only the candidate pin.
+    pin=$(awk -v component="io.github.Semi-0/lain-$component" '
+      index($0, component) {found=1}
+      found && /:git\/sha/ {split($0, parts, "\""); print parts[2]; exit}
+    ' "$src/runtime/deps.edn")
+    [[ $pin =~ ^[0-9a-f]{40}$ ]]
+    repo="$HOME/.gitlibs/libs/io.github.Semi-0/lain-$component/$pin"
+    test -d "$repo/test"
   fi
   mkdir "$work/suites/$component"
+  if [[ $component == compiler ]]; then cp -R "$repo/examples" "$work/suites/compiler/"; fi
   cp -R "$repo/test" "$work/suites/$component/"
   if [[ $component != infrastructure ]]; then
     cp -R "$repo/dev" "$work/suites/$component/"
   fi
 done
-cp -R "$HOME"/.gitlibs/libs/io.github.Semi-0/lain-compiler/*/examples "$work/suites/compiler/"

@@ -1,3 +1,5 @@
+(load-lain "heartbeat.lain")
+
 (define alert
   (|> heartbeat (event:substitute "live session extended")))
 

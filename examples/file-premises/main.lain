@@ -1,4 +1,21 @@
-(let [one (file-load file-composition "one.lain" "one")
-      ten (file-load one "ten.lain" "ten")
-      definitions (file-load ten "goal.lain" "goal")]
-  (file-run definitions "search.lain"))
+(load-lain "lain:ddb")
+
+(load-lain "goal.lain")
+
+(define goal
+  (accepts (ddb:choice shift)))
+
+(define report
+  (ddb:solve goal))
+
+(|> report (slot 'premises) console:out)
+
+(load-lain "one.lain")
+
+(load-lain "ten.lain")
+
+(|> (ddb:explain report) console:out)
+
+(|> (tracer:high-level goal)
+    (visualize)
+    console:out)

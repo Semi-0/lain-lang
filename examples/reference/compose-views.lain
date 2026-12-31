@@ -1,8 +1,13 @@
-(define selection (let-cell [port] port))
-(define values (map (network [item] (tracked+ item 1)) (list 2 3)))
-(define rows (transpose values :list))
-(define list-view (selectable rows selection))
-(define sources (sources-of (focus rows selection)))
-(define detail-view (map (network [ref] (strongest-of ref)) sources))
-(define dashboard (juxtapose list-view detail-view))
-(xr:io dashboard)
+(define west 2)
+
+(define east 3)
+
+(define total (+ west east))
+
+(define focused (tracer:high-level total))
+
+(define draw (visualize))
+
+(|> total console:out)
+
+(|> focused draw console:out)

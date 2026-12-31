@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define shift
   ((hypo-net 'one) [x]
     (+ x 1)))
@@ -7,21 +9,25 @@
     (+ x 10)))
 
 (define options
-  (let-cell [object note]
-    (p:slot 'run shift object)
-    (p:slot 'note note object)
-    object))
+  (struct
+    'run shift
+    'note (let-cell [pending] pending)))
 
 (define selected
-  (p:slot 'run options))
+  (|> options (slot 'run)))
 
 (define goal
   (= (selected 5) 6))
 
-(define first-answer
-  (p:slot 'answer report))
+(|> report (slot 'answer) console:out)
 
 (define report
   (ddb:solve goal 1))
 
-first-answer
+(|> report (slot 'status) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level goal)
+    (visualize)
+    console:out)

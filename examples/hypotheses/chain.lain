@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define after-a
   (a 5))
 
@@ -9,9 +11,13 @@
 
 (<-> result 41)
 
-(ddb:solve result)
+(define report
+  (ddb:solve result))
 
-(console:out (data:vector result after-b after-a 5))
+(define chain
+  (data:vector ((slot 'value) report) after-b after-a 5))
+
+(console:out chain)
 
 (define a
   ((hypo-net 'plus-one) [x]
@@ -36,3 +42,7 @@
 (define c
   ((hypo-net 'minus-four) [x]
     (- x 4)))
+
+(|> (tracer:high-level result)
+    (visualize)
+    console:out)

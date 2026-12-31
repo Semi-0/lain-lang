@@ -1,3 +1,5 @@
+(load-lain "src/messages.lain")
+
 (define greeting (project:greet project-label))
 
 (|> greeting console:out)

@@ -1,5 +1,0 @@
-(load-primitive-environment "../reference/ttms-steps.clj")
-
-(define ttms:apply-step
-  (network [previous step]
-    (step previous)))

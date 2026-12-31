@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (domain a (range 1 5))
 (domain b (range 1 5))
 (domain c (range 1 5))
@@ -6,4 +8,13 @@
   (= (+ (* a a) (* b b))
      (* c c)))
 
-(ddb:solve goal)
+(define report
+  (ddb:solve-all goal))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level goal)
+    (visualize)
+    console:out)

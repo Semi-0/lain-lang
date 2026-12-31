@@ -1,4 +1,4 @@
-(define heartbeat (time:in 1000))
+(load-lain "heartbeat.lain")
 
 (-> heartbeat (console:echo "heartbeat"))
 

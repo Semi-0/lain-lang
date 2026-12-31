@@ -1,10 +1,18 @@
 (define raw (time:forever))
+
 (define adjusted (+ raw 10))
+
 (define result (* adjusted 2))
 
 (define diagram (trace:observe-live adjusted 'both))
+
 (define dashboard-cells (list "raw" "adjusted" "result"))
+
 (define dashboard-layout
   (list (list "topology" "tree")
         (list "timeline")
         (list "chart" "dependency")))
+
+(|> diagram
+    (visualize)
+    console:out)

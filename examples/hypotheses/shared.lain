@@ -1,3 +1,5 @@
+(load-lain "lain:ddb")
+
 (define transform
   ((hypo-net 'increment) [x]
     (+ x 1)))
@@ -13,4 +15,17 @@
   (transform 8))
 
 (require (= a 10))
-(require (= b 16))
+
+(define goal
+  (= b 16))
+
+(define report
+  (ddb:solve-all goal))
+
+(|> report (slot 'answers) console:out)
+
+(|> (ddb:tree report) console:out)
+
+(|> (tracer:high-level goal)
+    (visualize)
+    console:out)

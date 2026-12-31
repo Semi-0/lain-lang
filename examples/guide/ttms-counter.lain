@@ -1,4 +1,4 @@
-(load-lain "../guide/ttms.lain")
+(load-lain "lain:ttms")
 
 (define reading (let-cell [port] port))
 
@@ -11,3 +11,21 @@
 (ttms:scan (* reading 2) accumulate counter)
 
 (define doubled (* counter 2))
+
+(console:out counter)
+
+(console:out doubled)
+
+(ttms:send reading 1 3)
+
+(ttms:send reading 2 3)
+
+(ttms:send reading 2 3)
+
+(ttms:send reading 1 3)
+
+(ttms:send reading 3 -2)
+
+(|> (tracer:high-level counter)
+    (visualize)
+    console:out)

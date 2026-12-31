@@ -1,3 +1,5 @@
+(load-lain "lain:world")
+
 (define branch-scores
   (network []
     (let-cell [baseline delta]

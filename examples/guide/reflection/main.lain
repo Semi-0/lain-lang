@@ -1,3 +1,7 @@
+(load-lain "lain:world")
+
+(load-lain "lain:reflection")
+
 (define total (+ 7 5))
 
 (define inspect-producer

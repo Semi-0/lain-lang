@@ -1,9 +1,27 @@
-(load-lain "../guide/ttms.lain")
+(load-lain "lain:ttms")
 
-(load-lain "../guide/steps.lain")
+(load-lain "steps.lain")
 
 (define incoming (let-cell [port] port))
 
 (define counter (ttms:init 1 0))
 
 (ttms:scan incoming ttms:apply-step counter)
+
+(console:out counter)
+
+(ttms:send incoming 1 advance)
+
+(ttms:send incoming 2 double-it)
+
+(ttms:send incoming 2 double-it)
+
+(ttms:send incoming 3 advance)
+
+(ttms:send incoming 1 advance)
+
+(ttms:send incoming 4 advance)
+
+(|> (tracer:high-level counter)
+    (visualize)
+    console:out)

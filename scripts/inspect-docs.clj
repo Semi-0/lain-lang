@@ -1,35 +1,24 @@
 ;; Run from the selected project. One fresh session per independent example.
 (require '[clojure.edn :as edn]
          '[clojure.string :as str]
-         '[propagators.compiler.lowering.application :as app]
-         '[propagators.compiler.model.env :as env]
-         '[propagators.compiler.model.env.index :as index]
-         '[propagators.infra.cells.value :as value]
-         '[propagators.infra.network :as net]
          '[propagators.runtime.api :as api]
          '[propagators.runtime.project :as project]
-         '[propagators.runtime.session.file-loader :as loader])
+         '[propagators.runtime.session.input :as input]
+         '[propagators.runtime.world :as world])
 
-(defn unresolved [session]
-  (let [n (:program/net @session)
-        names (into (env/binding-names n)
-                    (for [[[kind _ label] id] (index/runtime-topology n)
-                          :when (= kind :binding)]
-                      [id label]))
-        pending? #(value/unusable? (net/network-cell-strongest n %))]
-    (into (sorted-set)
-          (concat
-           (for [{:keys [operator]} (api/inspect session {:kind :unresolved-operators})]
-             (str (or operator "<anonymous>")))
-           ;; The terminal scanner visits top-level applications. Include
-           ;; realized nested calls and stages passed as arguments to |>.
-           (for [{:keys [operator-id argument-ids]} (app/application-topologies n)
-                 id (if (= '|> (names operator-id))
-                      (cons operator-id (rest argument-ids)) [operator-id])
-                 ;; Generated applications can contain unused anonymous
-                 ;; ports. Only a lexical name identifies a missing binding.
-                 :when (and (names id) (pending? id))]
-             (str (names id)))))))
+(defn- witness [state {:keys [query report]}]
+  ;; Enumeration leaves the live root unassigned. Inspect a private copy
+  ;; under a real answer, so a missing function in the selected body still fails.
+  (if (and (:all? query) (:answer report))
+    (input/apply-program-updates
+     state (mapv (fn [choice v] (world/tell-update (world/tell (:cell choice) v)))
+                 (:choices query) (:answer report)))
+    state))
+
+(defn unresolved [live]
+  (let [session (atom (reduce witness @live (vals (:ddb/queries @live))))]
+    (into (sorted-set) (map #(str (or (:operator %) "<anonymous>")))
+          (api/inspect session {:kind :unresolved-operators}))))
 
 ;; Project entry declarations must settle before world:current is sampled.
 ;; Put a unique, short-lived entry beside the manifest, just as lain run does.
@@ -40,25 +29,20 @@
       (project/open-project {:file entry})
       (finally (.delete entry)))))
 
-(defn check [[runner parts]]
+(defn check [parts]
   (let [where (str/join ", " (map first parts))]
     (try
-      (let [entry? (= "entry" runner)
-            session (if entry? (open-entry (second (first parts))) (project/open-project {}))]
+      (let [session (open-entry (second (first parts)))]
         (try
-          (doseq [[location file] (if entry? (rest parts) parts)]
-            (loader/load-source! session (slurp file) {:client-id location}))
-          ;; A failed load is a receipt, even when no later call used the file.
-          (let [errors (for [{:keys [status receipt]} (vals (:environment/effects @session))
-                             :when (= :failed status)]
-                         (or (get-in receipt [:diagnostics 0 :message]) "no diagnostic"))]
-            (when (seq errors)
-              (throw (ex-info (str "environment effect failed " (str/join ", " (sort errors))) {}))))
+          (doseq [[location file] (rest parts)]
+            (let [r (project/submit-source! session {:source (slurp file) :client-id location})]
+              (when-let [error (:error r)]
+                (throw (ex-info (:message error) error)))))
           (let [missing (unresolved session)]
             (when (seq missing)
               (throw (ex-info (str "unresolved operators " (str/join ", " missing)) {}))))
           (finally (project/close! session))))
-      (println runner where)
+      (println "terminal" where)
       true
       (catch Exception e
         (println "FAILED" where (ex-message e))
