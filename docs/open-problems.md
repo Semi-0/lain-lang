@@ -369,6 +369,88 @@ retained result and admitted new source in its own lexical child.
 reflective environment with defined authority. Specify how version
 history, World identity, and resource lifetimes behave under live edits.
 
+### Computation as data
+
+Can an evolving computation itself become a first-class value?
+
+Lisp made it possible to manipulate code as data. What would it take to
+pass a running computation to another computation? The value might include
+executable topology, the information in each cell, pending tasks,
+continuations, dependencies, logical time, and execution history. Another
+network could inspect it, compose it with a second computation, suspend
+and resume it, transform it, or explore several branches.
+
+Imagine capturing a network after a clock ticks but before a pending
+console write. Two branches resume from that point. Which branch, if
+either, owns the write? What should each branch see on the next tick?
+
+**Progress.** The compiler retains representations of applications.
+One-time networks can inspect frozen snapshots. An experimental runner
+uses continuations to pause, fork execution history, and resume while
+rejecting stale continuations. The [World API](world-api.md) supports
+isolated branches and observations. These experiments establish pieces
+of the model. A general resumable computation remains an open question.
+[Snapshot and one-time network tests](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/test/propagators/runtime/network_observation_test.clj) · [Controlled execution tests](https://github.com/Semi-0/lain-infrastructure/blob/a560530545393aa41887a07f5c3da8e3fa48bdd1/test/propagators/infra/experimental/runner_constructor_test.clj#L190-L230)
+
+**Open.** Could a common abstraction describe a program, its runtime
+state, and the executable worlds it can inhabit?
+
+- What is the smallest representation from which a computation can resume?
+- Can a Lain program receive a continuation as a first-class value and
+  decide when to invoke it?
+- Can an entire computation, including its pending work, be a hypothesis?
+- Which transformations preserve what the network knows and the evidence
+  supporting it?
+- How should suspension, branching, and replay handle external effects,
+  resource ownership, and logical time?
+- Can a computation keep its logical identity when the runtime
+  [moves it out of memory](#transparent-network-hibernation-and-memory-reclamation)?
+
+### Program evolution as computation
+
+Can the evolution of a program itself become programmable?
+
+Editing source, running a program, managing versions, testing changes, and
+collaborating on them usually involve separate tools. Building on
+[computation as data](#computation-as-data), could a Lain program describe
+the conditions under which another program may evolve? Versions,
+transformations, behavioral requirements, dependencies, and alternative
+implementations would all become objects of computation.
+
+Suppose two contributors independently fix a temperature display. One
+converts Fahrenheit to Celsius at the sensor. The other does the conversion
+at the display. Each change passes the same test in isolation. The edits
+touch different files, yet combining them converts the reading twice.
+Could the network explain the conflict and identify the assumptions
+under which either change works?
+
+**Progress.** [Hypothetical networks](../examples/hypotheses/README.md)
+let a search consider alternative definitions. The World API can
+[evaluate a candidate definition](world-api.md#evaluate-a-candidate-definition)
+in isolation. [Situation calculus](#situation-calculus) records how a
+branch arose, and [computational reflection](#reflective-static-and-dynamic-analysis)
+offers ways to inspect the resulting network.
+
+**Open.** How far can program evolution become part of the computation
+itself, alongside existing version control systems?
+
+- Can program transformations compose as computational operations?
+- Can each alternative implementation run in a hypothetical world?
+- Can behavioral constraints guide which changes to accept or reject?
+- Can dependency tracking identify what needs revision while preserving
+  unaffected computational state?
+- How can independently developed changes be merged according to their
+  semantic compatibility, even when textual comparison misses a conflict?
+- Can a program inspect and change the rules governing its own evolution?
+
+In a collaborative experiment, human programmers or AI agents could
+propose transformations independently. The environment would check their
+consequences, investigate compatibility, and retain the evidence for each
+decision. How could participants coordinate without a central authority?
+Whose evidence should they trust, what must they verify again after
+concurrent edits, and when can they safely
+[share a learned contradiction](#when-can-workers-share-a-learned-contradiction)?
+
 ### Test framework
 
 What should a test framework for propagator programming look like? Beyond
