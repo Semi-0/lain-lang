@@ -120,6 +120,8 @@ and recorded evidence show the relationships available from the runtime.
 
 For `juxtapose`, `transpose`, and selection shared between composed views,
 see the [visualizer composition API and import instructions](libraries.md#compose-views-and-share-a-selection).
+For examples that combine a live tracer with topology, timeline, chart, and
+evidence panels, see [Compose a trace with dashboard views](libraries.md#compose-a-trace-with-dashboard-views).
 
 | Layer | Entry point | Inputs and result |
 |---|---|---|
