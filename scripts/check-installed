@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run in a fresh HOME, with no production source directories on the classpath.
+set -euo pipefail
+assets=$1
+fixtures=$2
+version=$3
+export LAIN_RELEASE_BASE="file://$assets" XDG_DATA_HOME="$HOME/.local/share"
+bash "$assets/$version/install.sh" "$version"
+export PATH="$HOME/.local/bin:$PATH"
+test "$(lain --version)" = "$version"
+root="$XDG_DATA_HOME/lain/versions/$version"
+cp -R "$fixtures" "$HOME/suites"
+cd "$HOME/suites"
+chmod -R u+w .
+ln -s "$root/examples" runtime/examples
+# Infrastructure tests also read several source files by relative path.
+for path in "$root"/lib/*; do
+  if [[ -d "$path/propagators/infra" ]]; then ln -s "$path" infrastructure/src; fi
+done
+(cd project; printf '%s\n' '(session:quit)' | lain run main.lain | tee output
+ grep -Fx 'hello from the project' output)
+
+# Match the installed launcher's classpath order. Use the same entry points
+# as clojure -M:test without resolving or compiling against a source checkout.
+printf -v classpath '%s:' "$root"/lib/*
+for component in infrastructure compiler runtime; do
+  echo "Testing installed $component with $version"
+  (
+    cd "$component"
+    test -f test/run_tests.clj
+    "$root/jre/bin/java" -XX:ActiveProcessorCount=2 -Xmx3g \
+      -cp "${classpath}test:dev" clojure.main -m run-tests | tee results
+    grep -Eq '^:tests [1-9][0-9]* :assertions [1-9][0-9]* :failures 0 :errors 0$' results
+  )
+done

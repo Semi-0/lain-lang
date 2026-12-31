@@ -47,3 +47,22 @@ mkdir "$work/cli"
 cp -R "$cli"/{libexec,deps.edn,tools.edn,example-deps.edn} "$work/cli/"
 sed 's/^install_dir=.*/install_dir="$LAIN_CLI"/' "$(command -v clojure)" > "$work/cli/clojure"
 chmod +x "$work/cli/clojure"
+
+# Supply only the pinned test runners, fixtures and dev helpers to the deployed VM.
+mkdir "$work/suites"
+cp -R templates/session-extension "$work/suites/project"
+for component in infrastructure compiler runtime; do
+  repo=$src/runtime
+  if [[ $component != runtime ]]; then
+    pins=("$HOME/.gitlibs/libs/io.github.Semi-0/lain-$component/"*)
+    test "${#pins[@]}" = 1
+    repo=${pins[0]}
+    grep -Fq "$(basename "$repo")" "$src/runtime/deps.edn"
+  fi
+  mkdir "$work/suites/$component"
+  cp -R "$repo/test" "$work/suites/$component/"
+  if [[ $component != infrastructure ]]; then
+    cp -R "$repo/dev" "$work/suites/$component/"
+  fi
+done
+cp -R "$HOME"/.gitlibs/libs/io.github.Semi-0/lain-compiler/*/examples "$work/suites/compiler/"

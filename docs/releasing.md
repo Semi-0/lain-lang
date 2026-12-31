@@ -17,11 +17,21 @@ Both version labels currently use the same runtime revision. This tests
 the update mechanism. Switch the older fixture to a published archive
 once one exists.
 
-A second guest rebuilds the terminal and the TTMS companion using the
+The full infrastructure, compiler and runtime suites run against a fresh
+installation. Each repository supplies its pinned test runner and fixtures.
+The JRE and production classpath come from the installed archive. The
+session-extension template must also print its greeting through `lain run`.
+A missing or empty suite, a failing assertion or a test error fails the job.
+This check runs in a clean NixOS VM on KVM hosts. On hosted ARM64 runners
+without nested KVM it runs directly in the Ubuntu runner VM with a fresh
+home directory. The installation and rebuild tests still run inside NixOS
+on both architectures.
+
+A separate guest rebuilds the terminal and the TTMS companion using the
 prefetched dependencies. The companion build runs both examples from
 the extracted archive and compares the archive byte for byte with the
 host build. Each architecture uploads only its candidate directory after
-both VM tests pass. Check all three jobs before selecting artifacts.
+all deployment checks pass. Check all three jobs before selecting artifacts.
 
 To reproduce the deployment checks on Linux, use Git, Bash, GNU tools,
 curl, Java 21 with `JAVA_HOME` set, Clojure CLI 1.12.4.1618 and Nix.
@@ -30,6 +40,7 @@ The staging script builds the committed checkout at `HEAD`.
 ```bash
 stage="$(mktemp -d)/preview"
 scripts/stage-preview "$stage"
+scripts/verify-preview "$stage" suite  # requires KVM
 scripts/verify-preview "$stage" install
 scripts/verify-preview "$stage" rebuild
 ```

@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: preview-${{ github.workflow }}-${{ github.ref }}
+  # Let a main-branch deployment finish even when another commit arrives.
+  group: preview-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -64,6 +65,15 @@ jobs:
           source scripts/preview.env
           echo "candidate=$(realpath "$STAGE/assets/$VERSION")" >> "$GITHUB_OUTPUT"
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Run all three suites and the project template against the installation
+        run: |
+          if [[ $(uname -m) == aarch64 && ! -e /dev/kvm ]]; then
+            echo "Testing the installation in the native ARM64 runner VM (no nested KVM)"
+            source scripts/preview.env
+            HOME=$(mktemp -d) scripts/check-installed "$STAGE/assets" "$STAGE/suites" "$VERSION"
+          else
+            scripts/verify-preview "$STAGE" suite
+          fi
       - name: Install, upgrade, run the REPL and reject a corrupt update
         run: scripts/verify-preview "$STAGE" install
       - name: Rebuild in NixOS and compare the tested TTMS archive
