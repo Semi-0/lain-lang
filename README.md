@@ -32,7 +32,7 @@ offer something different.
 Lain is an ongoing experiment. It is an invitation to explore what programming
 might become when we begin with a different set of computational assumptions.
 
-And ofc let’s all love lain
+And of course, Let’s all love lain.
 
 ## Quickstart
 
