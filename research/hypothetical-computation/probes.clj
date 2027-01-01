@@ -4,6 +4,8 @@
             [lab :as lab :refer [check]]
             [measure :as measure]
             [observe :as obs]
+            [propagators.compiler.model.env :as env]
+            [propagators.infra.datastructures.event :as event]
             [propagators.infra.datastructures.compound-object :as obj]
             [propagators.infra.datastructures.tms.core :as tms]
             [propagators.infra.network :as net]
@@ -95,6 +97,105 @@
 
 (defn- example [name]
   (lab/replace-once (slurp (str "../counterexamples/" name ".lain")) lab/import-ddb ""))
+
+(defn- payload [v]
+  ;; Inspect the event for the test only. The solver receives the original cell.
+  (if (event/event-projection? v)
+    (let [events (event/projection-facts v)]
+      (check (= 1 (count events)) "Expected one active reading" {})
+      (event/event-value (first events)))
+    v))
+
+(defn- reading [{:keys [status value]}]
+  (if (= :ready status) (payload value) status))
+
+(defn- meter-run [before revisions]
+  (lab/with-session
+   'upstream
+   (fn [s _]
+     (let [[start proposals] (parts 'partial)
+           first-report (lab/submit! s (str before start proposals
+                                            "(define normal (network [n] (+ n lag)))
+                                             (define plain (= (normal 5) 7))"))
+           scope (:program/env @s)
+           ;; Keep the event's source ID available after its value contradicts.
+           origin (atom nil)]
+       (check (= '[[sensor]] (lab/paths (:report first-report) 'pending))
+              "The absent reading should leave the sensor unresolved" {})
+       (mapv
+        (fn [[source expected]]
+          (let [{:keys [data state record]} (obs/trace! s source)
+                w (world/capture s)
+                lag (world/observe w 'lag)
+                _ (when (event/event-projection? (:value lag))
+                    (let [id (-> lag :value event/projection-facts first event/source)]
+                      (check (= id (or @origin id)) "Input source changed" {})
+                      (reset! origin id)))
+                source-cell (if @origin (world/observe w @origin) lag)
+                visible? (= (:cell lag) (env/resolve-binding-id (:program/net @s) scope 'lag))
+                replay (obs/replay-all state (:query data))
+                result (ffirst (:checks (second (:steps record))))
+                summary [(reading source-cell) (reading lag) visible?
+                         (reading (world/observe w 'plain)) result]]
+            (check (= expected summary) "Input, lexical scope or predicate changed"
+                   {:source source :expected expected :found summary})
+            (check (and (= 3 (count replay) (get-in data [:report :tells]))
+                        (= (mapv (juxt first second) replay)
+                           (mapv (juxt :path :step) (:steps record)))
+                        (= (if (true? result) '[[fixed] [sensor]] '[[fixed]])
+                           (get-in data [:report :answers]))
+                        (= (if (false? result) '[[[estimate sensor]] [[estimate slow]]]
+                               '[[[estimate slow]]])
+                           (mapv :literals (:nogoods record)))
+                        (zero? (:carried record)))
+                   "Obsolete answer or invalid proof on revision" {:source source})
+            {:input source :readings summary :direct (= (:cell lag) (:cell source-cell))
+             :report (summarize data) :nogoods (mapv :literals (:nogoods record))}))
+        revisions)))))
+
+(defn- revisions []
+  (let [library "(load-lain \"lain:ttms\")"
+        initial "(define lag (ttms:init 2 1))"
+        yes [2 2 true true true]
+        unseen [2 2 false :pending :pending]
+        change (fn [setup last-reading]
+                 [[setup yes]
+                  ["(ttms:send lag 2 3)" [3 3 true false false]]
+                  ["(ttms:send lag 3 2)" yes]
+                  ["(ttms:send lag 0 4)" yes]
+                  ["(ttms:send lag 1 4)" last-reading]])
+        port "(define lag (let-cell [port] port))"
+        direct [:contradiction :contradiction true true :pending]
+        linked [:contradiction 2 true true true]]
+    {:premise (meter-run "" [[(str port " (premise-input 2 'meter 1 lag)") yes]
+                             ["(premise-retract 'meter 2 lag)" [:stale :stale true :stale :pending]]
+                             ["(premise-believe 'meter 3 lag)" yes]])
+     :early-import (meter-run library (change initial linked))
+     :late-import (meter-run "" [[(str library " " initial) unseen]])
+     :late-scalar (meter-run "" [[(str library " (define lag 2)") unseen]])
+     :direct (meter-run (str library " " port) (change "(ttms:send lag 1 2)" direct))
+     :reserved (meter-run port (change (str library " (ttms:send lag 1 2)") direct))}))
+
+(defn- temporal-clearance []
+  (let [source (example "temporal-clearance")
+        run (fn [text]
+              (lab/with-session
+               'upstream
+               (fn [s output]
+                 (let [{:keys [record data]} (obs/trace! s text)
+                       gate (ffirst (:checks (first (:steps record))))]
+                   (check (and (some true? @output) (true? (payload gate)))
+                          "Clearance was not true" {})
+                   [(if (event/event-projection? gate) :event :scalar)
+                    (summarize data) (mapv :literals (:nogoods record))]))))
+        event-case (run source)
+        scalar-case (run (lab/replace-once source "(ttms:init true 1)" "true"))]
+    (check (and (= :event (first event-case)) (= :scalar (first scalar-case))
+                (= 'unsatisfiable (:status (second event-case)))
+                (= '[[[travel walk]] [[travel rail]]] (last event-case))
+                (= '[[walk]] (:answers (second scalar-case))))
+           "Recheck the comparison of a versioned Boolean with true" {})
+    [event-case scalar-case]))
 
 (defn- compound []
   (let [ordinary
@@ -259,7 +360,8 @@
                       [:enumeration #(effect 'ddb:solve-all)] [:commit #(effect 'ddb:solve)]
                       [:compound compound] [:returned-list returned-list]
                       [:returned-policy returned-policy] [:inherited inherited]
-                      [:collaboration collaboration]]]
+                      [:collaboration collaboration]
+                      [:revisions revisions] [:temporal-clearance temporal-clearance]]]
       (println "Checking" k) (flush)
       (let [result (test)]
         (binding [*out* writer] (prn [k result]) (flush)))))

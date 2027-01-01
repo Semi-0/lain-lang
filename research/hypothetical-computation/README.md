@@ -136,7 +136,7 @@ unsatisfiable. The failed check carries no route evidence. DDB falls
 back to the full assigned prefix, which is safe here but tells us little
 about the cause.
 
-There are two important limits in the [control runs](evidence/probes.edn).
+Two limits stood out in the [control runs](evidence/probes.edn).
 
 * If `lag` itself contradicts, the World observer sees a contradiction at
   `lag`. The arithmetic operation produces no usable value, so the sensor's
@@ -146,6 +146,46 @@ There are two important limits in the [control runs](evidence/probes.edn).
   `unsatisfiable` at tick 3. The singular `answer` still exposes `[walk]`
   from tick 2. Read the plural result and status together. The
   [publisher][publisher] only writes fields present in the new report.
+
+### What happens when the same input changes?
+
+The [revision probes](evidence/probes.edn) run the sensor alongside
+an ordinary network with the same calculation. Withdrawing the premise
+for a reading of 2 moves the sensor from accepted to pending. Restoring
+that premise at a higher epoch restores the answer. The independent
+fixed estimate stays valid throughout.
+
+With a versioned input from `lain:ttms`, the readings 2, 3 and 2 at
+successive revisions accept, reject and accept the sensor. The nogood
+against the sensor disappears when the reading changes back. Each
+submission builds all three worlds again. Three details matter here.
+
+* **Scope matters for a late definition.** A session extension introduces
+  a [child lexical frame][extension]. After loading `lain:ttms` into an
+  existing session, a new definition of `lag` in that frame is invisible
+  to both earlier closures. Even a plain 2 leaves both waiting. Import
+  first, or define the input cell in the original frame and send readings
+  to that cell after the import. Both orders then work.
+* **A conflicting revision can be hidden.** A late message for the
+  previously unused revision 0 leaves revision 3 in force. Reusing
+  revision 1 with a different value [contradicts the source][merge].
+  With a directly addressed input cell the sensor becomes pending.
+  With `(define lag (ttms:init 2 1))`, `lag` is a separate cell. It
+  retains 2 and the sensor remains an answer. The ordinary derived
+  predicate still reads true in both runs. Check the original source
+  before trusting a retained answer.
+* **A versioned Boolean can reject a valid route.** Run
+  [temporal-clearance.lain](counterexamples/temporal-clearance.lain).
+  The console prints `true`, yet `(require clearance)` rejects both
+  routes. Replacing `(ttms:init true 1)` with `true` admits `walk`.
+  [World observation][observe] returns the event projection and the
+  [predicate check][predicate] compares that whole value with a Boolean.
+  Both learned exclusions describe this mismatch. Neither establishes
+  that the clearance was false.
+
+These are controls outside the timed comparison. An observation protocol
+for versioned predicates needs to say which source revisions support
+each result and how an empty, superseded or conflicting set should behave.
 
 ### A case where previous work really was reused
 
@@ -305,6 +345,10 @@ The [Heuristic World experiments][heuristic] and
 Their additional reuse rules are outside this preview measurement.
 See [methods, versions and raw evidence](METHODS.md) for reproduction.
 
+[extension]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/session/extension.clj#L244-L289
+[merge]: https://github.com/Semi-0/lain-infrastructure/blob/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/src/propagators/infra/datastructures/event/core.clj#L214-L229
+[observe]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/world.clj#L62-L80
+[predicate]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/ddb/facts.clj#L119-L147
 [publisher]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/ddb/language.clj#L156-L187
 [slot]: https://github.com/Semi-0/lain-infrastructure/blob/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/src/propagators/infra/datastructures/compound_object/network_slot.clj#L55-L76
 [accessor]: https://github.com/Semi-0/lain-infrastructure/blob/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/src/propagators/infra/datastructures/compound_object/merge.clj#L101-L122

@@ -1,0 +1,31 @@
+(load-lain "lain:ddb")
+(load-lain "lain:ttms")
+
+;; The terminal shows true. The closed question still rejects both routes
+;; on alpha.2. Replace the event below with true to obtain [[walk]].
+(define clearance
+  (ttms:init true 1))
+
+(|> clearance console:out)
+
+(define travel
+  ((hypo-net 'walk) [hops]
+    (+ hops 1)))
+
+(define travel
+  ((hypo-net 'rail) [hops]
+    (+ hops 2)))
+
+(require clearance)
+
+(define fits
+  (= (travel 4) 5))
+
+(ddb:close fits)
+
+(define report
+  (ddb:solve-all fits))
+
+(|> report (slot 'answers) console:out)
+
+(|> report (slot 'status) console:out)

@@ -155,6 +155,22 @@ application frames at the root and changes from the immediate parent.
 `:degree` counts incoming and outgoing neighbors of the goal.
 Object identity is only evidence about storage sharing in this execution.
 
+The supplemental `:revisions` probe in [probes.edn](evidence/probes.edn)
+reuses the first two parts of the missing-reading program. Each entry
+includes the submitted expression, all learned decision sets and a
+`:readings` vector. In order, the vector gives the source reading, the
+reading at the named cell, whether that binding resolves to the same
+cell from the original frame, the ordinary predicate and the sensor
+predicate in the hypothetical world. `:direct` tells whether the source
+and the named cell are identical. The observer retains the original
+source ID to inspect it if a conflict removes the event. Every update
+is checked by replaying the three choices. The separate
+`:temporal-clearance` pair compares an event-valued predicate with its
+scalar control. The observer reads the payload for diagnosis only.
+Neither probe changes the values that the solver inspects. The controls
+characterize the installed preview, including its failures. Revisit
+their expectations when those failures are fixed.
+
 ## Measurement boundaries
 
 The machine ran the bundled Temurin 17.0.21.1+2 on Linux AArch64.
