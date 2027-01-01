@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Upstream DDB skips temporary networks for absent fields. Reflected slots
+  keep their live cells, and derived node IDs stay stable across upgrades.
 - A live `ddb:solve-all` query accepts a true clocked predicate and clears
   the previous answer and its premises when the evidence changes.
 - Conflicts follow named bindings. Conditional readings retain the current
