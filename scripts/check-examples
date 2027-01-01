@@ -63,17 +63,20 @@ def check(entry, lain, env, cwd):
     name = str(entry.relative_to(ROOT))
     key = str(Path(*entry.relative_to(ROOT).parts[1:]).with_suffix(""))
     try:
-        r = subprocess.run([lain, "run", str(entry)], input="(session:undefined)\n(session:quit)\n",
+        r = subprocess.run([lain, "run", str(entry)], input='(console:out (str "@inspection " (session:undefined)))\n(session:quit)\n',
                            cwd=cwd, env=env, text=True, capture_output=True, timeout=360)
     except subprocess.TimeoutExpired:
         return f"{name} timed out"
     errors = [line for line in r.stderr.splitlines()
               if not line.startswith("Picked up JAVA_TOOL_OPTIONS:")]
     allowed = UNASSIGNED.get(entry.stem, set()) if key.startswith("hypotheses/") else set()
-    operators = set(re.findall(r":operator ([^,]+), :status :waiting-for-operator", r.stderr))
-    if (r.returncode or len(errors) != 1 or operators != allowed or
-            (not allowed and errors != ["[]"]) or ":undefined-operator" in r.stderr):
-        return f"{name} exit {r.returncode}\n{r.stderr[:3000]}"
+    scans = [line[len("@inspection "):] for line in r.stdout.splitlines()
+             if line.startswith("@inspection ")]
+    scan = scans[0] if len(scans) == 1 else ""
+    operators = set(re.findall(r":operator ([^,]+), :status :waiting-for-operator", scan))
+    if (r.returncode or errors or operators != allowed or
+            (not allowed and scan != "[]") or ":undefined-operator" in scan):
+        return f"{name} exit {r.returncode}\n{r.stderr[:1500]}\ninspection: {scans!s:.1500}"
     missing = set(EXPECTED.get(key, [])) - set(r.stdout.splitlines())
     if missing:
         return f"{name} missed {sorted(missing)}\n{r.stdout[:1500]}"
