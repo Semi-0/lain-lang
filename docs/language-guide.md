@@ -283,7 +283,7 @@ captured scope.
 
 [Run the file](../examples/guide/lexical-scope.lain) ·
 [Full console output](../examples/rendered.md#sibling-calls-and-lexical-scope) ·
-[Compiler tests for lexical lookup and reflection](https://github.com/Semi-0/lain-compiler/blob/26d57a4b79f394a22b03334b4f3e8d89fabe30a4/test/propagators/compiler/live_environment_test.clj#L142-L222)
+[Compiler tests for lexical lookup and reflection](https://github.com/Semi-0/lain-compiler/blob/5b79e7733543d61601334d6b9f4a6a62b7f36236/test/propagators/compiler/live_environment_test.clj#L142-L222)
 
 ### Explain a contradiction
 
@@ -904,7 +904,7 @@ Here `cons` joins `0` to an unfinished list. `car` reads its head and
 At zero, `if` returns `a`. Once the second seed arrives, `(fib 8)` supplies
 `21` and `(fib 10)` supplies `55`.
 
-`constraint:+` is itself [a network written in Lain](https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/terminal.lain#L7-L12).
+`constraint:+` is itself [a network written in Lain](https://github.com/Semi-0/lain-runtime-clojure/blob/1fc9abed89a67d89de7d3a0088e9fe316b52b853/src/propagators/runtime/terminal.lain#L7-L12).
 It wires addition and both subtractions between three cells. This time
 `ninth` is missing, so the subtraction `55 - 21` supplies `34`. The listener
 you attached earlier prints the answer.

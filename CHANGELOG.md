@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-alpha.3 (research preview)
 
 - Upstream DDB skips temporary networks for absent fields. Reflected slots
   keep their live cells, and derived node IDs stay stable across upgrades.

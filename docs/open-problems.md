@@ -392,7 +392,7 @@ uses continuations to pause, fork execution history, and resume while
 rejecting stale continuations. The [World API](world-api.md) supports
 isolated branches and observations. These experiments establish pieces
 of the model. A general resumable computation remains an open question.
-[Snapshot and one-time network tests](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/test/propagators/runtime/network_observation_test.clj) · [Controlled execution tests](https://github.com/Semi-0/lain-infrastructure/blob/aba1603d7bab7b8953a7a88695a8c33ee0fa4eac/test/propagators/infra/experimental/runner_constructor_test.clj#L190-L230)
+[Snapshot and one-time network tests](https://github.com/Semi-0/lain-runtime-clojure/blob/886e9ac21f954b062f506f8eb5c7298f7b8d186a/test/propagators/runtime/network_observation_test.clj) · [Controlled execution tests](https://github.com/Semi-0/lain-infrastructure/blob/9d585e9883285851ca9645c052d523d84ad527ed/test/propagators/infra/experimental/runner_constructor_test.clj#L190-L230)
 
 **Open.** Could a common abstraction describe a program, its runtime
 state, and the executable worlds it can inhabit?

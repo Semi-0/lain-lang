@@ -1,6 +1,6 @@
 # Run the examples
 
-[Install the preview](../docs/install.md) or run `lain update v0.1.0-alpha.2`.
+[Install the preview](../docs/install.md) or run `lain update v0.1.0-alpha.3`.
 From the root of this checkout, use **`lain run PATH`**. Every entry file
 imports the packages it needs. With `lain repl PATH` you can keep exploring
 and see the result of each expression you type. Use `(session:quit)` to
@@ -60,7 +60,7 @@ function into your shell. It starts the same terminal compiler as the installed 
 lain() {
     clojure -Sdeps '{:deps {io.github.Semi-0/lain-runtime-clojure
       {:git/url "https://github.com/Semi-0/lain-runtime-clojure.git"
-       :git/sha "3700179c3200ef440867c81c7b74c48a0177ce7d"}}}' \
+       :git/sha "1fc9abed89a67d89de7d3a0088e9fe316b52b853"}}}' \
         -M -m propagators.runtime.cli "$@"
 }
 ```

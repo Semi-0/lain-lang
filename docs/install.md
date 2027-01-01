@@ -5,7 +5,7 @@ GNU coreutils, and `flock`. The archive contains the terminal runtime, compiler,
 standard primitives, and a Java runtime.
 
 **Apple silicon** has a [macOS installation test](releasing.md#apple-silicon)
-using temporary packages. The published alpha.2 installer and downloads
+using temporary packages. The published alpha.3 installer and downloads
 support Linux only. Intel Macs, Windows, and other Linux architectures
 are outside this test matrix.
 
@@ -13,13 +13,13 @@ On NixOS, enable `programs.nix-ld.enable = true;` for the bundled Java
 executable. The automated clean NixOS install test uses this setting.
 [Nix-ld setup](https://wiki.nixos.org/wiki/Nix-ld)
 
-Download the [installer](https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.2/install.sh)
-from [v0.1.0-alpha.2](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.2). Run these commands in a new directory.
+Download the [installer](https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.3/install.sh)
+from [v0.1.0-alpha.3](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.3). Run these commands in a new directory.
 
 ```bash
-curl -fLO https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.2/install.sh
+curl -fLO https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.3/install.sh
 echo 'ce0e280e372ebffb737d270e97a442f2e288286c969b8650e69946342a7b2a8b  install.sh' | sha256sum -c - &&
-  bash install.sh v0.1.0-alpha.2
+  bash install.sh v0.1.0-alpha.3
 export PATH="$HOME/.local/bin:$PATH"
 lain version
 lain help
@@ -33,10 +33,11 @@ above or a restart.
 
 ## Update
 
-Pass a published tag to `lain update`. The following selects the preview that includes source imports. If that version is already installed, Lain reuses it.
+Pass a published tag to `lain update` to switch versions. If that version is
+already installed, Lain reuses it.
 
 ```bash
-lain update v0.1.0-alpha.2
+lain update v0.1.0-alpha.3
 lain --version
 ```
 

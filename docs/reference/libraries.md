@@ -30,7 +30,7 @@ commands below from the public checkout unless a directory is specified.
 | If your code uses | How to load it |
 | --- | --- |
 | Arithmetic, lists, `p:slot`, `premise-input`, `premise-retract` | Start `lain`. Its standard environment supplies the compiler basis and distributed truth maintenance. |
-| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/terminal.lain). |
+| `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/1fc9abed89a67d89de7d3a0088e9fe316b52b853/src/propagators/runtime/terminal.lain). |
 | `time:in`, `time:forever`, `event:substitute`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
 | `tracer:high-level`, `trace`, `visualize`, `observe` | Start `lain`. For drawings, add [the renderer](inspection.md#load-a-visualization-helper) to `PATH` before launch. |
 | `data:record`, `data:vector`, `world:current`, `cell:reference`, `tell`, `extend` | `(load-lain "lain:world")`. Try `lain run examples/worlds/branch.lain`. |
@@ -77,7 +77,7 @@ is a quoted symbol. An unquoted name resolves to a cell.
 
 Predicate operators accept an optional explicit output cell. For
 definitions, lexical cells, and lazy branches, see the [language guide](../language-guide.md).
-[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/26d57a4b79f394a22b03334b4f3e8d89fabe30a4/src/propagators/compiler/compiler/basis.clj)
+[Compiler basis source](https://github.com/Semi-0/lain-compiler/blob/5b79e7733543d61601334d6b9f4a6a62b7f36236/src/propagators/compiler/compiler/basis.clj)
 
 ## Combinators
 

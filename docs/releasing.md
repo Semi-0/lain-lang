@@ -66,7 +66,7 @@ scripts/verify-preview "$stage" rebuild
 [Test macOS installation](https://github.com/Semi-0/lain-lang/actions/workflows/macos.yml)
 runs on a native ARM64 Mac for pull requests, pushes to `main` and
 `ci/macos-*`, and manual runs. The runner checks its architecture before
-building. Both public preview tags predate Mac packages. To test an upgrade,
+building. The public previews ship Linux archives only. To test an upgrade,
 [scripts/stage-macos](../scripts/stage-macos) checks out each pinned runtime
 and takes only `release/build.sh` and `release/install.sh` from
 `MACOS_PACKAGING_SHA`. The two builds keep their original compiler, runtime,

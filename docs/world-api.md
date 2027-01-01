@@ -29,7 +29,7 @@ library is included by `lain:ddb`. The first use of `(world:current)`
 requests a snapshot after the current group of declarations settles.
 Later forms share that root. Restart to capture a new one.
 
-[Run the installed examples](../examples/README.md) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/world)
+[Run the installed examples](../examples/README.md) · [Runtime World library](https://github.com/Semi-0/lain-runtime-clojure/tree/1fc9abed89a67d89de7d3a0088e9fe316b52b853/src/propagators/runtime/world)
 
 [Branch example](../examples/worlds/branch.lain)
 

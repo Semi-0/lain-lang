@@ -1,6 +1,6 @@
 # Which definitions make 41?
 
-[Install Lain](../../docs/install.md) or run `lain update v0.1.0-alpha.2`.
+[Install Lain](../../docs/install.md) or run `lain update v0.1.0-alpha.3`.
 Use `lain run examples/hypotheses/upstream.lain` from the checkout.
 Every example on this page imports its own libraries. In a new `lain`
 session, you can also paste any complete block directly. A file with
