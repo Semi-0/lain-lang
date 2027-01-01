@@ -214,6 +214,43 @@ cold case or CLI example. No timeout or resource failure is classified
 as a contradiction. Recursion probes use explicit finite depths.
 The laboratory changes no production compiler, kernel or runtime code.
 
+## Repeat measurements
+
+We used [the public installer](../../docs/install.md) with an empty home
+and the exact [tested program sources][revision]. The installed files
+compared byte for byte with the first installation. The same machine,
+CPU sets, JVM configuration and run order were used for both measurements.
+The cold processes ran alongside the warm trials on separate cores.
+The repeat is a check on sensitivity to run conditions on this machine.
+It does not establish portability of the timings.
+
+The independently generated `search.csv`, thirteen case traces and
+`probes.edn` were identical, so both passes share those files.
+The [repeat directory](evidence/replication/) contains the new samples,
+including the per-depth measurements and all 52 cold processes.
+For example, the 24-hop recursive child took 297 ms on the repeat and
+allocated 293 MB. Its flat counterpart took 8.3 ms and allocated 7.0 MB.
+The process peaks across all cases and strategies ranged from 585 to
+820 MiB in the first run and 583 to 863 MiB in the second.
+
+To check the repeated measurements against the shared decision traces,
+run these commands from this directory. They leave the evidence intact.
+
+```sh
+repeat=$(mktemp -d)
+cp evidence/search.csv evidence/replication/*.csv "$repeat/"
+python3 summarize.py "$repeat"
+diff evidence/replication/timing.csv "$repeat/timing.csv"
+```
+
+For each matching case and strategy, divide the repeated median by
+the first median, subtract one and multiply by 100. The report uses
+the median of those percentage changes across the 52 pairs. Within
+a run, the reduction from DDB to upstream is the difference of the
+two medians divided by the DDB median.
+
+[revision]: https://github.com/Semi-0/lain-lang/tree/30e67e349289d9777202e46fcfedd609ca35e2b5/research/hypothetical-computation
+
 [project]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/project.clj
 [tests]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/test/propagators/runtime/ddb_test.clj
 [search]: https://github.com/Semi-0/lain-runtime-clojure/blob/3700179c3200ef440867c81c7b74c48a0177ce7d/src/propagators/runtime/ddb/search.lain

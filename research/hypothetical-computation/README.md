@@ -118,6 +118,27 @@ building a child. The benchmark includes variation across runs, including
 two collaboration runs above five seconds. See [ranges and search-only
 measurements](evidence/timing.csv) and [measurement boundaries](METHODS.md).
 
+### Which findings survived a second run?
+
+We downloaded alpha.2 into an empty home directory and repeated the
+experiment using a clean export of the research branch. Every decision
+trace, diagnostic result and topology count reproduced. Across the 52
+program and strategy pairs, each median allocation changed by less
+than 0.1%. Absolute times moved substantially. The median of the
+52 percentage changes in elapsed time was +28.4%.
+
+In [the second run](evidence/replication/timing.csv), upstream inference
+reduced the arithmetic median from 1,505 to 763 ms, again about 49%.
+The repeated leg improved by 14%, compared with 10% initially. Both
+cases avoided the same child worlds on each run.
+
+In the collaborative case, DDB and upstream both built 28 children.
+The original medians were within 1% of each other. In the repeat,
+DDB took 3,842 ms and upstream took 4,481 ms. Their measured
+ranges overlapped. These trials establish no general timing advantage
+for opaque programs. [Raw samples and reproduction steps](METHODS.md#repeat-measurements)
+allow the two runs to be compared separately.
+
 ## 1. Missing information can stay missing
 
 [partial.lain](examples/partial.lain) reserves `estimate` and sets up the
