@@ -20,7 +20,11 @@ for component in infrastructure compiler runtime; do
   mkdir "$fixtures/$component"
   if [[ $component == compiler ]]; then cp -R "$repo/examples" "$fixtures/compiler/"; fi
   cp -R "$repo/test" "$fixtures/$component/"
-  if [[ $component != infrastructure ]]; then
+  if [[ $component == infrastructure ]]; then
+    # The round-trip tests need both components on the installed classpath.
+    facts=propagators/infra/network_facts
+    cp "$repo/dev/$facts/compiler_roundtrip_test.clj" "$fixtures/$component/test/$facts/"
+  else
     cp -R "$repo/dev" "$fixtures/$component/"
   fi
 done

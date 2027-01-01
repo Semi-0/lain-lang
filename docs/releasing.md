@@ -31,7 +31,10 @@ also runs a hypothetical network from the installation.
 The full infrastructure, compiler and runtime suites run against a fresh
 installation. Each repository supplies its pinned test runner and fixtures.
 The JRE and production classpath come from the installed archive. The
-session-extension template must also print its greeting through `lain run`.
+infrastructure suite includes two extra round trips through the compiler.
+They rebuild an executable network from facts and test late input in
+independent copies. The session-extension template must also print its
+greeting through `lain run`.
 A missing or empty suite, a failing assertion or a test error fails the job.
 This check runs in a clean NixOS VM on KVM hosts. On hosted ARM64 runners
 without nested KVM it runs directly in the Ubuntu runner VM with a fresh
@@ -78,6 +81,12 @@ against fresh installations. It uses a local download directory and
 publishes no assets.
 
 ## Assemble and verify
+
+In [preview.env](../scripts/preview.env), `VERSION` names the build to test.
+`PREVIOUS` and `PREVIOUS_RUNTIME_SHA` identify the upgrade fixture.
+Keep `PUBLISHED_VERSION` on the current download while testing a candidate.
+The Linux jobs check the URL, installer checksum and version in both
+installation guides against that version. Each build uses its own installer.
 
 1. Select the runtime commit and record it with the compiler and infrastructure
    SHAs from its `deps.edn`. Record the exact Temurin build and the pinned
@@ -134,7 +143,9 @@ host, keep its versioned assets available and give its users the new installer.
 After explicit approval, create the release under
 [Semi-0/lain-lang](https://github.com/Semi-0/lain-lang/releases) at the verified commit. Verify the
 public installer and both download/checksum URLs from a clean environment
-before announcing it.
+before announcing it. Once the files are available, set `PUBLISHED_VERSION`
+to `VERSION` and update the URL, checksum, install and update commands in
+`README.md` and `docs/install.md`. Rerun the same checks.
 
 See the [audited bundle inventory](distribution-inventory.md) for the released
 artifact versions, source references, and license evidence.

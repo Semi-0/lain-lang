@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- A live `ddb:solve-all` query accepts a true clocked predicate and clears
+  the previous answer and its premises when the evidence changes.
+- Conflicts follow named bindings. Conditional readings retain the current
+  branch's premises and source revisions. Repeating an unchanged revision
+  around a feedback loop no longer advances its clock.
+- Hypothetical networks can return finite recursive lists, supported record
+  fields and callable networks. An implicitly delayed list tail behind a
+  premise can still remain pending.
+- After an append to a closed composition of pure calls, DDB can reuse
+  justified answers and exclusions. Changes to the question or an input
+  can require a fresh search.
+
 ## v0.1.0-alpha.2 (research preview)
 
 - See incompatible definitions and the active premises for conflicting

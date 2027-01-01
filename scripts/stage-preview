@@ -40,11 +40,15 @@ release/build.sh "$VERSION" "$work/jre"
 mv "target/release/$VERSION" "$work/assets/"
 cd "$src/public"
 (cd "$work/assets/$VERSION"; sha256sum -c ./*.sha256)
-# The instructions users copy must match this exact install script.
-installer=$(cd "$work/assets/$VERSION" && sha256sum install.sh)
+# The guides must keep pointing to a downloadable installer while staging.
+[[ $PUBLISHED_VERSION == "$PREVIOUS" || $PUBLISHED_VERSION == "$VERSION" ]]
+installer=$(cd "$work/assets/$PUBLISHED_VERSION" && sha256sum install.sh)
+cmp "$src/runtime/release/install.sh" "$work/assets/$VERSION/install.sh"
 for guide in README.md docs/install.md; do
-  grep -Fq "https://github.com/Semi-0/lain-lang/releases/download/$VERSION/install.sh" "$guide" &&
-    grep -Fq "$installer" "$guide" || { echo "Stale installer URL or checksum in $guide" >&2; exit 1; }
+  grep -Fq "https://github.com/Semi-0/lain-lang/releases/download/$PUBLISHED_VERSION/install.sh" "$guide" &&
+    grep -Fq "$installer" "$guide" &&
+    grep -Fq "bash install.sh $PUBLISHED_VERSION" "$guide" ||
+    { echo "Stale installer URL, checksum or version in $guide" >&2; exit 1; }
 done
 
 # Relocate the same CLI into the guest without the host's installation path.
