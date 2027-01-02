@@ -19,7 +19,7 @@ modify the workspace. Keep it on loopback.
 ```bash
 git clone https://github.com/Semi-0/lain-editor.git
 cd lain-editor
-git switch --detach 942dd52b174c862ecc4deafe328810ca8e8a4e93
+git switch --detach af83afdb156650ee9554bcad12b3766780e60460
 cd lab
 bash prepare
 bash local up -d
@@ -44,6 +44,10 @@ It does not connect to a Codex account.
    `cell-strongest` to see callers. Expand a branch with the arrow,
    jump with a line number, or choose **Pin** to keep just that branch
    under the source. A return arrow marks recursion.
+
+The final `(|> (session:undefined) console:out)` displays a list of unresolved
+applications. An empty list `[]` means the scan found none among the calls
+realized so far. Run the scan again after changing definitions.
 
 **Source callers** follow the current file, including branches that may
 never run. **Realized callers** use retained runtime applications. Anonymous
