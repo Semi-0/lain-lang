@@ -16,6 +16,9 @@ The [released examples](../examples/hypotheses/README.md) already use
 bounded structural inference. The concurrent runner and the choice cells
 described here are research prototypes. This work did not change the preview.
 
+The [follow-up study](2027-01-02-concurrent-search.md) compares concurrent
+cell updates with fixed partitions and programmable choice policies.
+
 ## From concurrent workers to local decisions
 
 The [runner experiment](https://github.com/Semi-0/lain-infrastructure/blob/ca49cd1d81e8999a39ca1c5a61067934460c5369/doc/concurrent-runner.md)

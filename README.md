@@ -404,6 +404,7 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Architecture and research status](docs/architecture.md)
 - [Living capability catalog](docs/capabilities.md)
 - [Can a cell learn where to search?](docs/2027-01-02-choice-cells.md) — concurrent search experiments and benchmarks
+- [When should Lain split a search?](docs/2027-01-02-concurrent-search.md) — concurrent cell updates and adaptive partitioning
 - [Research agenda and open problems](docs/open-problems.md), including [Computation as Data](docs/open-problems.md#computation-as-data)
 
 ## Project
