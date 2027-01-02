@@ -10,7 +10,8 @@ artists, and curious experimenters are welcome to contribute ideas,
 counterexamples, prototypes, and experiments. Disagreement with the proposed
 directions is equally welcome.
 
-The progress notes include search and concurrency results from 2 January 2027.
+The progress notes include search, concurrency and live editing results
+from 2 January 2027.
 They distinguish preview features from research prototypes. A successful
 fixture narrows a question and identifies what to test next.
 
@@ -346,10 +347,37 @@ propagation within the tested cases. The compiler emits declaration
 effects for new topology.
 [Incremental source and block installation](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/src/propagators/runtime/session/input.clj) · [Versioned edit tests](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/test/propagators/runtime/session/versioned_commit_test.clj) · [Compiler declaration effects](https://github.com/Semi-0/lain-compiler/blob/17aac44e8da139232b15dac7f28d8f0296a81099/doc/declaration-effects.md)
 
-**Open.** Generalize from append and supported edit paths to dependency-aware
-invalidation for arbitrary source changes. Establish stable identity,
-retirement of obsolete topology, and reuse of unaffected state throughout
-that process.
+**Pause, edit and resume.** A separate [editor experiment](https://github.com/Semi-0/lain-editor/tree/8a7f64a0ea813fdb88be844d66d7368dbfce208a/lab/extensions/incremental)
+used CodeMirror and session extensions with the unmodified alpha.4
+compiler and runtime. It changed one named network body in a running
+[TTMS counter](https://github.com/Semi-0/lain-editor/blob/8a7f64a0ea813fdb88be844d66d7368dbfce208a/lab/extensions/incremental/counter.lain).
+When the counter reached `2`, we changed the increment from `1` to `5`.
+The timing of the edit mattered.
+
+| Where propagation paused | Output after resuming | Which rule ran? |
+| --- | --- | --- |
+| Between ticks | `7 → 12` | The next tick used the new rule. |
+| One propagator into the next tick, with three tasks waiting | `3 → 8 → 13` | The pending tick finished under the old rule. The new rule took effect before the following tick. |
+
+The [state checks](https://github.com/Semi-0/lain-editor/blob/8a7f64a0ea813fdb88be844d66d7368dbfce208a/lab/extensions/incremental/tests.clj)
+verified that the counter kept its binding ID and active TTMS fact across
+the edit. Clock epochs and subscriptions survived. The runtime recorded
+one new block commit and zero full rebuilds. In a separate test a live
+trace stayed registered and an unrelated input accepted its next update.
+
+The prototype controls one clock and steps between outer propagator
+activations. Setup and the edited network's signature stay fixed. Passing
+the versioned network directly to `ttms:scan` failed on the second tick.
+The experiment's `revision:current` extension looks up the active definition
+inside each fresh reducer call. The stepped edit retained the old graph
+entries and increased the count from 851 to 965.
+
+**Open.** How should the compiler identify affected cells when a definition
+moves, changes its parameters or disappears? Can ordinary higher-order
+networks follow a revision without an explicit lookup? Which revision
+should own work already in flight across several inputs or external
+effects? When can the runtime reclaim retired topology while preserving
+the evidence, history and identities that live computations still need?
 
 ### Reflective static and dynamic analysis
 
