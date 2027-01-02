@@ -13,6 +13,7 @@ session with `propagators.runtime.api/open-project`.
 | `(time:in milliseconds)` | Set a positive integer interval. |
 | `(time:in milliseconds options)` | Pass a `struct` with a quoted symbol under `'source` and a Lain `list` of quoted symbols under `'premises`. The terminal includes that provenance with each tick's output. `time:forever` accepts the same arguments. |
 | `(event:substitute value)` | A stage that changes each event's value while preserving its source, state, and evidence. |
+| `(console:in)` | Declare a versioned console input in the alpha.4 candidate. The [Console and TTMS example](libraries.md#accumulate-console-inputs) shows how to send values and accumulate state. |
 | `console:out` | A stage that prints its incoming value or event. |
 | `(console:echo message)` | Connect an incoming cell to a console sink that prints the given message on each arrival. |
 

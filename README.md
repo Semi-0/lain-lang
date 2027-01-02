@@ -35,6 +35,8 @@ live coding, interactive simulations, reactive knowledge systems, and reflective
 programming environments. In these areas, Lain's computational model might
 offer something different.
 
+[Explore a running network in the browser editor](docs/editor.md).
+
 Lain is an ongoing experiment. It is an invitation to explore what programming
 might become when we begin with a different set of computational assumptions.
 

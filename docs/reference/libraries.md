@@ -11,7 +11,7 @@ World, hypothesis search, TTMS and network reflection with `load-lain`.
 | [Compiler basis](#compiler-basis) | Arithmetic, comparisons, cells, lists, routing, and predicates |
 | [Combinators](#combinators) | Pipelines, composition, field access, filters, and event history |
 | [Time](#time) | Wall-clock input with premise support |
-| [Console I/O and events](#console-io-and-events) | Print values, echo on input, and replace event payloads |
+| [Console I/O and events](#console-io-and-events) | Declare inputs, send versioned values, update state and print results |
 | [Tracer](#tracer) | Capture graph views and choose their detail |
 | [Snapshot reflection](inspection.md#inspect-a-frozen-network-snapshot) | Inspect individual cells and propagators with the reflection library |
 | [Visualizer and renderer](#visualizer-and-renderer) | Draw observed topology and render exported EDN |
@@ -31,7 +31,7 @@ commands below from the public checkout unless a directory is specified.
 | --- | --- |
 | Arithmetic, lists, `p:slot`, `premise-input`, `premise-retract` | Start `lain`. Its standard environment supplies the compiler basis and distributed truth maintenance. |
 | `struct`, `slot`, `\|>`, `compose`, `history`, `constraint:+` | Start `lain`. The terminal installs combinators and loads its [source library](https://github.com/Semi-0/lain-runtime-clojure/blob/1fc9abed89a67d89de7d3a0088e9fe316b52b853/src/propagators/runtime/terminal.lain). |
-| `time:in`, `time:forever`, `event:substitute`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
+| `time:in`, `time:forever`, `event:substitute`, `console:in`, `console:out`, `console:echo` | Start `lain`. Time and console I/O are separate libraries loaded together. |
 | `tracer:high-level`, `trace`, `visualize`, `observe` | Start `lain`. For drawings, add [the renderer](inspection.md#load-a-visualization-helper) to `PATH` before launch. |
 | `data:record`, `data:vector`, `world:current`, `cell:reference`, `tell`, `extend` | `(load-lain "lain:world")`. Try `lain run examples/worlds/branch.lain`. |
 | `network:once`, `neighbors`, `node-info` | `(load-lain "lain:reflection")`. The [reflection example](../../examples/guide/reflection/main.lain) also imports `lain:world` for `cell:reference`. |
@@ -113,8 +113,15 @@ change premise activity. See [two independent clocks](../../examples/clocks.lain
 
 ## Console I/O and events
 
+The alpha.4 candidate loads the console operators by default. Import
+`(load-lain "lain:ttms")` for the versioned inputs and reducers below.
+The [browser editor](../editor.md) and terminal send the same Lain expressions.
+
 | Primitive | Meaning |
 | --- | --- |
+| `(console:in)` | Create an empty, versioned input. A direct top-level definition gives the live editor a named input field. The terminal waits for an explicit delivery. |
+| `(ttms:send input revision value)` | Deliver a number, text, boolean or network. Use a fresh increasing revision for each new reading. |
+| `(ttms:scan event step state)` | Apply `step` to the previous state and incoming value on new evidence. Read the updated state from the initialized state cell. |
 | `console:out` | Listen to a cell. Print its value or an active event with provenance, explain [conflicting claims](../language-guide.md#explain-a-contradiction) with their premises, or display a graph prepared by `visualize`. |
 | `(console:echo message)` | Create a sink endpoint that prints the given message on each arrival. Connect a source to that endpoint with `->`. Event provenance follows the message. |
 | `(event:substitute replacement)` | Build a stage that substitutes a new payload for each event while carrying its source, stamp, state, and evidence. Connect it to `console:out` if you want to print the new payload. |
@@ -126,6 +133,36 @@ Truth-maintained values show active supporting premises as `premise@epoch`.
 The terminal reads input as Lain source expressions. For entering forms and
 controlling a session, see the [terminal CLI](../cli.md). See
 [the live clock example](../../examples/hello.lain) for clock-to-console wiring.
+
+### Accumulate console inputs
+
+```lain
+(load-lain "lain:ttms")
+
+(define amount (console:in))
+
+(define total (ttms:init 0 0))
+
+(define add-amount
+  (network [previous delta]
+    (+ previous delta)))
+
+(ttms:scan amount add-amount total)
+
+(console:out total)
+
+(ttms:send amount 1 4)
+
+(ttms:send amount 2 7)
+```
+
+The terminal prints 0, 4 and 11 with source `total` at revisions 0, 1
+and 2. To enter values yourself, omit the two sends and use **Start live**
+in the editor. Enter 4 and 7 in the field below `amount`. In the terminal,
+submit the send expressions at the prompt. A plain `let-cell` stays an
+ordinary cell even if a scan reads it. Only an explicit `console:in`
+requests a widget. See [versioned inputs and reducers](#versioned-inputs-and-reducers)
+for revision and state semantics.
 
 ## Tracer
 
