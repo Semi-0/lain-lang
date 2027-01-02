@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased · alpha.4 candidate
+
+- Use `port:in` and `port:out` for [inline input and output](docs/editor.md). Scripts use the same versioned inputs and print results to the console.
+
+- `(session:undefined)` returns a snapshot of unresolved applications through
+  its output cell. In files, print the result with
+  `(|> (session:undefined) console:out)`. In the REPL, a bare query displays
+  its result. Repeat the query after adding a definition.
+- Load `(load-lain "lain:sequence")` before the computation to collect
+  changes to observed cells. Use
+  `(|> (tracer:sequence answer) (visualize:sequence) console:out)`
+  to inspect the recorded order. The journal keeps the latest 4,096 changes
+  per project. This is an observation of execution order, not a timing profile.
+
 ## v0.1.0-alpha.3 (research preview)
 
 - Upstream DDB skips temporary networks for absent fields. Reflected slots

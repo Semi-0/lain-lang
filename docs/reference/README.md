@@ -9,6 +9,7 @@ use the same component revisions through the Clojure CLI.
 | --- | --- | --- |
 | Library setup and missing operators | Terminal and project sessions | [Load a library](libraries.md#load-a-library) · [Check a session](../projects.md#find-a-missing-import) · [Inspect bindings](host.md#inspect-operator-bindings) |
 | Complete terminal primitive and library guide | Terminal and imported packages | [Libraries and primitives](libraries.md) |
+| Console input, output and TTMS updates | Terminal and [browser editor](../editor.md) | [Console API](libraries.md#console-io-and-events) |
 | Values, compound cells, records, facts and premises | Terminal and bundled packages | [Data structures](../data-structures.md) |
 | Language forms and compiler primitives | Default Lain environment | [Language](language.md) |
 | Project operators, clocks, output, composition and history | Terminal projects opened by `lain run` | [Terminal libraries](terminal.md) |
