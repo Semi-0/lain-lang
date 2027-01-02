@@ -48,6 +48,24 @@ records which version of a premise supports a value.
 
 ## Think in relationships
 
+**Everything is a network** means that writing an expression builds
+connections between cells. A call such as `(+ price tax)` connects two
+inputs to a sum. A constraint can give the same three cells more ways
+to inform one another. Try this in a fresh terminal session.
+
+```lain
+(constraint:+ price tax total)
+(-> 3 tax)
+(-> 12 total)
+price
+```
+
+The last line prints `9`. When you declared the constraint, none of the
+three cells had a value. Once `tax` and `total` were known, the constraint
+could infer `price`. In a fresh session, supply `price` and `tax` instead
+and the same constraint infers `total`.
+[Build that constraint from three arrows](#compose-directional-and-multidirectional-relationships).
+
 Start with the relationship you want the network to maintain. For a sum, ask
 which of its three ports can supply information and what can be inferred from
 the other two. For a clock, ask which ticks count, which premises support them,
@@ -98,6 +116,48 @@ The arrows connect cells. They do not give arithmetic an inverse.
 `(<-> (* price 3) total)` lets `total` supply information to the product
 cell, but `*` still needs `price`. To infer the price, add the reverse
 calculation `(-> (/ total 3) price)`.
+
+### What does `if` switch?
+
+`if` selects which branch supplies its result. When a branch builds a
+wire, changing the condition later leaves that wire in the network.
+This applies to both the `then` and `else` branches. If each branch wires
+a different source directly to the same target, both sources can end up
+connected and disagree about the target's value.
+
+Compare these two placements of `->` in a fresh terminal session.
+First enable the connection, then withdraw that premise and supply
+`false`. Only then give `source` a value.
+
+```lain
+(define enabled (let-cell [port] port))
+(define source (let-cell [port] port))
+(define wired (let-cell [port] port))
+(define selected (let-cell [port] port))
+
+(if enabled (-> source wired) false)
+(-> (if enabled source 0) selected)
+
+(premise-input true 'mode 1 enabled)
+(premise-retract 'mode 2 enabled)
+(premise-input false 'off 3 enabled)
+(premise-input 9 'reading 1 source)
+
+wired
+selected
+```
+
+The last two reads show which relationship each expression built.
+
+| Expression | Result after the late reading | Why |
+| --- | --- | --- |
+| `(if enabled (-> source wired) false)` | `wired` receives `9` | The true branch installed a direct wire. The `false` result belongs to the `if` expression itself. |
+| `(-> (if enabled source 0) selected)` | `selected` receives `0` | The wire carries the current result of `if`, which now selects the fallback. |
+
+With `(<-> source wired)` inside the branch, both directions persist.
+Try supplying the late reading to `wired` and inspecting `source`.
+When the output should follow a changing condition, **wire the result
+of `if` to the output**. [More on conditions and changing inputs](#conditions-and-changing-inputs)
 
 ## Expressions, cells, and scope
 
