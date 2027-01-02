@@ -19,7 +19,7 @@ modify the workspace. Keep it on loopback.
 ```bash
 git clone https://github.com/Semi-0/lain-editor.git
 cd lain-editor
-git switch --detach af83afdb156650ee9554bcad12b3766780e60460
+git switch --detach 5ae1c669dcfe4a8b81d85cbbb9d9ee7b1b3de693
 cd lab
 bash prepare
 bash local up -d
@@ -34,9 +34,9 @@ It does not connect to a Codex account.
 ## Send a network as input
 
 1. Choose **Start live**. The example initializes `bound` to 12.
-2. Find `(define jobs (console:in))`. Enter `worker-a` without quotes,
+2. Find `(define jobs (port:in))`. Enter `worker-a` without quotes,
    leave the first revision at 1, and press **Send**.
-3. Look under `(console:out bound)`. The new value is **19**. The input
+3. Look under `(port:out bound)`. The new value is **19**. The input
    submitted `(ttms:send jobs 1 worker-a)`. The existing
    `(ttms:scan jobs dispatch-job bound)` applies the step to the previous
    bound and the incoming worker.
@@ -45,7 +45,7 @@ It does not connect to a Codex account.
    jump with a line number, or choose **Pin** to keep just that branch
    under the source. A return arrow marks recursion.
 
-The final `(|> (session:undefined) console:out)` displays a list of unresolved
+The final `(|> (session:undefined) port:out)` displays a list of unresolved
 applications. An empty list `[]` means the scan found none among the calls
 realized so far. Run the scan again after changing definitions.
 

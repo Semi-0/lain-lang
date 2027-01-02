@@ -2,7 +2,7 @@
 
 ## Unreleased · alpha.4 candidate
 
-- Declare an input with `(console:in)`. The [editor](docs/editor.md) shows a field for that declaration. Ordinary empty cells remain free of UI controls.
+- Use `port:in` and `port:out` for [inline input and output](docs/editor.md). Scripts use the same versioned inputs and print results to the console.
 
 - `(session:undefined)` returns a snapshot of unresolved applications through
   its output cell. In files, print the result with
