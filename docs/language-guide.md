@@ -54,14 +54,50 @@ the other two. For a clock, ask which ticks count, which premises support them,
 and what should happen when a premise is withdrawn. The same network can
 receive information after its declarations have settled.
 
-Each propagator has a direction. `(* price 3)` computes a total from a
-price. Giving the total alone leaves the price pending until you connect
-the reverse operation, `(-> (/ total 3) price)`. A multidirectional network
-combines these paths.
-
 This guide adapts the relationship-first approach to the compiler and
 libraries in the terminal preview. Start with the clock tutorial for a first
 run. [How to Think in Lain](https://github.com/Semi-0/heuristic/blob/main/docs/how-to-think-in-lain.md) · [Clock tutorial](tutorial.md)
+
+### Connect cells with `->` and `<->`
+
+Which end of a connection can supply information? Use `(-> source target)`
+when information should flow from `source` to `target`. Use `(<-> left right)`
+when either cell can tell the other what it knows. Both connections stay in
+the network, so you can wire the cells before any values arrive.
+
+Try both in a fresh terminal session. Give only the **right-hand** cell of
+each pair a value, then inspect all four cells.
+
+```lain
+(-> source target)
+(<-> left right)
+
+(-> 42 target)
+(-> 42 right)
+
+source
+target
+left
+right
+```
+
+The last four expressions print these values in order.
+
+```text
+<pending>
+42
+42
+42
+```
+
+`source` stays pending because the arrow points toward `target`. The two-way
+wire lets `42` travel from `right` back to `left`. It also works in the other
+direction. Try changing `(-> 42 right)` to `(-> 42 left)` in a fresh session.
+
+The arrows connect cells. They do not give arithmetic an inverse.
+`(<-> (* price 3) total)` lets `total` supply information to the product
+cell, but `*` still needs `price`. To infer the price, add the reverse
+calculation `(-> (/ total 3) price)`.
 
 ## Expressions, cells, and scope
 
@@ -70,6 +106,8 @@ run. [How to Think in Lain](https://github.com/Semi-0/heuristic/blob/main/docs/h
 | `42`, `"sample"`, `'ready`, `true`, `false`, `nil` | A cell containing a literal. `nil` and `false` are concrete values. |
 | `'field`, `(quote field)` | A cell containing the symbol `field`, independent of any lexical binding with that name. |
 | `x` | The cell for the lexical binding. A binding can exist before any value arrives. |
+| `(-> a b c)` | Connect `a` to `b` and `b` to `c`. Information flows left to right. |
+| `(<-> a b c)` | Connect each adjacent pair in both directions. Information can reach all three cells from any one of them. |
 | `(define x expression)` | Bind a name to an expression. Inspect `x` to see the cell's value. |
 | `(let [x expression] body…)`, `(let-cell [x y] body…)` | Introduce local bindings or open cells. Their bodies return the final expression. |
 | `(network [x y] body…)`, `(network [head & tail] body…)` | Declare a callable network. A rest parameter receives a linked list. |
