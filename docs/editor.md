@@ -19,7 +19,7 @@ modify the workspace. Keep it on loopback.
 ```bash
 git clone https://github.com/Semi-0/lain-editor.git
 cd lain-editor
-git switch --detach 5ae1c669dcfe4a8b81d85cbbb9d9ee7b1b3de693
+git switch --detach 2151beed460f80cba78680515fba851a498ec869
 cd lab
 bash prepare
 bash local up -d
@@ -54,6 +54,23 @@ never run. **Realized callers** use retained runtime applications. Anonymous
 calls and calls through ambiguous aliases can be absent. The
 [Console and TTMS API](reference/libraries.md#console-io-and-events)
 includes a smaller example using numbers.
+
+## Open a script
+
+Choose **Open script** and select **DDB · hypo-net.lain** or a local UTF-8
+`.lain` file. Opening a file loads a draft and clears the previous inspection
+views. **Run** sends the draft to the lab and evaluates it. Relative imports
+resolve in the lab project, so a local file needs its dependencies there.
+
+In the DDB example, hover over `a` to see its two definitions. Hover over
+`after-a`, `after-b` and `result` to follow the values 15, 45 and 41 and the
+premises behind them. The sequence view shows the observed propagation order.
+
+Choose **Open script → Saved runner.lain** to return to the saved file.
+If prompted, keep your current draft in the tab’s **History**. **Save**
+writes the shared runner and leaves the original local file untouched.
+Switching scripts preserves the existing live session. CLI messages still
+go to that session until you stop it.
 
 ## Edit, rerun and stop
 
