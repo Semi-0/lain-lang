@@ -5,7 +5,7 @@ network, watch the bound change, then follow the path back to a caller.
 The model simulates a schedule. It does not execute propagators on parallel threads.
 
 This is an experimental **alpha.4 development build**. The steps below use
-a pinned editor and matching runtime, independent of the installed alpha.3 CLI.
+a pinned editor and matching runtime, independent of your installed Lain CLI.
 They were tested on Linux ARM64. Other hosts have not been verified for this setup.
 
 ## Start the editor
@@ -54,6 +54,33 @@ never run. **Realized callers** use retained runtime applications. Anonymous
 calls and calls through ambiguous aliases can be absent. The
 [Console and TTMS API](reference/libraries.md#console-io-and-events)
 includes a smaller example using numbers.
+
+## Compare source and realized callers
+
+Both demos use [callers.lain][callers-example]. Open it as a local draft
+from the pinned editor checkout at `lab/tests/callers.lain`.
+
+### Static analysis before execution
+
+Hover over the definition of `inc1` before starting a live project.
+**Source callers** lists direct call sites resolved from the current file.
+Both `direct` and `unused` contain a call to `inc1`, so both appear.
+Click **L19** next to `unused` to jump to that call site.
+
+![Hovering over inc1 shows direct and unused under Source callers. Clicking L19 jumps to the call inside unused.](assets/editor/static-inspection.gif)
+
+### Runtime inspection of a live project
+
+Choose **Start live** and hover over `inc1` again. Scroll the popup to
+**Realized callers**. The project called `inc1` from `direct` and via
+`apply-one`, which receives `inc1` as a network argument. The definition
+of `unused` was never called, so it remains visible only under **Source callers**.
+Hover over `other` to see its observed value, **10**, and choose **Show inline**
+to keep the value visible below its definition.
+
+![After Start live, Realized callers shows apply-one and direct. Hovering over other shows 10, and Show inline pins that value below its definition.](assets/editor/dynamic-inspection.gif)
+
+[callers-example]: https://github.com/Semi-0/lain-editor/blob/2151beed460f80cba78680515fba851a498ec869/lab/tests/callers.lain
 
 ## Open a script
 
