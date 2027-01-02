@@ -10,7 +10,7 @@ artists, and curious experimenters are welcome to contribute ideas,
 counterexamples, prototypes, and experiments. Disagreement with the proposed
 directions is equally welcome.
 
-The progress notes summarize evidence available through 31 December 2026.
+The progress notes include search and concurrency results from 2 January 2027.
 They distinguish preview features from research prototypes. A successful
 fixture narrows a question and identifies what to test next.
 
@@ -39,6 +39,11 @@ once in FIFO order. Its tests checked actual worker overlap and agreement
 with serial search on choices and learned evidence. The measured fixture
 showed no clear speedup. The preview has a separate session effect-handler
 boundary. [Concurrent propagation experiment](https://github.com/Semi-0/datalog-research/blob/2bcdc5093f45d9a0c1d35bf9080ec33e848623fa/experiments/amb_search/CONCURRENT_REPORT.md) · [Session effect-handler tests](https://github.com/Semi-0/lain-runtime-clojure/blob/d7b5e9412b3f828d382654cef7e655e09daae6e1/test/propagators/runtime/session_extension_test.clj)
+
+A [two-thread follow-up](2027-01-02-choice-cells.md#from-concurrent-workers-to-local-decisions)
+tested choice propagators on immutable snapshots with ordered commits.
+Partitioning sometimes reduced elapsed time while increasing total CPU.
+Asynchronous commits and independent choices within a partition remain open.
 
 **Open.** Infer complete footprints for dynamic reads and declarations,
 then verify determinism and ownership under richer workloads. Ordering,
@@ -251,6 +256,19 @@ single-worker structural solver remained cheaper on these small questions.
 restarting? What evidence establishes coverage of a complete domain?
 How should the network handle delayed facts, retracted premises and
 missing workers before concluding that an answer is impossible?
+
+### Can each propagator describe its own relation?
+
+The [January experiments](2027-01-02-choice-cells.md#how-structural-inference-works-today)
+used a common backward pass over finite relations. The runtime still has
+to recognize the operations that produce those relations. Can an ordinary
+Lain network or a project extension supply a description that safely narrows
+its inputs and outputs? A useful counterexample would be a repeated choice
+whose correlations a proposed description loses.
+
+Can these descriptions remain inspectable and useful when a join exceeds
+the row budget, a definition arrives late or a supporting premise changes?
+See the [benchmarks and remaining questions](2027-01-02-choice-cells.md#can-structural-inference-generalize).
 
 ### AI-guided dependency-directed backtracking
 

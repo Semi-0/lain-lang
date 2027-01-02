@@ -403,6 +403,7 @@ Enter `(session:pause)` or `(session:resume)` to control the clock.
 - [Experimental World API and situation calculus](docs/world-api.md)
 - [Architecture and research status](docs/architecture.md)
 - [Living capability catalog](docs/capabilities.md)
+- [Can a cell learn where to search?](docs/2027-01-02-choice-cells.md) — concurrent search experiments and benchmarks
 - [Research agenda and open problems](docs/open-problems.md), including [Computation as Data](docs/open-problems.md#computation-as-data)
 
 ## Project
