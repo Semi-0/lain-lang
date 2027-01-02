@@ -270,6 +270,14 @@ Can these descriptions remain inspectable and useful when a join exceeds
 the row budget, a definition arrives late or a supporting premise changes?
 See the [benchmarks and remaining questions](2027-01-02-choice-cells.md#can-structural-inference-generalize).
 
+### Can the network itself infer possibilities and facts?
+
+Can multidirectional constraints narrow candidate domains while recursive
+rules accumulate facts across workers? A path inferred from two mutually
+exclusive hypotheses would be a false conclusion. How can cell merge and
+strongest selection preserve compatible proofs through joins, cycles and
+late revisions? See the [proposal and counterexamples](2027-01-02-choice-cells.md#could-the-network-do-the-inference-itself).
+
 ### AI-guided dependency-directed backtracking
 
 Can an AI system guide search through a space of hypotheses while the propagator

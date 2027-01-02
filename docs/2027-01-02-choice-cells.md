@@ -199,3 +199,83 @@ of every outcome before execution is not generally possible.
   valid choice in a new context? How should the network bound its history?
 - How much of the measured gain survives equal tracing, identical regression
   reuse and a serial control using the same partitions?
+
+## Could the network do the inference itself?
+
+**Research proposal.** Can ordinary multidirectional propagators narrow
+possibilities through cell merge and strongest selection? The benchmarks
+above supplied structural evidence separately. They did not test this design.
+
+Consider a bidirectional sum with a known total of 7. Both inputs initially
+admit 1 through 4. Subtracting either input domain from 7 gives 3 through 6.
+Intersecting that result with the other input's domain leaves 3 and 4.
+A second pass makes no change. No decision was needed to get this far.
+
+The remaining relation matters. Only (3, 4) and (4, 3) work. Two independent
+sets would also admit (3, 3) and (4, 4). Can we carry a shared choice identity
+and compatible supporting premises through each operation, so that consuming
+the same choice twice preserves the correlation? A tentative preference
+must remain distinguishable from a proven value. If propagation stalls,
+search may still be necessary.
+
+For example, three cells with domains {0, 1} constrained to be pairwise
+different have no solution. Each individual inequality still supports both
+values. Local stability alone cannot certify a solution.
+
+### From possible values to distributed facts
+
+There is a useful duality. Within a fixed, closed domain we gain information
+by **removing impossible candidates**. In a positive fact relation we gain
+information by **adding proved tuples**. Both can wake a propagator when
+information grows. They need different merge operations.
+
+A first target is positive Datalog over a finite set of nodes. These rules
+describe reachability by a path of at least one edge. They are Datalog
+notation for the proposal.
+
+```text
+reach(X, Y) :- edge(X, Y).
+reach(X, Z) :- reach(X, Y), edge(Y, Z).
+```
+
+Imagine one worker knows edge(A, B) and another knows edge(B, C).
+Route both relations by the shared node Y. At B, a join propagator can
+derive reach(A, C) whichever fact arrives first. Feed that result back
+into the reach relation. If edge(C, D) arrives later, the same rule
+derives reach(A, D). No worker needs a copy of the entire graph.
+
+A relation cell could merge by union and expose all established tuples
+through strongest. An incremental join would process new tuples against
+the known opposite input. A duplicate message adds no new fact. An
+independent proof of an existing fact still matters for later retraction.
+
+Two earlier experiments give us a starting point.
+
+- The [transitive reasoning experiment](https://github.com/Semi-0/datalog-research/blob/0638758d2a6dd31db67bb76774bb86bc10f37514/experiments/amb/TRANSITIVE_REASONING_REPORT.md)
+  already used one-step composition, union and network feedback. A four-node
+  chain yielded six reachable pairs. A three-node cycle yielded nine.
+  That experiment separated inference from search over the resulting relation.
+- The [alternative proof experiment](https://github.com/Semi-0/datalog-research/blob/0638758d2a6dd31db67bb76774bb86bc10f37514/experiments/relational_datalog/PROOFS_REPORT.md)
+  tracked two routes to the same endpoint with TTMS support and detected
+  incompatible middle nodes through cell merge.
+
+Neither establishes distributed recursive inference under live edits.
+A missing tuple is unknown while messages or proposals can still arrive.
+An empty open family is pending. Declaring the family exhausted requires
+evidence that the relevant domain is complete.
+
+### A test that would connect facts and hypotheses
+
+Let two competing implementations supply different edges. If A reaches B
+only under one implementation and B reaches C only under its mutually
+exclusive alternative, joining on B alone invents a path. Require a
+compatible joint support before publishing reach(A, C). Then introduce
+a second, independent path and withdraw it. The unsupported path must
+disappear even if a cycle could keep repeating it.
+
+Compare against exhaustive reachability in each consistent world. Vary
+partitioning, delivery order, duplicates and delayed updates. Check answers
+and surviving supports after every completed revision. Measure messages,
+activations, proof storage, allocation and time against the single-network
+case. Can we bound proof growth in cycles, expose each justification to the
+tracer and establish completion without centralizing the search?
