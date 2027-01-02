@@ -6,7 +6,7 @@
 > tooling and documentation. Interfaces may change between previews.
 > [Report a problem](https://github.com/Semi-0/lain-lang/issues) with a small example and what you expected.
 
-[Install on Linux](#install) · [Download v0.1.0-alpha.3](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.3) · [CLI guide](docs/cli.md)
+[Install on Linux](#install) · [Download v0.1.0-alpha.4](https://github.com/Semi-0/lain-lang/releases/tag/v0.1.0-alpha.4) · [CLI guide](docs/cli.md)
 
 What if programming was less about telling a computer what to do next, and
 more about describing a world in which computation continuously takes place?
@@ -51,15 +51,15 @@ The preview bundles the compiler, runtime, libraries and Java for
 `flock`. On NixOS, [enable nix-ld](docs/install.md) first.
 
 ```bash
-curl -fLO https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.3/install.sh
+curl -fLO https://github.com/Semi-0/lain-lang/releases/download/v0.1.0-alpha.4/install.sh
 echo 'ce0e280e372ebffb737d270e97a442f2e288286c969b8650e69946342a7b2a8b  install.sh' | sha256sum -c - &&
-  bash install.sh v0.1.0-alpha.3
+  bash install.sh v0.1.0-alpha.4
 export PATH="$HOME/.local/bin:$PATH"
 lain version
 lain help
 ```
 
-Already have Lain? Run `lain update v0.1.0-alpha.3`. Your project stays
+Already have Lain? Run `lain update v0.1.0-alpha.4`. Your project stays
 in its own directory. [Install and update](docs/install.md)
 
 ### Give Lain a few hypotheses. Let her choose.

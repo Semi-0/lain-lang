@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · alpha.4 candidate
+## v0.1.0-alpha.4 (research preview)
 
 - Use `port:in` and `port:out` for [inline input and output](docs/editor.md). Scripts use the same versioned inputs and print results to the console.
 
