@@ -10,8 +10,8 @@ artists, and curious experimenters are welcome to contribute ideas,
 counterexamples, prototypes, and experiments. Disagreement with the proposed
 directions is equally welcome.
 
-The progress notes include search, concurrency and live editing results
-from 2 January 2027.
+The progress notes include search, concurrency, live editing and
+contradiction repair results from 2 January 2027.
 They distinguish preview features from research prototypes. A successful
 fixture narrows a question and identifies what to test next.
 
@@ -378,6 +378,46 @@ networks follow a revision without an explicit lookup? Which revision
 should own work already in flight across several inputs or external
 effects? When can the runtime reclaim retired topology while preserving
 the evidence, history and identities that live computations still need?
+
+**How should an edit affect a repair?** Suppose a user withdraws the second
+of two conflicting local bindings, then moves that line while the network
+is paused. A clause number alone could now refer to the wrong claim.
+Can the editor match the original binding across a move, give a changed
+initializer fresh support and retire only the old claim? A useful test
+would pause with a TTMS update in flight, reorder two bindings, resume,
+and compare the answer, active premises and unaffected cell identities
+against a fresh evaluation. The editor and compiler experiments described
+here have only been tested separately.
+
+### Can a contradiction explain itself and be repaired in place?
+
+When two local claims disagree, can a downstream observer show where
+each value came from and let the user withdraw either claim? What should
+the observer show if a missing input simply leaves a cell waiting?
+
+**Experiment.** In alpha.4, observing the sum in
+`(let [x 1 x 2] (+ x 1))` reports a contradiction without naming the two
+clauses. A [compiler prototype](https://github.com/Semi-0/lain-compiler/blob/719d2396af996a8151bad422057fb35fc569dbbc/examples/lain/let-repair.lain)
+gave each initializer its own premise. The sum carried both premises.
+Withdrawing the second claim produced `2`. Restoring it brought the
+conflict back. Withdrawing the first instead produced `3`. All three
+updates reached the same output cell. A second call to the same network kept
+its own evidence.
+
+**Open.** An `if` with a contradictory guard still waits. In the experiment
+the guard could explain the conflict, but the waiting result could not.
+Can a general explanation layer trace that distinction across control
+flow, closures and compound values? How can it show a small sufficient
+set of causes when several independent explanations exist? Which claims
+may a user retract, and how should a later edit affect that choice?
+
+**Cost and compatibility.** The compiler installed fewer nodes, yet the
+cost of carrying evidence grew with the chain. For eight dependent
+bindings, compiling and settling used 5.49 MB of cumulative allocation
+versus 4.81 MB in alpha.4. Propagation alone used 3.80 MB versus 2.33 MB.
+A runtime test still expects a plain number where the prototype returns a
+value with support. The experiment remains on a separate branch.
+[Compiler issue #4](https://github.com/Semi-0/lain-compiler/issues/4) · [Benchmark report and reproduction steps](https://github.com/Semi-0/lain-compiler/blob/a8ca6b3dc4a9524a91287072d908ff8ac7125e10/doc/let-premises.md)
 
 ### Reflective static and dynamic analysis
 
