@@ -157,7 +157,8 @@ The last two reads show which relationship each expression built.
 With `(<-> source wired)` inside the branch, both directions persist.
 Try supplying the late reading to `wired` and inspecting `source`.
 When the output should follow a changing condition, **wire the result
-of `if` to the output**. [More on conditions and changing inputs](#conditions-and-changing-inputs)
+of `if` to the output**. A `switch` can leave a previously forwarded
+value visible. [Compare the two with changing premises](#conditions-and-changing-inputs).
 
 ## Expressions, cells, and scope
 
@@ -1260,6 +1261,80 @@ A wire is different. Once a branch installs `->` or `<->`, the connection
 can still deliver information after the guard changes. Keep long-lived
 wires outside the branch and let the guard select what travels through
 them. [Run the wire experiment](data-structures.md#what-survives-a-branch-change)
+
+#### Does closing a `switch` withdraw its last value?
+
+In alpha.4, **a closed gate can leave a stale value visible**. Use
+`(switch reading enabled)` to control forwarding. Use
+`(if enabled reading 0)` when the result should follow the guard and
+become `0` while disabled.
+
+Enter these forms in order in a fresh terminal session. Each pair of
+reads checks `gated` first and `selected` second.
+
+```lain
+(define enabled (let-cell [port] port))
+(define reading (let-cell [port] port))
+(define gated (switch reading enabled))
+(define selected (if enabled reading 0))
+
+(premise-input true 'on 1 enabled)
+(premise-input 9 'first 1 reading)
+gated
+selected
+
+(premise-retract 'first 2 reading)
+gated
+selected
+(premise-input 12 'second 3 reading)
+gated
+selected
+
+(premise-retract 'on 2 enabled)
+gated
+selected
+(premise-input false 'off 3 enabled)
+gated
+selected
+
+(premise-retract 'second 4 reading)
+(premise-input 15 'third 5 reading)
+gated
+selected
+
+(premise-retract 'off 4 enabled)
+(premise-input true 'again 5 enabled)
+gated
+selected
+```
+
+| After the change | `gated` (`switch`) | `selected` (`if`) |
+| --- | --- | --- |
+| Enable and supply `9` | `9` | `9` |
+| Withdraw the first reading while enabled | Pending | Pending |
+| Supply `12` | `12` | `12` |
+| Withdraw the true guard | `12` | Pending |
+| Supply a false guard | `12` | `0` |
+| Withdraw `12` and supply `15` while disabled | `12` | `0` |
+| Enable again | `15` | `15` |
+
+Look at the premises printed with `12`. The `if` result carries both
+`on@1` and `second@3`. The `switch` output carries only `second@3`.
+While the gate is closed, even the withdrawal of `second` fails to reach
+that output. A consumer reading `gated` cannot tell whether the gate is open.
+
+The example uses a distinct premise for each replacement reading.
+In a separate alpha.4 session, supplying `9` and then `12` under the same
+premise at epochs 1 and 2 produced a contradiction in the input itself.
+A newer epoch alone does not guarantee scalar replacement.
+
+**Proposed behavior for a future release.** Both operators should
+invalidate results that lose their justification. For `switch`, carry the
+guard's support and propagate withdrawals even while forwarding is
+disabled. For `if`, preserve the branch selection behavior above. A
+change should withdraw only the affected derivation, leaving independent
+support for the same value intact. Neither operator should retract a
+shared input premise on behalf of other consumers.
 
 ## Propagate truth-maintained values in both directions
 

@@ -59,7 +59,7 @@ is a quoted symbol. An unquoted name resolves to a cell.
 | `not`, `str` | Negate truthiness or concatenate string representations. |
 | `(-> a b …)` | Forward content through adjacent cells from left to right. |
 | `(<-> a b …)` | Connect adjacent cells in both directions. Each connection propagates information to the other cell. |
-| `(switch value condition [out])` | Forward `value` when `condition` permits it. The terminal also provides a one-argument stage constructor. |
+| `(switch value condition [out])` | Forward `value` when `condition` permits it. In alpha.4, [closing the gate can leave a stale value visible](../language-guide.md#conditions-and-changing-inputs). The terminal also provides a one-argument stage constructor. |
 | `(select condition then else [out])` | Forward the chosen cell to one output. Use the `if` form when the branch topology itself should be built lazily. |
 | `(branch condition then-in then-out else-in else-out)` | Route the selected input to its corresponding output cell. |
 | `(list values …)`, `(cons head tail)` | Build a linked list or prepend one element. `(list)` creates the empty-list value. |
